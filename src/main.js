@@ -96,12 +96,12 @@ function zoom(from, t, [id, , url, site], [name, when, about]) {
   const thumb = from.querySelector('img'), big = el.querySelector('img'); big.loading = 'eager'; big.style.transformOrigin = '0 0';
   const move = (back, done) => {
     const a = thumb.getBoundingClientRect(), b = big.getBoundingClientRect(); if (reduced || !b.width) { done?.(); return; }
-    const small = { transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`, filter: back ? 'saturate(1)' : getComputedStyle(thumb).filter }, full = { transform: 'none', filter: 'saturate(1)' };
+    const small = { transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`, filter: back ? 'saturate(1) contrast(1)' : getComputedStyle(thumb).filter }, full = { transform: 'none', filter: 'saturate(1) contrast(1)' };
     const go = big.animate(back ? [full, small] : [small, full], { duration: back ? 300 : 420, easing: 'cubic-bezier(.2,.8,.2,1)', fill: back ? 'forwards' : 'none' }); if (done) go.onfinish = done;
   };
   let closed = false;
   const close = () => {
-    if (closed) return; closed = true; $('#app').inert = false; removeEventListener('keydown', key); from.focus({ preventScroll: true }); el.classList.add('out'); thumb.style.filter = 'saturate(1)';
+    if (closed) return; closed = true; $('#app').inert = false; removeEventListener('keydown', key); from.focus({ preventScroll: true }); el.classList.add('out'); thumb.style.filter = 'saturate(1) contrast(1)';
     move(true, () => { el.remove(); thumb.style.visibility = ''; requestAnimationFrame(() => { thumb.style.filter = ''; }); });
   }, key = e => { if (e.key === 'Escape') close(); };
   el.onclick = e => { if (!e.target.closest('a')) close(); }; addEventListener('keydown', key);
