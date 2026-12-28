@@ -30,7 +30,7 @@ export const text = {
         { lead: 'Un día normal.', body: ['Cómo arranca, qué viene después y cómo termina. Los detalles chicos son los que hacen que se note que sos vos.'], photos: 2 },
         { lead: 'Por qué juego a la pelota.', body: ['O el hobby que sea. Qué te da, y qué tiene que ver con cómo trabajás.'], photos: 1 } ],
       photo: 'Foto' },
-    poke: 'Tocame', acts: { dance: 'hacer que baile', juggle: 'hacer que haga jueguitos', laptop: 'hacer que use la notebook', wave: 'hacer que salude' },
+    acts: { dance: 'Hacer que baile', juggle: 'Hacer que haga jueguitos', laptop: 'Hacer que use la notebook', wave: 'Hacer que salude' },
     sample: 'Los textos de trabajo y personal son de ejemplo.',
   },
   en: {
@@ -59,7 +59,7 @@ export const text = {
         { lead: 'A normal day.', body: ['How it starts, what comes next and how it ends. The small details are what make it sound like you.'], photos: 2 },
         { lead: 'Why I play football.', body: ['Or whatever the hobby is. What it gives you, and what it has to do with how you work.'], photos: 1 } ],
       photo: 'Photo' },
-    poke: 'Tap me', acts: { dance: 'make him dance', juggle: 'make him juggle the ball', laptop: 'make him use the laptop', wave: 'make him wave' },
+    acts: { dance: 'Make him dance', juggle: 'Make him juggle the ball', laptop: 'Make him use the laptop', wave: 'Make him wave' },
     sample: 'Work and daily copy is sample text.',
   },
 };

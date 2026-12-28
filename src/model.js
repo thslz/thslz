@@ -188,5 +188,13 @@ export function buildModel() {
   const dome = add(umbrella, new THREE.SphereGeometry(.5, 8, 4, 0, Math.PI * 2, 0, 1.15), new THREE.MeshLambertMaterial({ color: '#c8382c', side: THREE.DoubleSide, flatShading: true }), 0, -.06, 0, [1, .9, 1]);
   dome.rotation.x = Math.PI;
   umbrella.visible = false;
-  return { body, J, ball, laptop, lid, umbrella };
+  // Globo para subir: también cuelga de la mano derecha.
+  const balloon = new THREE.Group(); balloon.position.copy(umbrella.position); J.elbowR.add(balloon);
+  add(balloon, new THREE.CylinderGeometry(.004, .004, .42, 4), metal, 0, -.21, 0);
+  const red = new THREE.MeshLambertMaterial({ color: '#c8382c', emissive: '#3a0a06' });
+  add(balloon, new THREE.SphereGeometry(.2, 14, 10), red, 0, -.63, 0, [1, 1.16, 1]);
+  add(balloon, new THREE.ConeGeometry(.03, .045, 6), red, 0, -.4, 0);
+  add(balloon, new THREE.SphereGeometry(.035, 8, 6), new THREE.MeshBasicMaterial({ color: '#f4b3a8' }), -.07, -.71, .165, [1, 1.5, .4]);
+  balloon.visible = false;
+  return { body, J, ball, laptop, lid, umbrella, balloon };
 }

@@ -62,7 +62,6 @@ function render() {
   objs.forEach((o, i) => o.onclick = () => { open(i); $('#back').focus({ preventScroll: true }); });
   $('#shuffle').onclick = () => { open(Math.random() * objs.length | 0); $('#back').focus({ preventScroll: true }); };
   $('#back').onclick = () => { desk.classList.remove('open'); $('#shuffle').focus({ preventScroll: true }); };
-  $('#poke span').textContent = t.poke;
   clock(); faces(); roamer?.refresh(false);
 }
 function show(i) {
@@ -82,9 +81,9 @@ const poke = $('#poke');
 try {
   character = createCharacter($('#me canvas'));
   portraits = [[.35, 0], [-.45, -.1], [.1, .22], [.5, -.12]].map(p => character.portrait(...p)); faces();
-  roamer = createRoamer({ character, el: $('#me'), reduced, sound, onLedge: a => poke.setAttribute('aria-label', `${text[lang].poke}: ${text[lang].acts[a]}`) });
+  roamer = createRoamer({ character, el: $('#me'), reduced, sound, onLedge: a => poke.setAttribute('aria-label', text[lang].acts[a]) });
   character.dark(isDark());
-  poke.onclick = () => { roamer.act(); sound.play('tap'); poke.classList.add('used'); };
+  poke.onclick = () => { roamer.act(); sound.play('tap'); };
 } catch (e) { console.warn('Sin WebGL, el sitio sigue sin personaje.', e); root.classList.add('no3d'); }
 addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse') return;

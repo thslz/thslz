@@ -90,8 +90,7 @@ footer>div{display:flex;flex-wrap:wrap;gap:4px 20px}footer a{text-decoration:non
 #me{position:absolute;left:0;top:0;z-index:4;pointer-events:none;will-change:transform;transform-origin:0 0}
 #me canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #poke{position:absolute;left:34%;right:34%;top:28%;bottom:9%;border:0;background:none;padding:0;cursor:pointer;pointer-events:auto;touch-action:manipulation}
-#poke span{position:absolute;top:2%;left:calc(100% - 4px);padding:8px 11px;border-radius:9px;background:var(--ink);color:var(--bg);font:500 14px/1 'Geist Variable',Arial,sans-serif;white-space:nowrap}
-#poke.used span,#me:not([data-mode=ground]) span{display:none}.no3d #me{display:none}
+.no3d #me{display:none}
 
 @media(prefers-reduced-motion:no-preference){
   .hello .w{display:inline-block;animation:in .6s both cubic-bezier(.2,.7,.2,1);animation-delay:calc(var(--i)*45ms)}
@@ -100,7 +99,6 @@ footer>div{display:flex;flex-wrap:wrap;gap:4px 20px}footer a{text-decoration:non
   @keyframes wave{25%,75%{rotate:18deg}50%{rotate:-10deg}}
 }
 @media(max-width:600px){
-  #poke span{left:auto;right:calc(100% - 4px)}
   .bar{gap:6px}.bar .face{margin-right:0}.tabs button{padding:0 5px;font-size:15px}
   .hello{font-size:26px;padding-top:32px}.bio{margin:40px 0 28px}
   .cta{gap:6px}.cta .btn:not(.icon){flex:1;padding:0 8px;font-size:15px}

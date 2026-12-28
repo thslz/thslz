@@ -15,7 +15,7 @@ export function createCharacter(canvas) {
   const sky = new THREE.HemisphereLight('#ffffff', '#9a95a3', 2.6); scene.add(sky);
   const sun = new THREE.DirectionalLight('#fff4e8', 2.4); sun.position.set(-2, 3.5, 4); scene.add(sun);
   const rims = [-1, 1].map(s => { const l = new THREE.DirectionalLight('#dfe6ff', 0); l.position.set(s * 4, 2, -2.5); scene.add(l); return l; });
-  const { body, J, ball, laptop, lid, umbrella } = buildModel();
+  const { body, J, ball, laptop, lid, umbrella, balloon } = buildModel();
   const root = new THREE.Group(); root.add(body, ball, laptop); scene.add(root);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(.34, 32), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .28, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = .002; root.add(shadow);
@@ -34,7 +34,7 @@ export function createCharacter(canvas) {
     // Retrato de la cara para el avatar y los apartados de la pestaña personal.
     portrait(turn, tilt) {
       const cam = new THREE.PerspectiveCamera(20, 1, .1, 10), was = renderer.getPixelRatio();
-      J.head.rotation.set(tilt, turn, 0); umbrella.visible = ball.visible = laptop.visible = shadow.visible = false; body.position.y = 0;
+      J.head.rotation.set(tilt, turn, 0); umbrella.visible = balloon.visible = ball.visible = laptop.visible = shadow.visible = false; body.position.y = 0;
       cam.position.set(0, 1.68, 1.85); cam.lookAt(0, 1.655, 0);
       renderer.setPixelRatio(1); renderer.setSize(120, 120, false); renderer.render(scene, cam);
       const url = canvas.toDataURL(); renderer.setPixelRatio(was); return url;
@@ -42,10 +42,12 @@ export function createCharacter(canvas) {
     resize(w, h) { renderer.setSize(w, h, false); },
     step(dt, heading = 0, still = false) {
       t += dt;
-      const time = still && !durations[name] ? 0 : t, pose = actions[name](name === 'climb' ? climb : time), air = name === 'hop' || name === 'glide' || name === 'climb';
+      const time = still && !durations[name] ? 0 : t, pose = actions[name](name === 'climb' ? climb : time), air = name === 'hop' || name === 'glide' || name === 'climb' || name === 'rise';
       facing = damp(facing, heading, 9, dt);
-      const rate = name === 'juggle' ? 24 : name === 'land' ? 28 : 13;
+      const base = name === 'land' ? 28 : 13;
       for (const k of JOINTS) {
+        // En los jueguitos las piernas van justas con la pelota y el resto acompaña con un poco de retraso.
+        const rate = name !== 'juggle' ? base : /leg|knee|foot/.test(k) ? 45 : 12;
         // Sin ángulo propio, el pie compensa la pierna y queda paralelo al piso.
         const level = k.startsWith('foot') && name !== 'laptop' && !air ? [-((pose['leg' + k[4]]?.[0] || 0) + (pose['knee' + k[4]]?.[0] || 0)), 0, 0] : [0, 0, 0];
         const [x, y, z] = pose[k] || level, r = J[k].rotation, free = name === 'idle' && k === 'head';
@@ -54,7 +56,7 @@ export function createCharacter(canvas) {
       // El pie de apoyo siempre toca el piso, salvo sentado o en el aire.
       const reach = k => .4 * Math.cos(J['leg' + k].rotation.x) + .4 * Math.cos(J['leg' + k].rotation.x + J['knee' + k].rotation.x);
       const planted = Math.max(reach('L'), reach('R')) - .8;
-      pos.x = damp(pos.x, pose.x || 0, rate, dt);
+      pos.x = damp(pos.x, pose.x || 0, base, dt);
       pos.y = damp(pos.y, name === 'laptop' ? pose.y : air ? 0 : planted, 24, dt);
       // Una vuelta completa equivale a no girar: evita que se desenrosque al terminar.
       const turn = pose.turn || 0;
@@ -63,6 +65,7 @@ export function createCharacter(canvas) {
       body.position.set(pos.x, pos.y, 0); body.rotation.set(0, pos.turn, 0);
       root.rotation.y = facing; shadow.visible = !air; umbrella.visible = name === 'glide'; umbrella.scale.setScalar(Math.min(1, .2 + t * 3));
 
+      balloon.visible = name === 'rise'; balloon.scale.setScalar(Math.min(1, .15 + t * 2.5));
       ball.visible = name === 'juggle';
       if (ball.visible) { const b = ballAt(t); ball.position.set(b.x, b.y, b.z); ball.rotation.x = -b.spin; }
       laptop.visible = name === 'laptop';

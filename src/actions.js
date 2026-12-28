@@ -4,7 +4,20 @@
 const { sin, cos, abs, max, min, PI } = Math;
 const ease = (t, a, b) => { const k = min(1, max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
 
-export const BEAT = 0.62; // segundos entre toques de la pelota
+// Jueguitos: cada toque dice con qué parte del cuerpo, y cuántos segundos vuela la pelota hasta ahí.
+const SPOT = { R: [-.085, .33, .43], L: [.085, .33, .43], KR: [-.1, 1, .31], KL: [.1, 1, .31], H: [0, 1.95, .1], hands: [0, 1.06, .34] };
+let clockT = 0;
+const touches = [['hands', .45], ['R', .52], ['L', .66], ['R', .64], ['KL', .78], ['KR', .62], ['R', .6], ['H', .98], ['H', .66], ['L', .86], ['R', .64], ['L', .7], ['hands', .72]]
+  .map(([part, fly]) => ({ part, fly, at: clockT += fly, p: SPOT[part] }));
+const JUGGLE = clockT + .5;
+const bell = (u, before, after) => { const k = u < 0 ? u / before : u / after; return abs(k) >= 1 ? 0 : cos(k * PI / 2) ** 2; };
+
+export const ballAt = t => {
+  const i = touches.findIndex(q => q.at > t);
+  if (i <= 0) { const p = SPOT.hands; return { x: p[0], y: p[1], z: p[2], spin: i ? touches.at(-1).at * 5 : touches[0].at * 5 }; }
+  const a = touches[i - 1], b = touches[i], f = (t - a.at) / b.fly, h = 7.2 * b.fly * b.fly / 8, mix = k => a.p[k] + (b.p[k] - a.p[k]) * f;
+  return { x: mix(0), y: mix(1) + 4 * h * f * (1 - f), z: mix(2), spin: t * 5 };
+};
 
 export const actions = {
   idle: t => ({
@@ -34,6 +47,15 @@ export const actions = {
     return {
       chest: [.04, 0, -.05 + s * .06], head: [.22, 0, .08], armR: [-.12, 0, -2.95 - s * .06], elbowR: [-.05, 0, 0], armL: [.15, 0, .45 + s * .15], elbowL: [-.5, 0, 0],
       legL: [-.35 + s * .18, 0, .05], legR: [-.02 + s * .22, 0, -.04], kneeL: [.7, 0, 0], kneeR: [.35 - s * .15, 0, 0], footL: [.45, 0, 0], footR: [.45, 0, 0],
+    };
+  },
+
+  // Sube flotando con un globo: el cuerpo cuelga y se mece.
+  rise: t => {
+    const s = sin(t * 1.7), c = sin(t * 1.7 - .7);
+    return {
+      chest: [.03, s * .08, -.04 + s * .05], head: [-.28, 0, .06], armR: [-.1, 0, -2.98 - s * .05], elbowR: [-.04, 0, 0], armL: [.08, 0, .3 + c * .12], elbowL: [-.35, 0, 0],
+      legL: [.06 + c * .16, 0, .04], legR: [-.14 + c * .2, 0, -.04], kneeL: [.3 - c * .12, 0, 0], kneeR: [.5 + c * .12, 0, 0], footL: [.55, 0, 0], footR: [.55, 0, 0],
     };
   },
 
@@ -69,13 +91,26 @@ export const actions = {
   },
 
   juggle: t => {
-    const n = Math.floor(t / BEAT + .5), k = max(0, 1 - abs(t / BEAT - n) * 2.4), left = n % 2 === 0;
-    const kick = k * k * (3 - 2 * k), L = left ? kick : 0, R = left ? 0 : kick;
+    const w = { R: 0, L: 0, KR: 0, KL: 0, H: 0 }, back = { R: 0, L: 0 }; let dip = 0;
+    for (const { part, at } of touches) {
+      const u = t - at;
+      if (part === 'hands') continue;
+      w[part] = max(w[part], bell(u, .3, .34)); dip = max(dip, bell(u + .24, .2, .24)); // se agacha un poco antes de cada toque
+      if (part in back) back[part] = max(back[part], bell(u + .2, .18, .2)); // el pie va atrás antes de patear
+    }
+    const hold = max(1 - ease(t, .35, .75), ease(t, JUGGLE - .95, JUGGLE - .5)), free = 1 - hold;
+    const right = w.R + w.KR, left = w.L + w.KL, lean = left - right, ball = ballAt(t).y;
+    const leg = (foot, knee, b) => [-.1 - foot * .56 - knee * 1.18 + b * .22 - dip * .16, 0, 0];
+    const shin = (foot, knee, b) => .2 + foot * .24 + knee * 1.25 + b * .55 + dip * .32;
+    const lL = leg(w.L, w.KL, back.L), lR = leg(w.R, w.KR, back.R), kL = shin(w.L, w.KL, back.L), kR = shin(w.R, w.KR, back.R);
+    const foot = (l, k, knee) => [-(l[0] + k) * (1 - knee) + .45 * knee, 0, 0], sway = sin(t * 2.3) * .06;
     return {
-      x: left ? -.03 : .03, chest: [.14, 0, 0], head: [.3, 0, 0],
-      armL: [.1, 0, .6 + R * .2], armR: [.1, 0, -.6 - L * .2], elbowL: [-.5, 0, 0], elbowR: [-.5, 0, 0],
-      legL: [-.12 - L * .75, 0, .05], legR: [-.12 - R * .75, 0, -.05],
-      kneeL: [.24 + L * .3, 0, 0], kneeR: [.24 + R * .3, 0, 0], footL: [-L * .15, 0, 0], footR: [-R * .15, 0, 0],
+      x: -lean * .035, hips: [0, -lean * .16, lean * .05], chest: [.1 + (right + left) * .1 - w.H * .22 + dip * .06, lean * .22 + sway, -lean * .07],
+      head: [.44 - (ball - .33) * .42 - w.H * .1, lean * .06, 0],
+      armL: [-.12 - right * .5 + left * .28 - hold * .5, 0, (.5 + right * .3 + w.H * .35 + sway) * free + .04],
+      armR: [-.12 - left * .5 + right * .28 - hold * .5, 0, -(.5 + left * .3 + w.H * .35 - sway) * free - .04],
+      elbowL: [-.45 - right * .4 - hold * .55, -hold * .35, 0], elbowR: [-.45 - left * .4 - hold * .55, hold * .35, 0],
+      legL: [lL[0], 0, .06], legR: [lR[0], 0, -.06], kneeL: [kL, 0, 0], kneeR: [kR, 0, 0], footL: foot(lL, kL, w.KL), footR: foot(lR, kR, w.KR),
     };
   },
 
@@ -98,13 +133,8 @@ export const actions = {
   }),
 };
 
-export const durations = { land: .55, dance: 6.3, juggle: BEAT * 11, laptop: 8, wave: 2.8 };
+export const durations = { land: .55, dance: 6.3, juggle: JUGGLE, laptop: 8, wave: 2.8 };
 
-// Altura de la pelota: parábola entre un pie y el otro.
-export const ballAt = t => {
-  const n = Math.floor(t / BEAT), f = t / BEAT - n, side = n % 2 === 0 ? 1 : -1;
-  return { x: side * .1 * (1 - 2 * f), y: .37 + 3.4 * f * (1 - f), z: .5, spin: t * 6 };
-};
 // La notebook sale de atrás de la espalda y termina abierta sobre las piernas.
 export const laptopAt = t => {
   const k = ease(t, .4, 1.4), side = sin(k * PI);
