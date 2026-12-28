@@ -1,7 +1,7 @@
 import '@fontsource-variable/geist/wght.css';
 import '@fontsource/pixelify-sans/latin-500.css';
 import './style.css';
-import { text, links, resume, place, post, walls } from './content.js';
+import { text, links, resume, place, post, walls, wins } from './content.js';
 import { ui } from './icons.js';
 import { logo } from './logos.js';
 import { createWall } from './wall.js';
@@ -46,7 +46,7 @@ function view(t) {
     <div class="who">${social()}${hour}</div></div></div>
     <p>${words(t.about.hello)} <span class="keep">${words(t.about.start)} <span class="swap w" style="--i:${n++}">${t.about.words.map((w, i) => `<i${i ? ' aria-hidden="true"' : ' class="on"'}>${[...w].map((c, k) => `<b style="--k:${k}">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</i>`).join('')}</span></span></p>
     <ul class="points">${t.about.rest.map(p => `<li><span class="w" style="--i:${n}">${ui.point}</span><p>${words(p)}</p></li>`).join('')}</ul><div class="place"><p class="base">${words(t.base)}</p>${hour}</div></header>
-  <div class="wins" data-ledge="trophy" data-edge="bottom" data-end><h2>${ui.point}${t.wins.title}</h2><ul>${t.wins.items.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ul></div>
+  ${ch('wins', t.wins.title, `<div class="cards">${t.wins.items.map(([a, , where, stat], i) => `<button type="button" aria-label="${t.wall.open} ${a}"><span>${a}</span><img src="${media[wins[i]]}" alt="" width="480" height="480" decoding="async"><small>${where} · <em>${stat}</em></small></button>`).join('')}</div>`, 'trophy', 'bottom')}
   ${ch('work', t.work.title, wall('work', t.work.items))}
   ${ch('jobs', t.jobs.title, `<ul>${t.jobs.items.map(job).join('')}</ul>`, '')}
   ${ch('school', t.school.title, `<ul>${t.school.items.map(o => `<li class="job">${head(o)}</li>`).join('')}</ul><h2>${ui.point}${t.school.langs.title}</h2><ul>${t.school.langs.items.map(([id, a, b]) => `<li class="job">${logo(id, a)}<span class="who-where name">${a}</span><span class="when">${b}</span></li>`).join('')}</ul>`, 'laptop')}
@@ -85,6 +85,7 @@ function render() {
     const on = b.getAttribute('aria-expanded') !== 'true', fold = b.nextElementSibling;
     b.setAttribute('aria-expanded', on); fold.inert = !on; sound.play('tap');
   });
+  $$('.cards button').forEach((b, i) => { const [name, about] = t.wins.items[i]; b.onclick = () => zoom(b, t.wall, [wins[i]], [name, '', about]); });
   const w = $('.wall'); row.mount(w); w.onclick = e => { const b = e.target.closest('button'); if (b) zoom(b, t.wall, walls.work[b.dataset.k], t.work.items[b.dataset.k]); };
   clock(); roamer?.refresh(false);
 }

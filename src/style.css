@@ -47,8 +47,8 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 .chapter:has(+.rows):not(#work){padding-bottom:var(--stand)}
 .chapter:nth-of-type(odd)::before{content:'';position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:var(--band)}
 /* Encabezado: la flechita de la intro y el título. */
-.chapter>h2,.wins>h2{position:relative;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;line-height:28px;color:var(--ink);padding-bottom:var(--s2)}
-.chapter>h2 svg,.wins>h2 svg{flex:none;color:var(--red)}
+.chapter>h2{position:relative;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;line-height:28px;color:var(--ink);padding-bottom:var(--s2)}
+.chapter>h2 svg{flex:none;color:var(--red)}
 .chapter:not(.rows)>h2{margin-bottom:var(--s2)}
 .chapter>h2+.say{margin-top:0}
 .chapter>ul+h2{margin-top:var(--s4)}
@@ -142,10 +142,17 @@ footer>div{color:var(--soft)}.keep{white-space:nowrap}
 
 @media(max-width:360px){.who{column-gap:5px}}
 
-/* Tres hitos entre la presentación y el carrusel: más chicos que la intro, sin cajas. */
-.hello:has(+.wins){padding-bottom:var(--s4)}
-.wins{padding-bottom:calc(var(--stand) + 20px)} /* le deja lugar a la copa en alto */
-.wins ul{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2) 24px}
-.wins h3{font-size:14px;line-height:20px;font-weight:500;color:var(--ink);white-space:nowrap}
-.wins p{margin-top:4px;font-size:13px;line-height:20px;color:var(--soft);text-wrap:pretty}
-@media(max-width:600px){.wins ul{grid-template-columns:1fr}.wins h3{font-size:16px;line-height:24px}.wins p{margin-top:0;font-size:14px;line-height:22px}}
+/* Tres hitos con las mismas tarjetas que el carrusel, pero quietas. */
+#wins{padding-bottom:calc(var(--stand) + 32px)} /* le deja lugar a la copa en alto */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-top:var(--s2)}
+.cards button{-webkit-tap-highlight-color:transparent;display:grid;gap:var(--s1);padding:0;border:0;background:none;cursor:pointer;color:var(--ink);font:500 14px/24px 'Geist Variable',Arial,sans-serif;text-align:left;white-space:nowrap}
+.cards img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:var(--tile)}
+.cards span{transition:color .2s ease-out}.cards button:hover span{color:var(--red)}
+.cards small{margin-top:4px;font-size:13px;line-height:20px;font-weight:400;color:var(--soft)}.cards em{font-style:normal;color:var(--ink)}
+@media(max-width:600px){
+  .cards{grid-template-columns:1fr;gap:var(--s2)}
+  .cards button{grid-template-columns:104px 1fr;grid-template-rows:1fr 1fr;gap:0 var(--s2);font-size:16px}
+  .cards img{grid-row:1/3;grid-column:1}.cards span{align-self:end;grid-column:2;grid-row:1;white-space:normal}.cards small{grid-column:2;grid-row:2;margin-top:0}
+}
+@media(hover:hover){.cards img{filter:saturate(.62) contrast(.93);transition:filter .3s ease-out}.cards button:hover img,.cards button:focus-visible img{filter:none}}
+#content:not([hidden])~footer{padding-top:var(--s3)} /* el fondo cambia justo arriba del pie */
