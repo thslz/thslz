@@ -36,10 +36,10 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 .chapter{position:relative;isolation:isolate;padding-block:var(--s5)}
 /* Las secciones alternan fondo blanco y gris, de lado a lado. */
 .chapter:nth-of-type(odd)::before{content:'';position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:var(--band)}
-/* Encabezado: la flechita de la intro, el título y una raya corta y clara. Su borde de abajo es el piso del personaje. */
+/* Encabezado: la flechita de la intro, el título y, a la derecha, una raya corta y clara: el piso del personaje. */
 .chapter>h2{position:relative;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;line-height:28px;letter-spacing:-.02em;color:var(--ink);padding-bottom:var(--s2)}
 .chapter>h2 svg{flex:none;color:var(--red)}
-.chapter>h2::after{content:'';position:absolute;left:0;bottom:0;width:96px;height:1px;background:var(--rule)}
+.chapter>h2::after{content:'';position:absolute;right:0;bottom:0;width:96px;height:1px;background:var(--rule)}
 .chapter:not(.rows)>h2{margin-bottom:var(--s2)}
 .chapter>h2+.say{margin-top:0}
 
