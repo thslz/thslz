@@ -2,7 +2,7 @@
 export const post = id => id.startsWith('http') ? id : `https://x.com/toalvarez/status/${id}`;
 export const links = { x: 'https://x.com/toalvarez', linkedin: 'https://www.linkedin.com/in/tobias-alvarez', mail: ['toalvarez', 'mail.grokbot.com'].join('@') };
 // Vacío, el link no se muestra. Va con la dirección completa, para que también ande desde la vista previa.
-export const resume = 'https://thslz.github.io/thslz/Tobias-Alvarez-Resume.pdf';
+export const resume = 'https://tobias.ar/Tobias-Alvarez-Resume.pdf';
 export const place = { zone: 'America/Argentina/Buenos_Aires' };
 
 // Los dos carruseles: imagen, proporción, posteo de X y, si se puede probar, su sitio. Los títulos están más abajo, en el mismo orden.
