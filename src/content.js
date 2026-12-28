@@ -23,7 +23,7 @@ export const walls = {
     ['hi-bogota', 1.047, '2088713528484024660'],
     ['hi-gigantes', 1.501, 'https://x.com/lemonapp_ar/status/2075234450242183288'],
     ['hi-stocks', 1.779, 'https://x.com/lemonapp_ar/status/2065096084746125615'],
-    ['hi-prode', 1.306, 'https://x.com/lemonapp_ar/status/2057537738178490648'],
+    ['hi-prode', 1.777, 'https://x.com/lemonapp_ar/status/2057537738178490648'],
     ['hi-colombia', 1.779, 'https://x.com/lemonapp_col/status/2054671959674212858'],
     ['hi-million', 1, '2032481345083937170'],
     ['hi-song', 1.331, 'https://x.com/lemonapp_pe/status/2031128289503281606'],
