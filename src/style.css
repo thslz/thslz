@@ -26,9 +26,12 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 
 .hello{padding-block:23px var(--s5); /* de la barra a la cabeza hay lo mismo que del último renglón al cambio de fondo */color:var(--mid);text-wrap:pretty}
 /* Lugar del personaje: a su derecha, a la altura de los pies, el saludo y las redes. */
-.stage{display:flex;align-items:flex-end;padding:0 0 4px 116px;height:128px;margin-bottom:var(--s3)}.id{flex:1;min-width:0}.no-me .stage{height:auto;padding-left:0}
+.stage{display:flex;align-items:flex-end;padding:0 0 0 116px;height:128px;margin-bottom:var(--s3)}.id{flex:1;min-width:0;margin-bottom:-5px}/* la línea de base del texto cae en la suela */.no-me .stage{height:auto;padding-left:0}
 .who{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s1);color:var(--soft)}
-.hello h1{margin-bottom:2px;color:var(--ink);font-size:28px;line-height:34px;font-weight:500;letter-spacing:-.025em;white-space:nowrap}.clock{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reach .link{display:inline;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}.reach .link:hover{color:var(--red);text-decoration-color:currentColor}
+/* La hora: arriba en pantallas anchas; en el celular al lado de la ciudad y, si no entra, baja de renglón y no se ve. */
+.place{display:flex;flex-wrap:wrap;gap:0 var(--s2);height:26px;overflow:hidden}.place .clock{display:none;height:26px}
+.hello h1{margin-bottom:4px;color:var(--ink);font-size:40px;line-height:44px;font-weight:500;letter-spacing:-.025em;white-space:nowrap}.clock{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Los puntitos que laten al lado de la hora: la luz sale del centro y se apaga hacia afuera. */
 .pulse{display:grid;grid-template-columns:repeat(5,2px);gap:1px;color:var(--red)}.pulse i{height:2px;border-radius:50%;background:currentColor;opacity:calc(.6 - var(--d)*.2)}.pulse .no{opacity:0}
 @media (prefers-reduced-motion:no-preference){.pulse i:not(.no){animation:pulse 1.6s ease-in-out infinite;animation-delay:calc(var(--d)*.16s)}}
@@ -112,8 +115,8 @@ footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1)}
 @media(max-width:600px){
   :root{--s5:56px;--stand:108px}
   .walk{--w:140px;height:calc(var(--w) + 80px + var(--stand));padding-top:8px}.zoom img{max-width:100%}
-  .who{flex-wrap:nowrap;white-space:nowrap}.clock{display:none}
-  .hello{padding-top:var(--s2)}.stage{height:108px;padding-left:92px}.hello h1{font-size:min(28px,7.7vw)}.open{padding-top:var(--s3)}
+  .who{flex-wrap:nowrap;white-space:nowrap}.who .clock{display:none}.place .clock{display:flex}.place time span{display:none}
+  .hello{padding-top:var(--s2)}.stage{height:108px;padding-left:92px}.hello h1{margin-bottom:2px;font-size:min(36px,calc((100vw - 140px)/7.6));line-height:1.15}.reach,.reach .link{font-size:min(16px,calc((100vw - 118px)/16.5))}.open{padding-top:var(--s3)}
   li.job{padding-right:0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -125,7 +128,7 @@ footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1)}
 .own-cursor,.own-cursor *{cursor:none!important}
 @media(prefers-reduced-motion:reduce){#cursor,#cursor i{transition:none;animation:none}}
 footer>div{color:var(--soft)}.keep{white-space:nowrap}
-@media(max-width:379px){.who{gap:0 5px}}
+
 .hello b.w{font-weight:500;color:var(--ink)}
 .points{display:grid;gap:var(--s1);margin:var(--s2) 0}.points li{display:grid;grid-template-columns:10px 1fr;gap:12px}.points svg{display:block;margin-top:6px;color:var(--red)}.hello .points p{margin:0}
 

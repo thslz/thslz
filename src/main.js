@@ -21,7 +21,10 @@ let roamer = null;
 const media = Object.fromEntries(Object.entries(import.meta.glob(['./media/*.webp', '!./media/out-*.webp', '!./media/{talk,van}.webp'], { eager: true, import: 'default' })).map(([k, v]) => [k.slice(8, -5), v]));
 const photo = (id, alt = '') => `<img src="${media[id]}" alt="${alt}" loading="lazy" decoding="async">`;
 // data-ledge: bordes superiores donde se puede parar el personaje, y qué hace ahí.
-const social = () => ['X', 'LinkedIn', 'Mail'].map(n => n === 'Mail' ? `<button class="link" type="button" data-mail aria-label="Mail: ${text[lang].copy}">Mail</button>` : `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`).join('<span aria-hidden="true">/</span>');
+const contact = (n, mail = 'Mail') => n === 'Mail' ? `<button class="link" type="button" data-mail aria-label="Mail: ${text[lang].copy}">${mail}</button>` : `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`;
+const social = () => ['X', 'LinkedIn', 'Mail'].map(contact).join('<span aria-hidden="true">/</span>');
+const dots = Array.from({ length: 25 }, (_, i) => Math.hypot(i % 5 - 2, Math.floor(i / 5) - 2)).map(d => `<i${d > 2.5 ? ' class="no"' : ` style="--d:${d.toFixed(2)}"`}></i>`).join('');
+const hour = `<span class="clock"><span class="pulse" aria-hidden="true">${dots}</span><time></time></span>`;
 const COPIES = 4; // alcanza para pantallas de hasta 6.000 px
 function view(t) {
   let n = 0; // cada palabra aparece un poco después de la anterior
@@ -40,9 +43,9 @@ function view(t) {
 </div>
 <main class="col" id="content" role="tabpanel" aria-labelledby="tab0" ${tab ? 'hidden' : ''}>
   <header class="hello"><div class="stage" data-ledge="dance" data-edge="bottom" data-home><div class="id"><h1>${t.about.name}</h1>
-    <div class="who">${social()}<span class="clock"><span class="pulse" aria-hidden="true">${Array.from({ length: 25 }, (_, i) => Math.hypot(i % 5 - 2, Math.floor(i / 5) - 2)).map(d => `<i${d > 2.5 ? ' class="no"' : ` style="--d:${d.toFixed(2)}"`}></i>`).join('')}</span><time></time></span></div></div></div>
+    <div class="who"><span class="reach">${t.about.reach.replace(/\{(\w+)\}/g, (_, n) => contact(n, 'mail'))}</span>${hour}</div></div></div>
     <p>${words(t.about.hello)} <span class="keep">${words(t.about.start)} <span class="swap w" style="--i:${n++}">${t.about.words.map((w, i) => `<i${i ? ' aria-hidden="true"' : ' class="on"'}>${[...w].map((c, k) => `<b style="--k:${k}">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</i>`).join('')}</span></span></p>
-    <ul class="points">${t.about.rest.map(p => `<li><span class="w" style="--i:${n}">${ui.point}</span><p>${words(p)}</p></li>`).join('')}</ul><p class="base">${words(t.base)}</p></header>
+    <ul class="points">${t.about.rest.map(p => `<li><span class="w" style="--i:${n}">${ui.point}</span><p>${words(p)}</p></li>`).join('')}</ul><div class="place"><p class="base">${words(t.base)}</p>${hour}</div></header>
   ${ch('work', t.work.title, wall('work', t.work.items))}
   ${ch('jobs', t.jobs.title, `<ul>${t.jobs.items.map(job).join('')}</ul>`, '')}
   ${ch('school', t.school.title, `<ul>${t.school.items.map(o => `<li class="job">${head(o)}</li>`).join('')}</ul>`, 'laptop')}
@@ -115,7 +118,7 @@ function show(i) {
   turning = requestAnimationFrame(frame);
 }
 function paint() { const b = $('#theme'); b.setAttribute('aria-pressed', isDark()); b.innerHTML = isDark() ? ui.sun : ui.moon; }
-function clock() { const el = $('.who time'); if (el) el.innerHTML = `${new Date().toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', timeZone: place.zone })}<span> ART</span>`; }
+function clock() { const now = new Date().toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', timeZone: place.zone }); $$('.clock time').forEach(el => { el.innerHTML = `${now}<span> ART</span>`; }); }
 setInterval(clock, 20000);
 // La palabra escrita a mano del comienzo va cambiando.
 if (!reduced) setInterval(() => { const w = $$('.swap i'), k = w.findIndex(e => e.classList.contains('on')); w.forEach((e, i) => { e.classList.toggle('on', i === (k + 1) % w.length); e.classList.toggle('off', i === k); }); }, 2600);
