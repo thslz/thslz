@@ -8,6 +8,7 @@ export const walls = {
   work: [
     ['hi-lima', .95, '2125660072441442360'],
     ['hi-landing', 1.45, '2123811228824780899'],
+    ['hi-ipo', 1.894, '2123484373777367098'],
     ['hi-chiqui', 2.056, '2117717741947814317', 'https://chiquicalculator.vercel.app'],
     ['hi-ad', 1.777, '2116196177641140344'],
     ['hi-fintech', 1, 'https://www.linkedin.com/feed/update/urn:li:ugcPost:7521922976707997698/', 'https://cripticos-lemon.vercel.app'],
@@ -36,6 +37,7 @@ export const text = {
     work: { title: 'Algunos destacados', items: [
       ['Evento en Lima', 'Nov. 2026', 'Tres días en Perú: estudiantes de la Universidad de Lima nos presentaron sus proyectos sobre Lemon y más de 1.000 personas se anotaron al evento con la comunidad, un martes.'],
       ['Landing GTA VI', 'Nov. 2026', 'La página de la promo de Lemon por el GTA VI, diseñada y armada 100% con Claude y Framer.'],
+      ['Campaña Anthropic IPO', 'Nov. 2026', 'Anthropic salió a la bolsa y ese mismo día teníamos la campaña en Lemon: una experiencia dentro de la app hecha con Claude, un sorteo que premiaba cada envío a un Claudio o una Claudia, y un video hecho con Claude, Wan 3.0 y ElevenLabs v4 por unos 29 dólares. Fue récord histórico diario en volumen operado y en usuarios únicos.'],
       ['Simulador', 'Nov. 2026', 'Chiqui Calculator simula 20.000 veces lo que queda del campeonato argentino y te dice qué resultados necesita tu equipo.'],
       ['Aviso ElevenLabs', 'Oct. 2026', 'This is not a bank, un aviso de 40 segundos para el concurso global de ElevenLabs. Música, voces y animación hechas con IA.'],
       ['Juego con IA', 'Oct. 2026', 'Crípticos, un juego de palabras hecho con IA para el stand de Lemon en el Fintech Forum. Jugaron más de 200 personas.'],
@@ -78,6 +80,7 @@ export const text = {
     work: { title: 'Some highlights', items: [
       ['Lima event', 'Nov 2026', 'Three days in Peru: students at Universidad de Lima showed us their projects about Lemon, and more than 1,000 people signed up for our community event, on a Tuesday.'],
       ['GTA VI landing', 'Nov 2026', 'The page for Lemon’s GTA VI promo, designed and built entirely with Claude and Framer.'],
+      ['Anthropic IPO campaign', 'Nov 2026', 'Anthropic went public, and Lemon’s campaign was live the same day: an in-app experience built with Claude, a giveaway where every transfer to a Claudio or a Claudia counted, and a video made with Claude, Wan 3.0 and ElevenLabs v4 for about $29. It set all-time daily records for trading volume and unique users.'],
       ['Odds simulator', 'Nov 2026', 'Chiqui Calculator simulates the rest of the Argentine football season 20,000 times and tells you which results your team needs.'],
       ['ElevenLabs Ad', 'Oct 2026', 'This is not a bank, a 40-second ad for ElevenLabs’ global contest. Music, voices and animation made with AI.'],
       ['AI game', 'Oct 2026', 'Crípticos, a word game made with AI for Lemon’s stand at Fintech Forum. More than 200 people played it.'],

@@ -23,7 +23,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
     for (const l of document.querySelectorAll('[data-ledge]')) {
       if (!l.offsetParent) continue;
       const r = l.getBoundingClientRect(), y = edgeOf(l, r), tall = H * wanted() * .97, pad = H * wanted() * (l.dataset.ledge === 'lie' ? .42 : .3);
-      if (l.dataset.ledge === 'walk') { const c = l.parentElement.getBoundingClientRect().right - pad - r.left; free.set(l, { a: c, b: c }); continue; } // corre en el lugar, a la derecha como en los títulos
+      if (l.dataset.ledge === 'walk') { free.set(l, { a: r.width / 2, b: r.width / 2 }); continue; } // corre en el lugar, centrado debajo del carrusel
       let from = r.left, best = [0, 0];
       const blocks = solid.filter(q => q.width > 1 && q.bottom > y - tall && q.top < y - 2 && q.right > r.left && q.left < r.right).sort((p, q) => p.left - q.left);
       for (const q of [...blocks, { left: r.right, right: r.right }]) { if (q.left - from > best[1] - best[0]) best = [from, q.left]; from = Math.max(from, q.right); }
