@@ -112,8 +112,8 @@ const row = createWall({ reduced, paused: () => !!$('.zoom') });
 render();
 const poke = $('#poke'), bubble = $('#bubble');
 createCharacter($('#me canvas')).then(character => {
-  roamer = createRoamer({ character, el: $('#me'), reduced, sound, pace: () => row.speed(), onLedge: (a, busy) => { // en el carrusel no hace nada al tocarlo
-    poke.setAttribute('aria-label', text[lang].acts[a] || ''); poke.tabIndex = a === 'walk' ? -1 : 0; poke.ariaHidden = a === 'walk'; if (busy || a !== 'dance') bubble.classList.remove('on');
+  roamer = createRoamer({ character, el: $('#me'), reduced, sound, pace: () => row.speed(), block: x => row.block(x), onLedge: (a, busy) => {
+    poke.setAttribute('aria-label', text[lang].acts[a] || ''); if (busy || a !== 'dance') bubble.classList.remove('on');
   }, onHello() { bubble.textContent = text[lang].hi; bubble.classList.add('on'); setTimeout(() => bubble.classList.remove('on'), 4200); } });
   // Se lo puede levantar de la campera: con el mouse, arrastrando; con el dedo, dejándolo apretado un momento, así deslizar sigue moviendo la página.
   let press = null, lifted = false;

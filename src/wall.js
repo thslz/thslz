@@ -61,5 +61,10 @@ export function createWall({ reduced, paused }) {
     flat = false; const mid = box.clientWidth / 2;
     items.forEach((e, k) => { const a = clamp((centers[k] - c - mid) / mid, -1.6, 1.6); e.style.transform = `translateZ(${a * a * 200 * bend}px) rotateY(${-45 * a * bend}deg)`; });
   });
-  return { mount, speed: () => speed };
+  // La tarjeta que está justo arriba de x: hasta dónde llega su imagen y el rebote cuando le pegan de abajo.
+  const block = x => {
+    const far = e => { const r = e.getBoundingClientRect(); return Math.max(r.left - x, x - r.right, 0); }, e = items.reduce((a, b) => far(b) < far(a) ? b : a);
+    return { bottom: e.querySelector('img').getBoundingClientRect().bottom, knock: () => e.animate([{ translate: '0 0', easing: 'cubic-bezier(.2,.8,.4,1)' }, { translate: '0 -18px', offset: .3, easing: 'ease-in' }, { translate: '0 4px', offset: .68, easing: 'ease-out' }, { translate: '0 0' }], 420) };
+  };
+  return { mount, block, speed: () => speed };
 }

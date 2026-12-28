@@ -1,12 +1,12 @@
-import { FRAME, GRIP } from './character.js';
+import { FRAME, GRIP, PUNCH } from './character.js';
 
 // Mueve al personaje por la página, en coordenadas del documento: el scroll lo lleva pegado a su piso.
 // Entre pisos no cae: salta si está cerca, si está lejos baja con paraguas, y sube con un globo.
 const TOP = 64, WINDUP = .2, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-export function createRoamer({ character, el, reduced, sound, pace, onLedge, onHello }) {
+export function createRoamer({ character, el, reduced, sound, pace, block, onLedge, onHello }) {
   let ledges = [], H = 0, unit = 0, size = 1, at = null, x = 0, y = 0, dir = 0, aim = 0, wait = 1.5, soon = 0;
-  let move = null, vy = 0, vx = 0, held = null, swing = 0, spin = 0, back = false, seen = scrollY, rolled = 0, rush = 0; // move: { kind, t, x0, y0 }; held: dónde está el mouse mientras lo levantan de la campera; swing: balanceo, en grados
+  let move = null, vy = 0, vx = 0, held = null, swing = 0, spin = 0, back = false, seen = scrollY, rolled = 0, rush = 0, bump = null; // move: { kind, t, x0, y0 }; held: dónde está el mouse mientras lo levantan de la campera; swing: balanceo, en grados
 
   function measure() {
     H = 120; unit = H * 1.2 / FRAME.height; // se dibuja al tamaño máximo y se achica
@@ -52,6 +52,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
   // Elige de a un piso por vez, en el sentido del scroll. En viaje, solo se da vuelta si el otro piso ya se ve o si quedó afuera de la pantalla.
   function pick() {
     const i = ledges.indexOf(at), s = spot(at).screen, high = TOP + H * .9, feet = y - scrollY, home = ledges[0]?.dataset.home !== undefined;
+    if (scrollY <= 8 && spot(ledges[0]).screen < innerHeight - 12) return ledges[0]; // sin scroll se queda en el primer lugar
     if (ledges.length > 1 && scrollY + innerHeight > document.documentElement.scrollHeight - 48) return ledges[ledges.length - 1]; // al final descansa en el pie
     if (home && i > 0 && spot(ledges[0]).screen > high + 40) return ledges[0]; // arriba de todo vuelve a la portada
     const wall = ledges.find(wide), w = wall && spot(wall).screen; // con el carrusel a la vista, siempre está ahí
@@ -69,7 +70,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
   const doing = l => l.dataset.ledge === 'read' ? 'sit' : l.dataset.ledge; // para leer primero se sienta
   let encore = false;
   function depart(l) {
-    const s = spot(l), dy = s.floor - y; at = l; onLedge(l.dataset.ledge);
+    const s = spot(l), dy = s.floor - y; at = l; bump = null; onLedge(l.dataset.ledge);
     if (reduced) { y = s.floor; x = middle(s); look(x); character.play(down() ? 'rest' : 'idle'); return; }
     const up = dy < 0 && dy < -H * 1.1;
     if (move && move.kind !== 'hop' && (dy < 0) !== (move.kind === 'rise')) { // cambió el sentido del scroll
@@ -119,7 +120,20 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
       if (s.floor - y < 1) { y = s.floor; arrive(); }
     }
   }
+  // En el carrusel, al tocarlo salta con el puño en alto y le pega de abajo a la tarjeta que tiene encima.
+  const fist = () => x + PUNCH.side * unit * size * (x < innerWidth / 2 ? -1 : 1);
+  const UP = .19, FALL = .27;
+  function jump(dt, s) {
+    const t = bump.t += dt, up = Math.min(1, t / UP), fall = Math.min(1, (t - UP) / FALL); x += (s.a - x) * (1 - Math.exp(-6 * dt)); dir = 0;
+    if (t < 0) { y = s.floor; character.hop(t / WINDUP); return; }
+    if (character.mode !== 'punch') character.play('punch');
+    if (up < 1) { y = s.floor - bump.high * up * (1.6 - .6 * up); return; }
+    if (!bump.hit) { bump.hit = true; block(fist()).knock(); sound.play('bump'); }
+    y = s.floor - bump.high * (1 - fall * fall);
+    if (fall === 1) { bump = null; character.play('land'); sound.play('land'); }
+  }
   function ground(dt, s) {
+    if (bump) return jump(dt, s);
     y = s.floor;
     if (character.done) {
       if (character.mode === 'lie') character.play('rest'); else if (character.mode === 'sit') character.play('read');
@@ -170,7 +184,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
     character.step(dt * (v ? clamp(Math.abs(v) / 150, .55, 4.2) : 1), dir, reduced);
   }
   function refresh(enter, hello) {
-    if (enter) held = null;
+    if (enter) held = bump = null;
     const i = ledges.indexOf(at); survey();
     ledges = [...free.keys()];
     ledges.sort((a, b) => spot(a).floor - spot(b).floor);
@@ -195,14 +209,18 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
   requestAnimationFrame(function loop(now) { requestAnimationFrame(loop); const dt = clamp((now - last) / 1000, 0, .05); last = now; step(dt); });
   return { refresh, where: () => ({ x, y: y - scrollY, ground: !move && !held, low: character.low }), lift(px, py) {
     if (!at || held) return false;
-    held = { x: px, y: py }; move = null; soon = 0; encore = false; dir = 0; vx = vy = 0; onLedge(at.dataset.ledge, true); character.play('held'); sound.play('hop'); return true;
+    held = { x: px, y: py }; move = bump = null; soon = 0; encore = false; dir = 0; vx = vy = 0; onLedge(at.dataset.ledge, true); character.play('held'); sound.play('hop'); return true;
   }, carry(px, py) { if (held) { held.x = px; held.y = py; } }, release() {
     if (!held) return; held = null; vx = vy = 0; back = true; const s = spot(at), dy = s.floor - y; depart(at); // vuelve con paraguas o con globo
     if (!reduced && dy >= 0 && dy < H * 3 && Math.abs(aim - x) < H * 2) { move = { kind: 'hop', t: .31, x0: x, y0: y, drop: true }; character.play('hop'); } // si está cerca, cae ahí nomás
   }, act() { // mientras hace algo, otro toque no lo reinicia
     if (!move && character.mode === 'rest') { encore = true; character.play('up'); return true; }
     if (!move && character.mode === 'read') { character.play('stand'); return true; }
-    if (move || down() || at.dataset.ledge === 'walk' || !['idle', 'walk'].includes(character.mode)) return false;
+    if (!move && at.dataset.ledge === 'walk') {
+      if (bump || held || reduced) return false;
+      bump = { t: -WINDUP * .6, hit: false, high: clamp(spot(at).screen - PUNCH.tall * unit * size - block(fist()).bottom, H * .1, H * .8) }; character.play('hop'); character.hop(-.6); return true;
+    }
+    if (move || down() || !['idle', 'walk'].includes(character.mode)) return false;
     soon = 0; character.play(doing(at)); return true;
   } };
 }

@@ -29,6 +29,7 @@ export const walls = {
     ['hi-rosario', 1.406, '1951329389746028887'],
     ['hi-iae', 1.348, '1847409996750868798'],
     ['hi-tierra', 1, '1842359952133738717'],
+    ['hi-eth', 1.140, '1819559267499692483'],
   ],
 };
 export const text = {
@@ -59,7 +60,8 @@ export const text = {
       ['Hackathon', 'Sept. 2025', 'Orch, una app para controlar gastos, armada entre amigos que no programan. Segundo puesto en la categoría v0 de Aleph Hackathon.'],
       ['Evento en Rosario', 'Ago. 2025', 'Un encuentro de la comunidad de Lemon en Rosario con más de 60 personas, algunas usuarias desde hace años que viajaron desde Buenos Aires. Ese día Lemon tuvo su mayor volumen de pagos con QR en la historia de la ciudad.'],
       ['Charla en el IAE', 'Oct. 2024', 'Una clase invitada en el IAE Business School, de la Universidad Austral, junto a Kleros, sobre cómo construir y escalar comunidades en Web3. Esa misma mañana lideré un encuentro por el Día de la Madre en la oficina de Lemon, sobre Bitcoin y el ecosistema de Lemon.'],
-      ['Tierra del Fuego', 'Oct. 2024', 'La gira educativa de la comunidad de Lemon en el fin del mundo: charlas introductorias sobre Bitcoin y blockchain, el sorteo de la Copa Lemon 2024 en Río Grande y más de 150 usuarios.'] ] },
+      ['Tierra del Fuego', 'Oct. 2024', 'La gira educativa de la comunidad de Lemon en el fin del mundo: charlas introductorias sobre Bitcoin y blockchain, el sorteo de la Copa Lemon 2024 en Río Grande y más de 150 usuarios.'],
+      ['Ethereum Argentina', 'Ago. 2024', 'Una activación de Lemon y zkSync en Ethereum Argentina, diseñada y operada junto a miembros de la comunidad, para acercar la tecnología cripto y conectar con el ecosistema local.'] ] },
     wall: { see: 'Ver posteo', site: 'Probarlo', close: 'Cerrar', open: 'Abrir' },
     jobs: { title: 'Experiencia', items: [
       { id: 'lemon', name: 'Lemon', role: 'Brand Specialist', when: '2022 – hoy', where: 'Buenos Aires', roles: [
@@ -76,7 +78,7 @@ export const text = {
       parts: [
         { lead: 'Cómo llegué hasta acá', body: ['Estudié Marketing en UADE y en 2019 empecé como analista en TGV, una empresa de software.', 'En paralelo me metí en cripto: redes en Binfinity, un exchange de Tokio, y después marketing en Gate.io, las dos en remoto. En 2022 entré al equipo de comunidad de Lemon y desde 2025 trabajo en la marca.'] } ] },
     hi: '¡HOLA!',
-    acts: { dance: 'Hacer que baile', read: 'Hacer que se siente a leer', juggle: 'Hacer que haga jueguitos', laptop: 'Hacer que use la notebook', lie: 'Hacer que se levante y baile' },
+    acts: { dance: 'Hacer que baile', walk: 'Hacer que salte y golpee la tarjeta', read: 'Hacer que se siente a leer', juggle: 'Hacer que haga jueguitos', laptop: 'Hacer que use la notebook', lie: 'Hacer que se levante y baile' },
   },
   en: {
     title: 'Tobias, Brand Specialist', skip: 'Skip to content', tabs: ['Work', 'Daily'],
@@ -105,7 +107,8 @@ export const text = {
       ['Hackathon', 'Sep 2025', 'Orch, a spend tracking app, built with friends who don’t code. Second place in the v0 track at Aleph Hackathon.'],
       ['Rosario event', 'Aug 2025', 'A Lemon community meetup in Rosario with more than 60 people, including long-time users who travelled from Buenos Aires. That day Lemon had its highest volume of QR payments ever in the city.'],
       ['IAE Business School', 'Oct 2024', 'A guest class at IAE Business School, Universidad Austral, together with Kleros, on how to build and scale communities in Web3. That same morning I led a Mother’s Day session at Lemon’s office about Bitcoin and the Lemon ecosystem.'],
-      ['Tierra del Fuego', 'Oct 2024', 'Lemon’s educational community tour at the end of the world: introductory talks about Bitcoin and blockchain, the draw for the 2024 Lemon Cup in Río Grande, and more than 150 users.'] ] },
+      ['Tierra del Fuego', 'Oct 2024', 'Lemon’s educational community tour at the end of the world: introductory talks about Bitcoin and blockchain, the draw for the 2024 Lemon Cup in Río Grande, and more than 150 users.'],
+      ['Ethereum Argentina', 'Aug 2024', 'A joint activation by Lemon and zkSync at Ethereum Argentina, designed and run with members of the community, to bring crypto technology closer and connect with the local ecosystem.'] ] },
     wall: { see: 'See post', site: 'Try it', close: 'Close', open: 'Open' },
     jobs: { title: 'Experience', items: [
       { id: 'lemon', name: 'Lemon', role: 'Brand Specialist', when: '2022 – Present', where: 'Buenos Aires', roles: [
@@ -122,6 +125,6 @@ export const text = {
       parts: [
         { lead: 'How I got here', body: ['I studied Marketing at UADE and started out in 2019 as an analyst at TGV, a software company.', 'Crypto came in parallel: social media at Binfinity, an exchange in Tokyo, then marketing at Gate.io, both remote. In 2022 I joined the community team at Lemon, and since 2025 I work on the brand.'] } ] },
     hi: 'HELLO!',
-    acts: { dance: 'Make him dance', read: 'Make him sit down and read', juggle: 'Make him juggle the ball', laptop: 'Make him use the laptop', lie: 'Make him get up and dance' },
+    acts: { dance: 'Make him dance', walk: 'Make him jump and bump the card', read: 'Make him sit down and read', juggle: 'Make him juggle the ball', laptop: 'Make him use the laptop', lie: 'Make him get up and dance' },
   },
 };
