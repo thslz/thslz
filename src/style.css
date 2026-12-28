@@ -66,7 +66,7 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 
 /* Experiencia: cada empresa se abre al tocarla. */
 .job{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}button.job{cursor:pointer}
-#jobs li+li{border-top:1px solid var(--line)}
+#jobs li+li,#school li+li{border-top:1px solid var(--line)}
 .logo{flex:none;display:grid;place-items:center;width:30px;height:24px;color:var(--soft);transition:color .2s ease-out}.logo svg{width:22px;height:22px}.logo .wide{width:30px;height:auto}.seal{width:32px;height:32px;margin:-4px -1px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}.logo b{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--soft);color:var(--bg);transition:background .2s ease-out;font-size:13px;line-height:1;font-weight:600}
 .who-where{flex:1;display:flex;flex-wrap:wrap;gap:0 var(--s1);align-items:baseline}.when{color:var(--soft);white-space:nowrap}
 .job .name{transition:color .2s ease-out}button.job:hover .name,button.job:hover .logo,.job[aria-expanded=true] .logo{color:var(--red)}button.job:hover b,.job[aria-expanded=true] .logo b{background:var(--red)}
