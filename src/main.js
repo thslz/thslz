@@ -40,7 +40,7 @@ function view(t) {
 <main class="col" id="content" role="tabpanel" aria-labelledby="tab0" ${tab ? 'hidden' : ''}>
   <header class="hello"><div class="stage" data-ledge="dance" data-edge="bottom" data-home></div>
     <div class="who"><h1>Tobias</h1><span aria-hidden="true">/</span>${social()}<time></time></div>
-    <p>${words(t.about.start)} <span class="swap w" style="--i:${n++}">${t.about.words.map((w, i) => `<i${i ? ' aria-hidden="true"' : ' class="on"'}>${[...w].map((c, k) => `<b style="--k:${k}">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</i>`).join('')}</span></p>
+    <p>${words(t.about.hello)}</p><p>${words(t.about.start)} <span class="swap w" style="--i:${n++}">${t.about.words.map((w, i) => `<i${i ? ' aria-hidden="true"' : ' class="on"'}>${[...w].map((c, k) => `<b style="--k:${k}">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</i>`).join('')}</span></p>
     ${t.about.rest.map(p => `<p>${words(p)}</p>`).join('')}<p class="base">${words(t.base)}</p></header>
   ${ch('work', t.work.title, `<ul class="works">${t.work.items.map((p, i) => `<li><div class="case" data-ledge="${['laptop', 'juggle', 'dance'][i]}" data-edge="bottom" data-end><h3 class="name">${p.name}</h3><span class="kind">${p.kind}</span></div><dl>${p.story.map((s, k) => `<div><dt>${t.work.labels[k]}</dt><dd>${s}</dd></div>`).join('')}</dl><div class="tiles">${p.links.map(([n, id, img]) => `<a href="${post(id)}" target="_blank" rel="noopener">${photo(img)}<span>${n.replace(/\S+$/, w => `<span class="keep">${w}${ui.out}</span>`)}</span></a>`).join('')}</div></li>`).join('')}</ul>`)}
   ${ch('best', t.best.title, `<ul class="best">${t.best.items.map(([s, y, id]) => `<li><p>${s}</p>${out(y, id)}</li>`).join('')}</ul>`, 'dance')}

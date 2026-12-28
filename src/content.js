@@ -20,7 +20,7 @@ export const text = {
   es: {
     title: 'Tobias, Brand Specialist', skip: 'Saltar al contenido', tabs: ['Trabajo', 'Personal'],
     tools: { lang: 'Switch to English', sound: 'Sonido', theme: 'Modo oscuro' },
-    about: { start: 'Soy Brand Specialist en Lemon, una app de cripto con más de 4 millones de usuarios. Construyo', words: ['marca', 'comunidad', 'con IA'], rest: ['Armé una comunidad de más de 15.000 personas en Argentina y Perú, y uso IA en producción para el marketing de todos los días.'] },
+    about: { hello: '¡Hola! Soy Brand Specialist y hoy trabajo en Lemon, una fintech con más de 4 millones de usuarios.', start: 'Construyo', words: ['marcas.', 'comunidades.', 'productos.', 'campañas.', 'con IA.'], rest: ['Hice crecer comunidades de más de 30.000 personas en América Latina, lideré lanzamientos de productos y campañas de marketing, y sumé IA al trabajo de marketing de todos los días.', 'Vivo en internet, me obsesionan las tecnologías emergentes y creo firmemente en la libertad individual como motor del progreso humano.'] },
     work: { title: 'Lo que construí', labels: ['Problema', 'Qué hice', 'Resultado'], items: [
       { name: 'IA en producción', kind: 'Lemon, AI Champion', story: ['Seguir lo que se dice de la marca y responderle a la comunidad es un trabajo que no termina nunca.', 'Pusimos a Grok Bot a leer X y a mandarnos un resumen diario con sentimiento, feedback, ideas y rendimiento de los contenidos. También rehíce la sección Novedades de la app con v0 y Supabase.', 'Novedades funciona en Argentina, Perú y Colombia. Lemon News, un canal hecho 100% con IA para Perú, pasó los 1.000 miembros en 48 horas.'],
         links: [['Novedades', '1966523823060140404', 'news'], ['Lemon News', '2088792230618161253', 'lemon-news'], ['Una landing en 15 minutos', '2123811228824780899', 'landing']] },
@@ -41,7 +41,7 @@ export const text = {
       { id: 'tgv', name: 'TGV', role: 'Analista de marketing', when: '2019 – 2022', where: 'Argentina', roles: [['', 'jul. 2019 – ene. 2022', 'Marketing para una empresa de software y consultoría, partner de Microsoft, Oracle, SAP e IBM.']] } ] },
     school: { title: 'Estudios', items: [{ id: 'uade', name: 'UADE', role: 'Licenciatura en Marketing', when: '2017 – 2021' }] },
     next: { title: 'Lo que sigue', body: 'Quiero ayudar a que Buenos Aires y Latinoamérica sean uno de los polos mundiales de la IA, como Lemon ayudó a que lo fueran en cripto.' },
-    base: 'Vivo en Buenos Aires',
+    base: 'Vivo en Buenos Aires, Argentina.',
     side: { title: 'Proyectos personales', see: 'Ver en X', close: 'Cerrar', open: 'Abrir', items: [
       { name: 'La app del torneo', text: 'Una mini-app para seguir el torneo de fútbol interno de Lemon: equipos, fixture y goleadores.', post: '2102488546158236130' },
       { name: 'Chiqui Calculator', text: 'Simula 20.000 veces lo que queda del campeonato argentino y te dice qué resultados necesita tu equipo.', post: '2117717741947814317' },
@@ -57,7 +57,7 @@ export const text = {
   en: {
     title: 'Tobias, Brand Specialist', skip: 'Skip to content', tabs: ['Work', 'Daily'],
     tools: { lang: 'Cambiar a español', sound: 'Sound', theme: 'Dark mode' },
-    about: { start: 'I’m a Brand Specialist at Lemon, a crypto app with over 4 million users. I build', words: ['brands', 'communities', 'with AI'], rest: ['I grew a community of more than 15,000 people across Argentina and Peru, and I run AI in production for day-to-day marketing.'] },
+    about: { hello: 'Hello! I’m a Brand Specialist currently working at Lemon, a fintech with over 4 million users.', start: 'I build', words: ['brands.', 'communities.', 'products.', 'campaigns.', 'with AI.'], rest: ['I’ve grown communities of over 30,000 people across Latin America, led product launches and marketing campaigns, and integrated AI into everyday marketing workflows.', 'I’m a heavy internet user, obsessed with emerging technologies and a firm believer in individual freedom as a driving force for human progress.'] },
     work: { title: 'What I’ve built', labels: ['Problem', 'What I did', 'Result'], items: [
       { name: 'AI in production', kind: 'Lemon, AI Champion', story: ['Following what people say about the brand, and answering them, is work that never stops.', 'We set up Grok Bot to read X and send us a daily report on sentiment, feedback, ideas and content performance. I also rebuilt the app’s News section with v0 and Supabase.', 'News is live in Argentina, Peru and Colombia. Lemon News, a channel for Peru made entirely with AI, passed 1,000 members in 48 hours.'],
         links: [['News section', '1966523823060140404', 'news'], ['Lemon News', '2088792230618161253', 'lemon-news'], ['A landing in 15 minutes', '2123811228824780899', 'landing']] },
@@ -78,7 +78,7 @@ export const text = {
       { id: 'tgv', name: 'TGV', role: 'Marketing Analyst', when: '2019 – 2022', where: 'Argentina', roles: [['', 'Jul 2019 – Jan 2022', 'Marketing for a software and consulting company, partner of Microsoft, Oracle, SAP and IBM.']] } ] },
     school: { title: 'Education', items: [{ id: 'uade', name: 'UADE', role: 'Bachelor’s in Marketing', when: '2017 – 2021' }] },
     next: { title: 'What’s next', body: 'I want to help make Buenos Aires and Latin America one of the world’s hubs for AI, the way Lemon helped do it for crypto.' },
-    base: 'Based in Buenos Aires',
+    base: 'Based in Buenos Aires, Argentina.',
     side: { title: 'Side projects', see: 'See on X', close: 'Close', open: 'Open', items: [
       { name: 'The tournament app', text: 'A mini-app to follow Lemon’s internal football tournament: teams, fixtures and top scorers.', post: '2102488546158236130' },
       { name: 'Chiqui Calculator', text: 'Simulates the rest of the Argentine football season 20,000 times and tells you which results your team needs.', post: '2117717741947814317' },
