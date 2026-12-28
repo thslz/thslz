@@ -49,7 +49,7 @@ export const walls = {
 };
 export const text = {
   es: {
-    title: 'Tobias, Brand Lead', skip: 'Saltar al contenido', tabs: ['Trabajo', 'Personal'],
+    title: '¡Hola, soy Tobias!', skip: 'Saltar al contenido', tabs: ['Trabajo', 'Personal'],
     tools: { lang: 'Switch to English', sound: 'Sonido', theme: 'Modo oscuro' },
     about: { name: '¡Hola,<br>soy <span class="me"><i>T</i>obias<b>!</b></span>', hello: 'Soy **Brand Lead** y hoy trabajo en Lemon, una fintech con **más de 5 millones de usuarios**.', start: 'Construyo', words: ['marcas.', 'comunidades.', 'productos.', 'campañas.', 'con IA.'], rest: ['Hice crecer comunidades de más de 30.000 personas en América Latina, lideré lanzamientos de productos y campañas de marketing, y sumé IA al trabajo de marketing de todos los días.', 'Vivo en internet, me obsesionan las tecnologías emergentes y creo firmemente en la libertad individual como motor del progreso humano.'] },
     work: { title: 'Algunas cosas que hice', items: [
@@ -114,7 +114,7 @@ export const text = {
     acts: { dance: 'Hacer que baile', point: 'Hacer que señale la foto', walk: 'Hacer que salte y golpee la tarjeta', read: 'Hacer que se siente a leer', juggle: 'Hacer que haga jueguitos', phone: 'Hacer que mire el celular', coin: 'Hacer que tire una moneda', bots: 'Hacer que lo persigan los bots', dice: 'Hacer que tire los dados', map: 'Hacer que mire un mapa', laptop: 'Hacer que use la notebook', lie: 'Hacer que se levante y baile' },
   },
   en: {
-    title: 'Tobias, Brand Lead', skip: 'Skip to content', tabs: ['Work', 'Daily'],
+    title: 'Hello, I’m Tobias!', skip: 'Skip to content', tabs: ['Work', 'Daily'],
     tools: { lang: 'Cambiar a español', sound: 'Sound', theme: 'Dark mode' },
     about: { name: 'Hello,<br>I’m <span class="me"><i>T</i>obias<b>!</b></span>', hello: 'I’m a **Brand Lead** currently working at Lemon, a fintech with **over 5 million users**.', start: 'I build', words: ['brands.', 'communities.', 'products.', 'campaigns.', 'with AI.'], rest: ['I’ve grown communities of over 30,000 people across Latin America, led product launches and marketing campaigns, and integrated AI into everyday marketing workflows.', 'I’m a heavy internet user, obsessed with emerging technologies and a firm believer in individual freedom as a driving force for human progress.'] },
     work: { title: 'Some things I’ve done', items: [
