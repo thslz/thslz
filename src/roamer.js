@@ -12,21 +12,22 @@ export function createRoamer({ character, el, reduced, sound, onLedge }) {
     H = 120; unit = H * 1.2 / FRAME.height; // se dibuja al tamaño máximo y se achica
     el.style.width = FRAME.w * unit + 'px'; el.style.height = FRAME.h * unit + 'px';
   }
-  const wanted = l => innerWidth < 700 ? 1 : +(l.dataset.size || 1);
+  const wanted = l => innerWidth < 700 ? .84 : +(l.dataset.size || 1);
   // Mide qué parte de cada piso tiene lugar vacío para el cuerpo: nunca se para delante de textos, botones ni imágenes.
   const free = new Map(), edgeOf = (l, r) => l.dataset.edge === 'bottom' ? r.bottom : r.top;
   function survey() {
     const app = document.querySelector('#app'), solid = [...app.querySelectorAll('button, a, .shot, .desk, .photos > div')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect());
     const words = document.createTreeWalker(app, NodeFilter.SHOW_TEXT), range = document.createRange();
-    while (words.nextNode()) if (words.currentNode.data.trim() && words.currentNode.parentElement.offsetParent) { range.selectNodeContents(words.currentNode); solid.push(...range.getClientRects()); }
+    while (words.nextNode()) if (words.currentNode.data.trim() && words.currentNode.parentElement.offsetParent) { range.selectNodeContents(words.currentNode); if (!words.currentNode.parentElement.closest('[inert]')) solid.push(...range.getClientRects()); }
     free.clear();
     for (const l of document.querySelectorAll('[data-ledge]')) {
       if (!l.offsetParent) continue;
-      const r = l.getBoundingClientRect(), y = edgeOf(l, r), tall = H * wanted(l) * 1.02, pad = H * wanted(l) * (l.dataset.ledge === 'lie' ? .8 : .3);
+      const r = l.getBoundingClientRect(), y = edgeOf(l, r), tall = H * wanted(l) * .97, pad = H * wanted(l) * (l.dataset.ledge === 'lie' ? .42 : .3);
       let from = r.left, best = [0, 0];
       const blocks = solid.filter(q => q.width > 1 && q.bottom > y - tall && q.top < y - 2 && q.right > r.left && q.left < r.right).sort((p, q) => p.left - q.left);
       for (const q of [...blocks, { left: r.right, right: r.right }]) { if (q.left - from > best[1] - best[0]) best = [from, q.left]; from = Math.max(from, q.right); }
       if ('home' in l.dataset) best[1] = best[0] + pad * 2; // en la portada queda alineado con el nombre
+      if (l.dataset.ledge === 'lie') { const mid = (best[0] + best[1]) / 2; best = [mid - pad, mid + pad]; } // en la cima, entre el nombre y las redes
       if (best[1] - best[0] >= pad * 2) free.set(l, { a: best[0] + pad - r.left, b: best[1] - pad - r.left });
     }
   }
@@ -42,15 +43,17 @@ export function createRoamer({ character, el, reduced, sound, onLedge }) {
     vx += (want - vx) * (1 - Math.exp(-3.5 * dt)); x += vx * dt; dir = clamp(vx / 160, -.7, .7);
   }
 
+  // Sin margen al costado (celular) no espera flotando sobre el texto: se queda en su piso hasta que se vea el próximo.
+  const tight = () => innerWidth < 860;
   // Elige de a un piso por vez, en el sentido del scroll. En viaje, solo se da vuelta si el otro piso ya se ve o si quedó afuera de la pantalla.
   function pick() {
     const i = ledges.indexOf(at), s = spot(at).screen, high = TOP + H * .9, feet = y - scrollY, home = ledges[0]?.dataset.home !== undefined;
     if (ledges.length > 1 && scrollY + innerHeight > document.documentElement.scrollHeight - 48) return ledges[ledges.length - 1]; // al final descansa en el pie
     if (home && i > 0 && spot(ledges[0]).screen > high + 40) return ledges[0]; // arriba de todo vuelve a la portada
     if (s < (home && !i ? high : Math.max(high, innerHeight * .34))) {
-      for (let k = i + 1; k < ledges.length; k++) { const q = spot(ledges[k]).screen; if (q > high) return q < innerHeight - 12 || (s < high && (move?.kind !== 'rise' || feet < high)) ? ledges[k] : at; }
+      for (let k = i + 1; k < ledges.length; k++) { const q = spot(ledges[k]).screen; if (q > high) return q < innerHeight - 12 || (!tight() && s < high && (move?.kind !== 'rise' || feet < high)) ? ledges[k] : at; }
     } else if (s > innerHeight - 10) {
-      for (let k = i - 1; k >= 0; k--) { const q = spot(ledges[k]).screen; if (q < innerHeight * .9) return q > high || move?.kind !== 'glide' || feet > innerHeight ? ledges[k] : at; }
+      for (let k = i - 1; k >= 0; k--) { const q = spot(ledges[k]).screen; if (q < innerHeight * .9) return q > high || !k || (!tight() && move?.kind !== 'glide') || !tight() && feet > innerHeight ? ledges[k] : at; }
     }
     return at;
   }
@@ -94,13 +97,13 @@ export function createRoamer({ character, el, reduced, sound, onLedge }) {
       x = move.x0 + (aim - move.x0) * k; y = move.y0 + (s.floor - move.y0) * (high ? k : k * k) - up * 4 * k * (1 - k); dir = clamp((aim - move.x0) / 60, -1, 1); character.hop(k);
       if (k === 1) { y = s.floor; arrive(); }
     } else if (move.kind === 'rise') {
-      const goal = s.floor - H * .3, left = y - goal, hold = s.screen < TOP && feet < innerHeight * .5;
+      const goal = s.floor - H * .3, left = y - goal, hold = !tight() && s.screen < TOP && feet < innerHeight * .5;
       const room = Math.max(0, left - Math.abs(x - aim) * .6); // no llega antes de estar arriba de su lugar
       vy += ((hold ? 0 : Math.min(pace * Math.min(1, move.t / .9), room * 2.4 + (room ? 8 : 0))) - vy) * (1 - Math.exp(-3.5 * dt));
       y -= Math.min(room, vy * dt); drift((hold ? side() : aim) + Math.sin(move.t * 1.5) * H * .08, dt);
       if (left < 3 && Math.abs(x - aim) < H * .25) { move = { kind: 'hop', t: .31, x0: x, y0: y, drop: true }; character.play('hop'); }
     } else {
-      const hold = s.screen > innerHeight && feet > innerHeight * .55; // espera flotando si el piso aún no se ve
+      const hold = !tight() && s.screen > innerHeight && feet > innerHeight * .55; // espera flotando si el piso aún no se ve
       const left = s.floor - y, room = Math.max(0, left - Math.abs(x - aim) * .6);
       if (move.t < .35) y -= H * .9 * (.35 - move.t) * dt * 4;
       vy += ((hold ? 0 : pace * Math.min(1, move.t / .6)) - vy) * (1 - Math.exp(-3.5 * dt));

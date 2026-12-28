@@ -1,8 +1,9 @@
 import '@fontsource-variable/geist/wght.css';
-import '@fontsource-variable/caveat/wght.css';
+import '@fontsource/pixelify-sans/latin-500.css';
 import './style.css';
-import { text, links, place } from './content.js';
+import { text, links, place, post } from './content.js';
 import { ui } from './icons.js';
+import { logo } from './logos.js';
 import { objects } from './objects.js';
 import { sound } from './sound.js';
 import { createCharacter } from './character.js';
@@ -17,14 +18,17 @@ const isDark = () => root.dataset.scheme === 'dark'; // abre en claro, sin segui
 let lang = store.get('site-lang') === 'es' ? 'es' : 'en', tab = location.hash === '#personal' ? 1 : 0;
 let roamer = null;
 
-const mock = '<span class="mock"><i class="top"><i></i><i></i><i></i><i></i></i><i class="big"></i><span class="low"><i></i><i></i><i></i></span></span>';
+const media = Object.fromEntries(Object.entries(import.meta.glob('./media/*.webp', { eager: true, import: 'default' })).map(([k, v]) => [k.slice(8, -5), v]));
+const photo = (id, alt = '') => `<img src="${media[id]}" alt="${alt}" loading="lazy" decoding="async">`;
 // data-ledge: bordes superiores donde se puede parar el personaje, y qué hace ahí.
 const social = () => ['X', 'LinkedIn', 'Mail'].map(n => `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`).join('<span aria-hidden="true">/</span>');
 function view(t) {
   let n = 0; // cada palabra aparece un poco después de la anterior
   const words = s => s.split(' ').map(w => `<span class="w" style="--i:${n++}">${w}</span>`).join(' ');
   const ch = (id, title, body, rows) => `<section class="chapter${rows ? ' rows' : ''}" id="${id}"><h2${rows ? ` data-ledge="${rows}" data-edge="bottom"` : ''}>${title}</h2>${body}</section>`;
-  const rows = g => `<ul>${g.items.map(([n, r, w]) => `<li><div><span class="name">${n}</span><span class="kind">${r}</span></div><span class="when">${w}</span></li>`).join('')}</ul>`;
+  const out = (label, id) => `<a class="link line" href="${post(id)}" target="_blank" rel="noopener">${label}${ui.out}</a>`;
+  const head = o => `${logo(o.id, o.name)}<span class="who-where"><span class="name">${o.name}</span><span class="kind">${o.role}</span></span><span class="when">${o.when}</span>`;
+  const job = o => `<li><button class="job" type="button" aria-expanded="false" aria-controls="job-${o.id}">${head(o)}${ui.more}</button><div class="fold" id="job-${o.id}" inert><div>${o.roles.map(([n, w, d]) => `<div class="role"><p class="kind">${n ? `<b>${n}</b>` : ''}<span>${[w, o.where].join(' · ')}</span></p><p>${d}</p></div>`).join('')}</div></div></li>`;
   return `<a class="skip" href="#content">${t.skip}</a>
 <div class="bar col">
   <div class="tabs" role="tablist">${t.tabs.map((n, i) => `<button role="tab" id="tab${i}" aria-controls="${['content', 'daily'][i]}" aria-selected="${tab === i}">${n}</button>`).join('<span aria-hidden="true">/</span>')}</div>
@@ -37,21 +41,21 @@ function view(t) {
     <div class="who"><h1>Tobias</h1><span aria-hidden="true">/</span>${social()}<time></time></div>
     <p>${words(t.about.start)} <span class="swap w" style="--i:${n++}">${t.about.words.map((w, i) => `<i${i ? ' aria-hidden="true"' : ' class="on"'}>${[...w].map((c, k) => `<b style="--k:${k}">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</i>`).join('')}</span></p>
     ${t.about.rest.map(p => `<p>${words(p)}</p>`).join('')}<p class="base">${words(t.base)}</p></header>
-  ${ch('work', t.work.title, `<ul class="works">${t.work.items.map((p, i) => `<li><div class="shot" data-ledge="${['laptop', 'dance', 'juggle'][i]}"${p.image ? ` style="background-image:url(${p.image})"` : ''}>${p.image ? '' : mock}</div><h3 class="name">${p.name}</h3><span class="kind">${p.kind}</span><dl>${p.story.map((s, k) => `<div><dt>${t.work.labels[k]}</dt><dd>${s}</dd></div>`).join('')}</dl></li>`).join('')}</ul>`)}
-  ${ch('best', t.best.title, `<ul class="best">${t.best.items.map(s => `<li>${s}</li>`).join('')}</ul>`, 'dance')}
-  ${ch('jobs', t.jobs.title, rows(t.jobs), 'laptop')}
-  ${ch('school', t.school.title, rows(t.school), 'juggle')}
+  ${ch('work', t.work.title, `<ul class="works">${t.work.items.map((p, i) => `<li><h3 class="name">${p.name}</h3><span class="kind">${p.kind}</span><dl${i ? ' data-ledge="juggle" data-size=".84"' : ''}>${p.story.map((s, k) => `<div><dt>${t.work.labels[k]}</dt><dd>${s}</dd></div>`).join('')}</dl><div class="tiles">${p.links.map(([n, id, img]) => `<a href="${post(id)}" target="_blank" rel="noopener">${photo(img)}<span>${n.replace(/\S+$/, w => `<span class="keep">${w}${ui.out}</span>`)}</span></a>`).join('')}</div></li>`).join('')}</ul>`, 'laptop')}
+  ${ch('best', t.best.title, `<ul class="best">${t.best.items.map(([s, y, id]) => `<li><p>${s}</p>${out(y, id)}</li>`).join('')}</ul>`, 'dance')}
+  ${ch('jobs', t.jobs.title, `<ul>${t.jobs.items.map(job).join('')}</ul>`, 'laptop')}
+  ${ch('school', t.school.title, `<ul>${t.school.items.map(o => `<li class="job">${head(o)}</li>`).join('')}</ul>`, 'juggle')}
   ${ch('next', t.next.title, `<p class="next">${t.next.body}</p>`, 'dance')}
 </main>
 <main class="col" id="daily" role="tabpanel" aria-labelledby="tab1" ${tab ? '' : 'hidden'}>
   <h1 class="say"><b>${t.daily.intro[0]}</b> ${t.daily.intro[1]}</h1>
   ${t.daily.parts.map((p, i) => `<section class="part"><p class="say"><b>${p.lead}</b> ${p.body[0]}</p>${p.body.slice(1).map(b => `<p class="say">${b}</p>`).join('')}
-  <div class="photos${p.photos > 1 ? ' even' : ''}"><div>${t.daily.photo}</div><div data-ledge="${['dance', 'laptop', 'juggle'][i]}">${t.daily.photo}</div></div></section>`).join('')}
+  <div class="photos">${p.photos.map(([id, alt], k) => `<div${k ? ` data-ledge="${['dance', 'laptop', 'juggle'][i]}"` : ''}>${photo(id, alt)}</div>`).join('')}</div></section>`).join('')}
   ${ch('side', t.side.title, `<div class="desk" data-ledge="laptop">${t.side.items.map((o, i) => `<button class="obj" type="button" aria-label="${o.name}">${objects[i]}</button>`).join('')}
     <div class="pick">${t.side.hint} <button class="link line" id="shuffle" type="button">${t.side.shuffle}</button></div>
-    <div class="info" aria-live="polite"><h3></h3><p></p><button class="link line" id="back" type="button">${t.side.back}</button></div></div>`)}
+    <div class="pic"></div><div class="info" aria-live="polite"><h3></h3><p></p><div class="see"><a class="link line" target="_blank" rel="noopener">${t.side.see}${ui.out}</a><button class="link line" id="back" type="button">${t.side.back}</button></div></div></div>`)}
 </main>
-<footer class="col"><div>${social()}</div><p>${t.base}</p></footer><div class="hill col" data-ledge="lie"></div>`;
+<footer class="col"><span class="name">Tobias</span><div>${social()}</div></footer><div class="hill col" data-ledge="lie"></div>`;
 }
 
 function render() {
@@ -64,8 +68,12 @@ function render() {
     b.onclick = () => show(i);
     b.onkeydown = e => { if (/Arrow(Left|Right)/.test(e.key)) { show(1 - i); $('#tab' + tab).focus(); } };
   });
+  $$('button.job').forEach(b => b.onclick = () => {
+    const on = b.getAttribute('aria-expanded') !== 'true', fold = b.nextElementSibling;
+    b.setAttribute('aria-expanded', on); fold.inert = !on; sound.play('tap');
+  });
   const desk = $('.desk'), objs = $$('.obj');
-  const open = i => { desk.classList.add('open'); objs.forEach((o, k) => o.classList.toggle('on', k === i)); $('.info h3').textContent = t.side.items[i].name; $('.info p').textContent = t.side.items[i].text; sound.play('tap'); };
+  const open = i => { desk.classList.add('open'); objs.forEach((o, k) => o.classList.toggle('on', k === i)); $('.pic').innerHTML = photo(t.side.items[i].image); $('.info h3').textContent = t.side.items[i].name; $('.info p').textContent = t.side.items[i].text; $('.info a').href = post(t.side.items[i].post); sound.play('tap'); };
   objs.forEach((o, i) => o.onclick = () => { open(i); $('#back').focus({ preventScroll: true }); });
   $('#shuffle').onclick = () => { open(Math.random() * objs.length | 0); $('#back').focus({ preventScroll: true }); };
   $('#back').onclick = () => { desk.classList.remove('open'); $('#shuffle').focus({ preventScroll: true }); };
