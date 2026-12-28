@@ -35,7 +35,7 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 .swap .on b{opacity:1;translate:0;transition-delay:calc(360ms + var(--k)*60ms)}
 .chapter{position:relative;isolation:isolate;padding-block:var(--s5)}
 /* Las secciones alternan fondo blanco y gris, de lado a lado. El personaje se para en ese cambio, así que la de arriba le deja lugar. */
-.chapter:has(+.rows):not(#work){padding-bottom:var(--stand)}
+.chapter:has(+.rows):not(#work),#daily .chapter{padding-bottom:var(--stand)}
 .chapter:nth-of-type(odd)::before{content:'';position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:var(--band)}
 /* Encabezado: la flechita de la intro y el título. */
 .chapter>h2{position:relative;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;line-height:28px;letter-spacing:-.02em;color:var(--ink);padding-bottom:var(--s2)}
@@ -69,6 +69,8 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 
 /* Si la página es más corta que la pantalla, el pie y la colina igual llegan hasta abajo. */
 #app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}#app>*{flex:none}
+/* En Personal el pie sigue la alternancia de fondos: así el último tema también tiene su piso. */
+#daily:not([hidden])~footer{position:relative}#daily:not([hidden])~footer::before{content:'';position:absolute;inset:0 calc(50% - 50vw) calc((var(--hill) + 45px)*-1);z-index:-1;background:var(--band)}
 footer{margin-top:auto;padding-top:var(--s2);display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
 :root{--hill:calc(min(max(100vw,820px),1500px)*.15)}
 .hill{height:calc(var(--hill) - 11px);margin-top:56px}
@@ -77,7 +79,7 @@ footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1)}
 
 .say{color:var(--mid);text-wrap:pretty}.say b{font-weight:500;color:var(--ink)}
 .say+.say{margin-top:var(--s2)}
-.open{padding-block:var(--s4) var(--s5)}.open h1{margin-bottom:var(--s2);font-size:28px;line-height:34px;font-weight:500;letter-spacing:-.025em}
+.open{padding-block:var(--s4) var(--stand)}.open h1{margin-bottom:var(--s2);font-size:28px;line-height:34px;font-weight:500;letter-spacing:-.025em}
 /* Mientras la página gira, el personaje espera afuera. */
 #layer{transition:opacity .2s}.turning #layer{opacity:0;transition-duration:.08s}.turning main{will-change:transform;pointer-events:none}
 
