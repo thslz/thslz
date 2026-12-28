@@ -1,6 +1,6 @@
 :root{color-scheme:light;
   --bg:light-dark(#fff,#171717);--ink:light-dark(#171717,#f5f5f5);--mid:light-dark(#525252,#b8b8b8);--soft:light-dark(#6f6f6f,#949494);
-  --line:light-dark(#e5e5e5,#303030);--card:light-dark(#fff,#1f1f1f);--band:light-dark(#f6f6f5,#1d1d1d);--tile:light-dark(#ededed,#292929);--tile2:light-dark(#dcdcdc,#383838);
+  --line:light-dark(#e5e5e5,#303030);--card:light-dark(#fff,#1f1f1f);--rule:light-dark(#d4d4d4,#404040);--band:light-dark(#f6f6f5,#1d1d1d);--tile:light-dark(#ededed,#292929);--tile2:light-dark(#dcdcdc,#383838);
   /* Rojo principal. En modo oscuro el texto usa un tono más claro para que se lea. */
   --main:#e00000;--red:light-dark(#e00000,#ff4d45);
   /* Única escala de espacios, en múltiplos de 8. Lo que va junto está siempre más cerca que lo que va separado.
@@ -36,10 +36,11 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 .chapter{position:relative;isolation:isolate;padding-block:var(--s5)}
 /* Las secciones alternan fondo blanco y gris, de lado a lado. */
 .chapter:nth-of-type(odd)::before{content:'';position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:var(--band)}
-/* Encabezado: cuadrado rojo y título. En listas y textos lleva una línea, que además es el piso del personaje. */
-.chapter>h2{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;line-height:28px;letter-spacing:-.02em;color:var(--ink);padding-bottom:var(--s2)}
-.chapter>h2::before{content:'';flex:none;width:10px;height:10px;background:var(--main)}
-.chapter.rows>h2{border-bottom:1px solid var(--ink)}
+/* Encabezado: la flechita de la intro, el título y una raya corta y clara. Su borde de abajo es el piso del personaje. */
+.chapter>h2{position:relative;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;line-height:28px;letter-spacing:-.02em;color:var(--ink);padding-bottom:var(--s2)}
+.chapter>h2 svg{flex:none;color:var(--red)}
+.chapter>h2::after{content:'';position:absolute;left:0;bottom:0;width:96px;height:1px;background:var(--rule)}
+.chapter:not(.rows)>h2{margin-bottom:var(--s2)}
 .chapter>h2+.say{margin-top:0}
 
 .see{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);margin-top:var(--s2)}.see .link{gap:4px;font-size:14px;color:var(--soft)}.see .link:hover{color:var(--red)}
