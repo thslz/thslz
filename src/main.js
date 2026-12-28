@@ -1,7 +1,7 @@
 import '@fontsource-variable/geist/wght.css';
 import '@fontsource/pixelify-sans/latin-500.css';
 import './style.css';
-import { text, links, place, post, walls } from './content.js';
+import { text, links, resume, place, post, walls } from './content.js';
 import { ui } from './icons.js';
 import { logo } from './logos.js';
 import { createWall } from './wall.js';
@@ -21,8 +21,8 @@ let roamer = null;
 const media = Object.fromEntries(Object.entries(import.meta.glob(['./media/*.webp', '!./media/out-*.webp', '!./media/{talk,van}.webp'], { eager: true, import: 'default' })).map(([k, v]) => [k.slice(8, -5), v]));
 const photo = (id, alt = '') => `<img src="${media[id]}" alt="${alt}" loading="lazy" decoding="async">`;
 // data-ledge: bordes superiores donde se puede parar el personaje, y qué hace ahí.
-const contact = n => n === 'Mail' ? `<button class="link" type="button" data-mail aria-label="Mail: ${text[lang].copy}">Mail</button>` : `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`;
-const social = () => ['X', 'LinkedIn', 'Mail'].map(contact).join('<span aria-hidden="true">/</span>');
+const contact = n => n === 'Resume' ? `<a class="link" href="${resume}" target="_blank" rel="noopener" aria-label="${lang === 'es' ? 'CV en PDF, en inglés' : 'Resume PDF'}">${lang === 'es' ? 'CV' : 'Resume'}<span class="pdf"> PDF</span></a>` : n === 'Mail' ? `<button class="link" type="button" data-mail aria-label="Mail: ${text[lang].copy}">Mail</button>` : `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`;
+const social = () => ['X', 'LinkedIn', 'Mail', ...(resume ? ['Resume'] : [])].map(contact).join('<span aria-hidden="true">/</span>');
 const dots = Array.from({ length: 25 }, (_, i) => Math.hypot(i % 5 - 2, Math.floor(i / 5) - 2)).map(d => `<i${d > 2.5 ? ' class="no"' : ` style="--d:${d.toFixed(2)}"`}></i>`).join('');
 const hour = `<span class="clock"><span class="pulse" aria-hidden="true">${dots}</span><time></time></span>`;
 const COPIES = 4; // alcanza para pantallas de hasta 6.000 px
