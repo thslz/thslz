@@ -150,14 +150,17 @@ footer>div{color:var(--soft)}.keep{white-space:nowrap}
 .cards .line{padding:12px 18px 0;text-wrap:pretty}.cards b{font-weight:500;color:var(--red)}
 .plus{position:absolute;right:14px;bottom:14px;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:light-dark(#ededed,#3d3d3d);color:var(--mid);transition:background .2s ease-out,color .2s ease-out}
 @media(hover:hover){.cards button:hover{transform:translateY(-3px);box-shadow:0 8px 22px #00000014}.cards button:hover .plus,.sheet .plus:hover{background:var(--main);color:#fff}}
-.sheet{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:24px;overflow:auto;background:light-dark(#f6f6f5b3,#111111b3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:veil .25s}@keyframes veil{from{opacity:0}}.sheet.out{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+.sheet{position:fixed;inset:0;z-index:15;display:grid;place-items:safe center center;padding:24px;overflow:auto;background:light-dark(#f6f6f5b3,#111111b3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:veil .25s}@keyframes veil{from{opacity:0}}.sheet.out{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
 .sheet>div{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(680px,100%);overflow:hidden;border-radius:24px;background:light-dark(#fff,#292929);box-shadow:0 16px 50px #0000002b;transform-origin:0 0}
 .sheet img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.sheet>div>div{align-self:center;padding:var(--s3) 28px}
 .sheet h3{font-size:20px;line-height:28px;font-weight:500;color:var(--ink)}.sheet p{margin-top:var(--s1);color:var(--mid);text-wrap:pretty}
+.sheet .film{grid-template-columns:1fr;width:min(680px,100%,max(300px,(100dvh - 200px)*1.777))}.film a,.film iframe{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}.film img{height:100%;aspect-ratio:auto}
+.film i{position:absolute;inset:0;margin:auto;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--main);color:#fff;transition:scale .2s ease-out}@media(hover:hover){.film a:hover i{scale:1.08}}
+.sheet>.film>div{position:relative;align-self:auto;padding-right:60px}
 .sheet .plus{top:14px;bottom:auto;rotate:45deg;cursor:pointer}
 @media(max-width:600px){
   .cards{display:flex;overflow-x:auto;margin-inline:-24px;padding:var(--s2) 24px 16px;scroll-snap-type:x mandatory;scroll-padding:24px;scrollbar-width:none}.cards::-webkit-scrollbar{display:none}
   .cards button{flex:none;width:236px;min-height:200px;scroll-snap-align:start}
-  .sheet>div{grid-template-columns:1fr;max-width:400px}.sheet img{aspect-ratio:1.2}.sheet>div>div{padding:20px 22px 26px}.sheet .plus{background:#fffc;color:#171717}
+  .sheet>div{grid-template-columns:1fr;max-width:400px}.sheet img{aspect-ratio:1.2}.sheet>div>div{padding:20px 22px 26px}.sheet>div:not(.film) .plus{background:#fffc;color:#171717}.sheet>.film>div{padding-right:56px}
 }
 #content:not([hidden])~footer{padding-top:var(--s3)} /* el fondo cambia justo arriba del pie */

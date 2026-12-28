@@ -1,7 +1,7 @@
 import '@fontsource-variable/geist/wght.css';
 import '@fontsource/pixelify-sans/latin-500.css';
 import './style.css';
-import { text, links, resume, place, post, walls, wins } from './content.js';
+import { text, links, resume, place, post, walls, wins, clips } from './content.js';
 import { ui } from './icons.js';
 import { logo } from './logos.js';
 import { createWall } from './wall.js';
@@ -113,7 +113,12 @@ function zoom(from, t, [id, , url, site], [name, when, about]) {
 // Al tocar un hito, la tarjeta crece desde su lugar con la foto y el texto completo.
 function card(from, t, id, [name, about]) {
   const el = document.createElement('div'); sound.play('tap'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', name);
-  el.innerHTML = `<div><img src="${media[id]}" alt=""><div><h3>${name}</h3><p>${about}</p></div><button class="plus" type="button" aria-label="${t.close}">${ui.plus}</button></div>`;
+  const clip = clips[id], shut = `<button class="plus" type="button" aria-label="${t.close}">${ui.plus}</button>`, photo = `<img src="${media[id]}" alt="">`;
+  el.innerHTML = clip
+    ? `<div class="film"><a href="https://www.youtube.com/watch?v=${clip}" target="_blank" rel="noopener" aria-label="${t.play}: ${name}">${photo}<i>${ui.play}</i></a><div><h3>${name}</h3><p>${about}</p>${shut}</div></div>`
+    : `<div>${photo}<div><h3>${name}</h3><p>${about}</p></div>${shut}</div>`;
+  // YouTube se carga recién al darle play. En la versión de un solo archivo no se puede incrustar: abre el link.
+  if (clip && import.meta.env.MODE !== 'single') el.querySelector('a').onclick = e => { e.preventDefault(); e.currentTarget.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${clip}?autoplay=1&playsinline=1&rel=0" title="${name}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; };
   const box = el.firstChild, move = (back, done) => {
     if (reduced) { done?.(); return; }
     const a = from.getBoundingClientRect(), b = box.getBoundingClientRect(), small = { transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`, opacity: 0 }, full = { transform: 'none', opacity: 1 };
