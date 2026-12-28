@@ -1,21 +1,21 @@
 // Pared de proyectos: una fila de imágenes sin fin que se curva al moverse, mientras el personaje corre debajo.
-// Avanza sola, arrastrando, con la rueda hacia los costados o con las flechas. Nunca con el scroll vertical: cada gesto mueve la página o la pared.
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), AUTO = 70, REST = 5000;
+// Se queda quieta hasta que la mueven: arrastrando, con la rueda hacia los costados o con las flechas. Nunca con el scroll vertical: cada gesto mueve la página o la pared.
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-export function createWall({ reduced, paused }) {
+export function createWall({ reduced }) {
   let box = null, track, items = [], centers = [], loop = 1;
-  let goal = 0, pos = 0, speed = 0, bend = 0, fling = 0, way = 1, drag = null, moved = false, awake = performance.now(), last = awake, flat = true, sideways = false, rolled = 0;
-  const wake = () => { awake = performance.now(); };
+  let goal = 0, pos = 0, speed = 0, bend = 0, fling = 0, drag = null, moved = false, last = performance.now(), placed = false, flat = true, sideways = false, rolled = 0;
 
   function measure() {
     if (!box?.offsetParent) return;
     const n = items.length / box.dataset.copies;
     loop = items[n].offsetLeft - items[0].offsetLeft; centers = items.map(e => e.offsetLeft + e.offsetWidth / 2);
+    if (!placed) { placed = true; pos = goal = items[0].offsetLeft - box.closest('section').querySelector('h2').getBoundingClientRect().left; } // la primera arranca alineada con el texto
   }
   const resize = new ResizeObserver(measure);
   function mount(el) {
     resize.disconnect(); box = el; if (!el) return;
-    track = el.firstElementChild; items = [...track.children]; pos = goal; flat = true; measure(); resize.observe(el);
+    track = el.firstElementChild; items = [...track.children]; pos = goal; flat = true; measure(); resize.observe(el); resize.observe(track); document.fonts?.ready.then(measure);
     el.addEventListener('dragstart', e => e.preventDefault());
     el.addEventListener('keydown', e => { const d = { ArrowRight: 160, ArrowLeft: -160 }[e.key]; if (d) { e.preventDefault(); goal += d; } });
     el.addEventListener('focusin', e => { // con el teclado, trae al centro la imagen elegida
@@ -31,7 +31,7 @@ export function createWall({ reduced, paused }) {
   addEventListener('pointerdown', e => { moved = false; if (e.button || !over(e)) return; drag = { id: e.pointerId, x: e.clientX, t: e.timeStamp, from: e.clientX, top: e.clientY, on: false }; fling = 0; });
   addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } moved = false; }, true); // arrastrar no abre
   addEventListener('pointermove', e => {
-    wake(); if (!drag || e.pointerId !== drag.id) return;
+    if (!drag || e.pointerId !== drag.id) return;
     if (!drag.on) { // con el dedo, recién se mueve cuando el gesto es claramente de costado
       const w = Math.abs(e.clientX - drag.from), h = Math.abs(e.clientY - drag.top);
       if (h > 6 && h >= w) { drag = null; return; } if (w < 6) return; drag.on = true; drag.x = e.clientX; drag.t = e.timeStamp; moved = true; return;
@@ -41,17 +41,13 @@ export function createWall({ reduced, paused }) {
   }, { passive: true });
   const drop = e => { if (drag && e.pointerId === drag.id) { if (e.type === 'pointercancel' || e.timeStamp - drag.t > 90) fling = 0; drag = null; } };
   addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-  for (const k of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(k, wake, { passive: true });
-  addEventListener('scroll', wake, { passive: true });
   const seen = () => { if (!box?.offsetParent) return false; const r = box.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
 
   requestAnimationFrame(function step(now) {
     requestAnimationFrame(step); const dt = Math.min((now - last) / 1000, .05); last = now;
     if (!dt || !seen()) { speed = 0; return; }
-    const resting = now - awake > REST, before = goal;
-    if (!reduced && !resting && !drag && !paused()) goal += AUTO * dt * way;
+    const before = goal;
     if (!drag?.on && fling) { goal += fling * dt; fling *= Math.pow(.05, dt); if (Math.abs(fling) < 20) fling = 0; }
-    if (Math.abs(goal - pos) > 40) way = Math.sign(goal - pos); // sigue solo para donde lo llevaron
     const old = pos, soft = (k) => 1 - Math.pow(1 - k, dt * 60);
     pos += (goal - pos) * soft(drag?.on ? .35 : .09); if (Math.abs(goal - pos) < .1 && goal === before) pos = goal;
     const c = ((pos % loop) + loop) % loop, v = (pos - old) / dt; speed += (v - speed) * soft(.12); if (Math.abs(speed) < 4) speed = 0;

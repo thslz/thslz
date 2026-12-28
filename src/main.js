@@ -21,7 +21,7 @@ let roamer = null;
 const media = Object.fromEntries(Object.entries(import.meta.glob(['./media/*.webp', '!./media/out-*.webp', '!./media/{talk,van}.webp'], { eager: true, import: 'default' })).map(([k, v]) => [k.slice(8, -5), v]));
 const photo = (id, alt = '') => `<img src="${media[id]}" alt="${alt}" loading="lazy" decoding="async">`;
 // data-ledge: bordes superiores donde se puede parar el personaje, y qué hace ahí.
-const contact = (n, mail = 'Mail') => n === 'Mail' ? `<button class="link" type="button" data-mail aria-label="Mail: ${text[lang].copy}">${mail}</button>` : `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`;
+const contact = n => n === 'Mail' ? `<button class="link" type="button" data-mail aria-label="Mail: ${text[lang].copy}">Mail</button>` : `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`;
 const social = () => ['X', 'LinkedIn', 'Mail'].map(contact).join('<span aria-hidden="true">/</span>');
 const dots = Array.from({ length: 25 }, (_, i) => Math.hypot(i % 5 - 2, Math.floor(i / 5) - 2)).map(d => `<i${d > 2.5 ? ' class="no"' : ` style="--d:${d.toFixed(2)}"`}></i>`).join('');
 const hour = `<span class="clock"><span class="pulse" aria-hidden="true">${dots}</span><time></time></span>`;
@@ -43,7 +43,7 @@ function view(t) {
 </div>
 <main class="col" id="content" role="tabpanel" aria-labelledby="tab0" ${tab ? 'hidden' : ''}>
   <header class="hello"><div class="stage" data-ledge="dance" data-edge="bottom" data-home><div class="id"><h1>${t.about.name}</h1>
-    <div class="who"><span class="reach">${t.about.reach.replace(/\{(\w+)\}/g, (_, n) => contact(n, 'mail'))}</span>${hour}</div></div></div>
+    <div class="who">${social()}${hour}</div></div></div>
     <p>${words(t.about.hello)} <span class="keep">${words(t.about.start)} <span class="swap w" style="--i:${n++}">${t.about.words.map((w, i) => `<i${i ? ' aria-hidden="true"' : ' class="on"'}>${[...w].map((c, k) => `<b style="--k:${k}">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</i>`).join('')}</span></span></p>
     <ul class="points">${t.about.rest.map(p => `<li><span class="w" style="--i:${n}">${ui.point}</span><p>${words(p)}</p></li>`).join('')}</ul><div class="place"><p class="base">${words(t.base)}</p>${hour}</div></header>
   ${ch('work', t.work.title, wall('work', t.work.items))}
@@ -124,7 +124,7 @@ setInterval(clock, 20000);
 if (!reduced) setInterval(() => { const w = $$('.swap i'), k = w.findIndex(e => e.classList.contains('on')); w.forEach((e, i) => { e.classList.toggle('on', i === (k + 1) % w.length); e.classList.toggle('off', i === k); }); }, 2600);
 
 sound.on = store.get('sound') !== 'off'; // quien lo apaga lo encuentra apagado al volver
-const row = createWall({ reduced, paused: () => !!$('.zoom') });
+const row = createWall({ reduced });
 render();
 const poke = $('#poke'), bubble = $('#bubble'); let stood = '', quiet = 0; // stood: dónde está parado
 createCharacter($('#me canvas')).then(character => {
