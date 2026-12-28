@@ -4,8 +4,8 @@ import { FRAME } from './character.js';
 // Entre pisos no cae: salta si está cerca, si está lejos baja con paraguas, y sube con un globo.
 const TOP = 64, WINDUP = .2, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-export function createRoamer({ character, el, reduced, sound, pace, onLedge }) {
-  let ledges = [], H = 0, unit = 0, size = 1, at = null, x = 0, y = 0, dir = 0, aim = 0, wait = 1.5;
+export function createRoamer({ character, el, reduced, sound, pace, onLedge, onHello }) {
+  let ledges = [], H = 0, unit = 0, size = 1, at = null, x = 0, y = 0, dir = 0, aim = 0, wait = 1.5, soon = 0;
   let run = 0, move = null, vy = 0, vx = 0; // move: { kind, t, x0, y0 }
 
   function measure() {
@@ -46,22 +46,26 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge }) {
   }
 
   // Sin margen al costado (celular) no espera flotando sobre el texto: se queda en su piso hasta que se vea el próximo.
-  const tight = () => innerWidth < 860;
+  // Tampoco espera flotando para ir al carrusel: ahí aparece directamente caminando.
+  const wide = l => l?.dataset.ledge === 'walk', tight = (l = at) => innerWidth < 860 || wide(l);
   // Elige de a un piso por vez, en el sentido del scroll. En viaje, solo se da vuelta si el otro piso ya se ve o si quedó afuera de la pantalla.
   function pick() {
     const i = ledges.indexOf(at), s = spot(at).screen, high = TOP + H * .9, feet = y - scrollY, home = ledges[0]?.dataset.home !== undefined;
     if (ledges.length > 1 && scrollY + innerHeight > document.documentElement.scrollHeight - 48) return ledges[ledges.length - 1]; // al final descansa en el pie
     if (home && i > 0 && spot(ledges[0]).screen > high + 40) return ledges[0]; // arriba de todo vuelve a la portada
-    if (s < (home && !i ? high : Math.max(high, innerHeight * .34))) {
-      for (let k = i + 1; k < ledges.length; k++) { const q = spot(ledges[k]).screen; if (q > high) return q < innerHeight - 12 || (!tight() && s < high && (move?.kind !== 'rise' || feet < high)) ? ledges[k] : at; }
+    const wall = ledges.find(wide), w = wall && spot(wall).screen; // con el carrusel a la vista, siempre está ahí
+    if (wall && (i || !home) && w > (at === wall ? high : TOP + H * 1.75) && w < innerHeight - 12) return wall;
+    if (s < ((home && !i) || at === wall ? high : Math.max(high, innerHeight * .34))) {
+      for (let k = i + 1; k < ledges.length; k++) { const q = spot(ledges[k]).screen; if (q > high) return q < innerHeight - 12 || (!tight(ledges[k]) && s < high && (move?.kind !== 'rise' || feet < high)) ? ledges[k] : at; }
     } else if (s > innerHeight - 10) {
-      for (let k = i - 1; k >= 0; k--) { const q = spot(ledges[k]).screen; if (q < innerHeight * .9) return q > high || !k || (!tight() && move?.kind !== 'glide') || !tight() && feet > innerHeight ? ledges[k] : at; }
+      for (let k = i - 1; k >= 0; k--) { const q = spot(ledges[k]).screen; if (q < innerHeight * .9) return q > high || !k || (!tight(ledges[k]) && move?.kind !== 'glide') || !tight(ledges[k]) && feet > innerHeight ? ledges[k] : at; }
     }
     return at;
   }
   const middle = s => (s.a + s.b) / 2 + (down() ? H * .22 : 0); // acostado, el cuerpo queda centrado
   // Mira siempre hacia el centro de la página, nunca hacia el margen.
-  const down = () => at?.dataset.ledge === 'lie', look = px => character.face(!down() && px < innerWidth / 2), lying = () => ['lie', 'rest', 'up'].includes(character.mode) && !(character.mode === 'up' && character.done);
+  const down = () => at?.dataset.ledge === 'lie', look = px => character.face(!down() && px < innerWidth / 2), RISE = { lie: 'up', rest: 'up', up: 'up', sit: 'stand', read: 'stand', stand: 'stand' }, lying = () => character.mode in RISE && !(character.mode === RISE[character.mode] && character.done);
+  const doing = l => l.dataset.ledge === 'read' ? 'sit' : l.dataset.ledge; // para leer primero se sienta
   let encore = false;
   function depart(l) {
     const s = spot(l), dy = s.floor - y; at = l; onLedge(l.dataset.ledge);
@@ -77,7 +81,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge }) {
     character.play(kind); sound.play(kind === 'glide' || kind === 'rise' ? kind : 'hop');
   }
   const calm = () => rand(18, 36); // casi siempre está quieto
-  function arrive() { move = null; vx = vy = 0; dir = 0; wait = down() ? 0 : calm(); character.play('land'); sound.play('land'); }
+  function arrive() { move = null; vx = vy = 0; dir = 0; wait = down() ? 0 : calm(); soon = ['laptop', 'read'].includes(at.dataset.ledge) ? .7 : 0; character.play('land'); sound.play('land'); }
 
   function travel(dt, s) {
     move.t += dt;
@@ -116,7 +120,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge }) {
   function ground(dt, s) {
     y = s.floor;
     if (character.done) {
-      if (character.mode === 'lie') character.play('rest');
+      if (character.mode === 'lie') character.play('rest'); else if (character.mode === 'sit') character.play('read');
       else if (character.mode === 'up' && encore) { encore = false; character.play('dance'); }
       else { character.play('idle'); wait = down() ? 0 : calm(); }
     }
@@ -126,6 +130,8 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge }) {
       if (character.mode === 'idle' && v) character.play('walk'); else if (character.mode === 'walk' && !v) character.play('idle');
       return;
     }
+    // En Experiencia abre la compu y en Estudios se sienta a leer, apenas llega; en la portada baila después de saludar.
+    if (soon && character.mode === 'idle' && !reduced && (soon -= dt) <= 0) { soon = 0; character.play(doing(at)); return; }
     // En el pie de página se acuesta a descansar.
     if (down() && character.mode === 'idle' && !reduced) { if ((wait -= dt) < 0) character.play('lie'); return; }
     if (character.mode === 'idle' && !reduced && (wait -= dt) < 0) { aim = clamp(x + rand(-H, H), s.a, s.b); wait = calm(); if (Math.abs(aim - x) > H * .3) character.play('walk'); }
@@ -137,7 +143,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge }) {
   }
   function step(dt) {
     const next = pick();
-    if (next !== at) { if (!move && lying() && !reduced && Math.abs(spot(at).screen - innerHeight / 2) < innerHeight / 2 + 40) { encore = false; if (character.mode !== 'up') character.play('up'); } else depart(next); } // antes de irse se levanta
+    if (next !== at) { if (!move && lying() && !reduced && Math.abs(spot(at).screen - innerHeight / 2) < innerHeight / 2 + 40) { encore = false; const rise = RISE[character.mode]; if (character.mode !== rise) character.play(rise); } else depart(next); } // antes de irse se levanta
     const s = spot(at); move ? travel(dt, s) : ground(dt, s);
     el.dataset.mode = move ? move.kind : 'ground';
     size += (wanted(at) / 1.2 - size) * (1 - Math.exp(-4 * dt));
@@ -147,13 +153,15 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge }) {
     el.style.transform = `translate3d(${x - fx * size}px,${y - fy * size}px,0) scale(${size})${lean ? ` translate(${fx}px,${fy}px) rotate(${lean}deg) translate(${-fx}px,${-fy}px)` : ''}`;
     character.step(dt * (v ? clamp(Math.abs(v) / 150, .55, 4.2) : 1), dir, reduced);
   }
-  function refresh(enter) {
+  function refresh(enter, hello) {
     const i = ledges.indexOf(at); survey();
     ledges = [...free.keys()];
     ledges.sort((a, b) => spot(a).floor - spot(b).floor);
     if (enter || !at) {
       const l = ledges.find(l => spot(l).screen > TOP + H) || ledges[0], s = spot(l);
-      x = middle(s); y = Math.max(scrollY + 40, s.floor - H * 1.9); at = null; move = null; size = wanted(l) / 1.2; depart(l);
+      x = middle(s); y = Math.max(scrollY + 40, s.floor - H * 1.9); at = null; move = null; size = wanted(l) / 1.2; soon = 0;
+      // Al abrir el sitio ya está parado en la portada y saluda.
+      if (hello && 'home' in l.dataset) { at = l; y = s.floor; look(x); onLedge(l.dataset.ledge); wait = calm(); soon = 1; if (!reduced) character.play('wave'); onHello(); } else depart(l);
     } else {
       // Si cambió el lugar libre y quedó tapando algo, salta a donde haya; si no, sigue donde estaba.
       const l = free.has(at) ? at : ledges[clamp(i, 0, ledges.length - 1)], s = spot(l);
@@ -162,15 +170,16 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge }) {
     }
   }
 
-  measure(); refresh(true);
+  measure(); refresh(true, true);
   // El lugar libre cambia con el ancho, la tipografía y las imágenes.
   let later = 0; new ResizeObserver(() => { clearTimeout(later); later = setTimeout(() => { measure(); refresh(false); }, 120); }).observe(document.querySelector('#app'));
   document.fonts?.ready.then(() => refresh(false));
   let last = performance.now();
   requestAnimationFrame(function loop(now) { requestAnimationFrame(loop); const dt = clamp((now - last) / 1000, 0, .05); last = now; step(dt); });
-  return { refresh, where: () => ({ x, y: y - scrollY, ground: !move, low: character.low }), busy: () => !move && at?.dataset.ledge === 'walk' && character.mode === 'dance', act() { // mientras hace algo, otro toque no lo reinicia
+  return { refresh, where: () => ({ x, y: y - scrollY, ground: !move, low: character.low }), act() { // mientras hace algo, otro toque no lo reinicia
     if (!move && character.mode === 'rest') { encore = true; character.play('up'); return true; }
-    if (move || down() || !['idle', 'walk'].includes(character.mode)) return false;
-    character.play(at.dataset.ledge === 'walk' ? 'dance' : at.dataset.ledge); return true;
+    if (!move && character.mode === 'read') { character.play('stand'); return true; }
+    if (move || down() || at.dataset.ledge === 'walk' || !['idle', 'walk'].includes(character.mode)) return false;
+    soon = 0; character.play(doing(at)); return true;
   } };
 }

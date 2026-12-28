@@ -27,7 +27,7 @@ function view(t) {
   let n = 0; // cada palabra aparece un poco después de la anterior
   // Lo que va entre ** se destaca.
   const words = s => s.split('**').map((part, i) => part.replace(/\S+/g, w => `<${i % 2 ? 'b' : 'span'} class="w" style="--i:${n++}">${w}</${i % 2 ? 'b' : 'span'}>`)).join('');
-  const ch = (id, title, body, act) => `<section class="chapter${act ? ' rows' : ''}" id="${id}"${act ? ` data-ledge="${act}" data-end` : ''}><h2>${ui.point}${title}</h2>${body}</section>`; // se para donde cambia el fondo
+  const ch = (id, title, body, act) => `<section class="chapter${act === undefined ? '' : ' rows'}" id="${id}"${act ? ` data-ledge="${act}" data-end` : ''}><h2>${ui.point}${title}</h2>${body}</section>`; // se para donde cambia el fondo, menos al final del carrusel: ahí siempre camina
   const wall = (key, items) => `<div class="walk" data-ledge="walk" data-edge="bottom"><div class="wall" data-wall="${key}" data-copies="${COPIES}"><div class="track">${Array.from({ length: COPIES }, (_, c) => walls[key].map(([id, ratio], k) => `<button type="button" data-k="${k}" ${c ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${t.wall.open} ${items[k][0]}"`}><span>${items[k][0]}</span><img src="${media[id]}" alt="" style="aspect-ratio:${ratio}" loading="lazy" decoding="async"></button>`).join('')).join('')}</div></div></div>`;
   const head = o => `${logo(o.id, o.name)}<span class="who-where"><span class="name">${o.name}</span><span class="kind">${o.role}</span></span><span class="when">${o.when}</span>`;
   const job = o => `<li><button class="job" type="button" aria-expanded="false" aria-controls="job-${o.id}">${head(o)}${ui.more}</button><div class="fold" id="job-${o.id}" inert><div>${o.roles.map(([n, w, d]) => `<div class="role"><p class="kind">${n ? `<b>${n}</b>` : ''}<span>${[w, o.where].join(' · ')}</span></p><p>${d}</p></div>`).join('')}</div></div></li>`;
@@ -44,9 +44,9 @@ function view(t) {
     <p>${words(t.about.hello)} <span class="keep">${words(t.about.start)} <span class="swap w" style="--i:${n++}">${t.about.words.map((w, i) => `<i${i ? ' aria-hidden="true"' : ' class="on"'}>${[...w].map((c, k) => `<b style="--k:${k}">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</i>`).join('')}</span></span></p>
     <ul class="points">${t.about.rest.map(p => `<li><span class="w" style="--i:${n}">${ui.point}</span><p>${words(p)}</p></li>`).join('')}</ul><p class="base">${words(t.base)}</p></header>
   ${ch('work', t.work.title, wall('work', t.work.items))}
-  ${ch('jobs', t.jobs.title, `<ul>${t.jobs.items.map(job).join('')}</ul>`, 'laptop')}
-  ${ch('school', t.school.title, `<ul>${t.school.items.map(o => `<li class="job">${head(o)}</li>`).join('')}</ul>`, 'juggle')}
-  ${ch('next', t.next.title, `<p class="next">${t.next.body}</p>`, 'dance')}
+  ${ch('jobs', t.jobs.title, `<ul>${t.jobs.items.map(job).join('')}</ul>`, '')}
+  ${ch('school', t.school.title, `<ul>${t.school.items.map(o => `<li class="job">${head(o)}</li>`).join('')}</ul>`, 'laptop')}
+  ${ch('next', t.next.title, `<p class="next">${t.next.body}</p>`, 'read')}
 </main>
 <main class="col" id="daily" role="tabpanel" aria-labelledby="tab1" ${tab ? '' : 'hidden'}>
   <h1 class="say"><b>${t.daily.intro[0]}</b> ${t.daily.intro[1]}</h1>
@@ -96,11 +96,13 @@ setInterval(clock, 20000);
 // La palabra escrita a mano del comienzo va cambiando.
 if (!reduced) setInterval(() => { const w = $$('.swap i'), k = w.findIndex(e => e.classList.contains('on')); w.forEach((e, i) => { e.classList.toggle('on', i === (k + 1) % w.length); e.classList.toggle('off', i === k); }); }, 2600);
 
-const rows = [0, 1].map(() => createWall({ reduced, paused: () => !!$('.zoom') || roamer?.busy() }));
+const rows = [0, 1].map(() => createWall({ reduced, paused: () => !!$('.zoom') }));
 render();
-const poke = $('#poke');
+const poke = $('#poke'), bubble = $('#bubble');
 createCharacter($('#me canvas')).then(character => {
-  roamer = createRoamer({ character, el: $('#me'), reduced, sound, pace: () => rows[tab].speed(), onLedge: a => poke.setAttribute('aria-label', text[lang].acts[a]) });
+  roamer = createRoamer({ character, el: $('#me'), reduced, sound, pace: () => rows[tab].speed(), onLedge: a => { // en el carrusel no hace nada al tocarlo
+    poke.setAttribute('aria-label', text[lang].acts[a] || ''); poke.tabIndex = a === 'walk' ? -1 : 0; poke.ariaHidden = a === 'walk'; if (a !== 'dance') bubble.classList.remove('on');
+  }, onHello() { bubble.textContent = text[lang].hi; bubble.classList.add('on'); setTimeout(() => bubble.classList.remove('on'), 4200); } });
   poke.onclick = () => { if (roamer.act()) sound.play('tap'); };
 }).catch(e => { console.warn('El sitio sigue sin personaje.', e); root.classList.add('no-me'); });
 createCursor();
