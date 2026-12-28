@@ -31,8 +31,8 @@ function view(t) {
   // Lo que va entre ** se destaca.
   const words = s => s.replace(/\*\*([.,;:!?]+)(?=\s|$)/g, '$1**').split('**').map((part, i) => part.replace(/\S+/g, w => `<${i % 2 ? 'b' : 'span'} class="w" style="--i:${n++}">${w}</${i % 2 ? 'b' : 'span'}>`)).join('');
   const ch = (id, title, body, act, edge = 'top') => `<section class="chapter${act === undefined ? '' : ' rows'}" id="${id}"${act ? ` data-ledge="${act}" data-edge="${edge}" data-end` : ''}><h2>${ui.point}${title}</h2>${body}</section>`; // se para donde cambia el fondo, menos al final del carrusel: ahí siempre camina
-  const wall = (key, items) => `<div class="walk" data-ledge="walk" data-edge="bottom"><div class="wall" data-wall="${key}" data-copies="${COPIES}"><div class="track">${Array.from({ length: COPIES }, (_, c) => walls[key].map(([id, ratio], k) => `<button type="button" data-k="${k}" ${c ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${t.wall.open} ${items[k][0]}"`}><span>${items[k][0]}</span><img src="${media[id]}" alt="" style="aspect-ratio:${ratio}" loading="lazy" decoding="async"><small>${items[k][1].replace('.', '')}</small></button>`).join('')).join('')}</div></div></div>`;
-  const head = o => `${logo(o.id, o.name)}<span class="who-where"><span class="name">${o.name}</span><span class="kind">${o.role}</span></span>${o.when ? `<span class="when">${o.when}</span>` : ''}`;
+  const wall = (key, items) => `<div class="walk" data-ledge="walk" data-edge="bottom"><div class="wall" data-wall="${key}" data-copies="${COPIES}"><div class="track">${Array.from({ length: COPIES }, (_, c) => walls[key].map(([id, ratio], k) => `<button type="button" data-k="${k}" ${c ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${t.wall.open} ${items[k][0]}"`}><span>${items[k][0]}</span><img src="${media[id]}" alt="" style="aspect-ratio:${ratio}" loading="lazy" decoding="async"><small>${items[k][1].replace('.', '')}${items[k][3] ? ` · <em>${items[k][3]}</em>` : ''}</small></button>`).join('')).join('')}</div></div></div>`;
+  const head = o => `${logo(o.id, o.name)}<span class="who-where"><span class="name">${o.name}</span><span class="kind">${o.role}</span></span><span class="when">${o.when}</span>`;
   const job = o => `<li><button class="job" type="button" aria-expanded="false" aria-controls="job-${o.id}">${head(o)}${ui.more}</button><div class="fold" id="job-${o.id}" inert><div>${o.roles.map(([n, w, d]) => `<div class="role"><p class="kind">${n ? `<b>${n}</b>` : ''}<span>${[w, o.where].join(' · ')}</span></p><p>${d}</p></div>`).join('')}</div></div></li>`;
   return `<a class="skip" href="#content">${t.skip}</a>
 <div class="bar col">
@@ -48,7 +48,7 @@ function view(t) {
     <ul class="points">${t.about.rest.map(p => `<li><span class="w" style="--i:${n}">${ui.point}</span><p>${words(p)}</p></li>`).join('')}</ul><div class="place"><p class="base">${words(t.base)}</p>${hour}</div></header>
   ${ch('work', t.work.title, wall('work', t.work.items))}
   ${ch('jobs', t.jobs.title, `<ul>${t.jobs.items.map(job).join('')}</ul>`, '')}
-  ${ch('school', t.school.title, `<ul>${t.school.items.map(o => `<li class="job">${head(o)}</li>`).join('')}</ul>`, 'laptop')}
+  ${ch('school', t.school.title, `<ul>${t.school.items.map(o => `<li class="job">${head(o)}</li>`).join('')}</ul><h2>${ui.point}${t.school.langs.title}</h2><ul>${t.school.langs.items.map(([id, a, b]) => `<li class="job">${logo(id, a)}<span class="who-where name">${a}</span><span class="when">${b}</span></li>`).join('')}</ul>`, 'laptop')}
   ${ch('next', t.next.title, `<p class="next">${t.next.body}</p>`, 'read')}
 </main>
 <main class="col" id="daily" role="tabpanel" aria-labelledby="tab1" ${tab ? '' : 'hidden'}>
