@@ -1,4 +1,4 @@
-import { FRAME, GRIP, PUNCH } from './character.js';
+import { FRAME, GRIP, PUNCH, DAILY } from './character.js';
 
 // Mueve al personaje por la página, en coordenadas del documento: el scroll lo lleva pegado a su piso.
 // Entre pisos no cae: salta si está cerca, si está lejos baja con paraguas, y sube con un globo.
@@ -83,7 +83,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
     character.play(kind); sound.play(kind === 'glide' || kind === 'rise' ? kind : 'hop');
   }
   const calm = () => rand(18, 36); // casi siempre está quieto
-  function arrive() { move = null; back = false; vx = vy = 0; dir = 0; wait = down() ? 0 : calm(); soon = ['laptop', 'read', 'juggle'].includes(at.dataset.ledge) ? .7 : 0; character.play('land'); sound.play('land'); }
+  function arrive() { move = null; back = false; vx = vy = 0; dir = 0; wait = down() ? 0 : calm(); soon = ['laptop', 'read', 'juggle', ...DAILY].includes(at.dataset.ledge) ? .7 : 0; character.play('land'); sound.play('land'); }
 
   function travel(dt, s) {
     move.t += dt;
@@ -147,7 +147,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
       return;
     }
     // En Experiencia abre la compu y en Estudios se sienta a leer, apenas llega; en la portada saluda y solo baila si lo tocan.
-    if (soon && character.mode === 'idle' && !reduced && (soon -= dt) <= 0) { soon = 0; character.play(doing(at)); return; }
+    if (soon && character.mode === 'idle' && !reduced && character.ready(doing(at)) && (soon -= dt) <= 0) { soon = 0; character.play(doing(at)); return; }
     // En el pie de página se acuesta a descansar.
     if (down() && character.mode === 'idle' && !reduced) { if ((wait -= dt) < 0) character.play('lie'); return; }
     if (character.mode === 'idle' && !reduced && (wait -= dt) < 0) { aim = clamp(x + rand(-H, H), s.a, s.b); wait = calm(); if (Math.abs(aim - x) > H * .3) character.play('walk'); }
@@ -220,7 +220,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
       if (bump || held || reduced) return false;
       bump = { t: -WINDUP * .6, hit: false, high: clamp(spot(at).screen - PUNCH.tall * unit * size - block(fist()).bottom, H * .1, H * .8) }; character.play('hop'); character.hop(-.6); return true;
     }
-    if (move || down() || !['idle', 'walk'].includes(character.mode)) return false;
+    if (move || down() || !['idle', 'walk'].includes(character.mode) || !character.ready(doing(at))) return false;
     soon = 0; character.play(doing(at)); return true;
   } };
 }

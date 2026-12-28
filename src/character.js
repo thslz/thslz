@@ -9,7 +9,8 @@ export const PUNCH = { tall: -clips.punch.y / PX, side: clips.punch.fist / PX };
 export const FRAME = { w: W / PX, h: H / PX, floor: FLOOR / PX, height: 1.8 };
 
 const ORDER = ['idle', 'hop', 'wave', 'punch', 'glide', 'held', 'walk', 'dance', 'rise', 'laptop', 'sit', 'read', 'lie', 'rest', 'juggle'];
-const RATE = { walk: 22, lie: 28, up: 46, sit: 15, stand: 40 }, ONCE = ['wave', 'dance', 'juggle', 'laptop', 'land', 'lie', 'up', 'sit', 'stand'];
+export const DAILY = ['phone', 'coin', 'robot', 'dice', 'map']; // solo están en Personal: se bajan recién al abrirla
+const RATE = { walk: 22, lie: 28, up: 46, sit: 15, stand: 40 }, ONCE = ['wave', 'dance', 'juggle', 'laptop', 'land', 'lie', 'up', 'sit', 'stand', ...DAILY];
 const BACK = { up: 'lie', stand: 'sit' }; // se levanta: la misma toma al revés
 const AIR = [11, 37], LAND = 32; // cuadros del salto que van en el aire, y velocidad del aterrizaje
 const length = name => name === 'land' ? (clips.hop.n - AIR[1]) / LAND : BACK[name] ? clips[BACK[name]].n / RATE[name] : clips[name].n / (RATE[name] || clips[name].fps);
@@ -20,6 +21,9 @@ export async function createCharacter(canvas) {
   const load = async name => { const img = new Image(); img.src = urls[`./sprites/${name}.webp`]; await img.decode(); sheets[name] = img; };
   await Promise.all(ORDER.slice(0, 4).map(load));
   (async () => { for (const name of ORDER.slice(4)) await load(name).catch(() => {}); })(); // el resto, de a uno y sin apuro
+
+  let asked = false;
+  const loadDaily = async () => { if (asked) return; asked = true; for (const name of DAILY) await load(name).catch(() => {}); };
 
   let name = 'idle', t = 0, jump = 0, left = false, mirror = false, drawn = '';
   function frame(still) {
@@ -33,7 +37,7 @@ export async function createCharacter(canvas) {
     return [name, ONCE.includes(name) ? Math.min(c.n - 1, i) : i % c.n];
   }
   return {
-    get mode() { return name; },
+    get mode() { return name; }, loadDaily, ready: n => !!sheets[n],
     // Cuánto de acostado está, de 0 a 1: recién empieza cuando el cuerpo baja al piso y termina cuando apoya la espalda.
     get low() {
       if (name === 'rest') return 1; if (name !== 'lie' && name !== 'up') return 0;

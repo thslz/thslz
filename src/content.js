@@ -1,6 +1,6 @@
 // Todo el texto del sitio, en los dos idiomas. Los datos salen de LinkedIn y de los posteos de X que se citan.
 export const post = id => id.startsWith('http') ? id : `https://x.com/toalvarez/status/${id}`;
-export const links = { x: 'https://x.com/toalvarez', linkedin: 'https://www.linkedin.com/in/tobias-alvarez', mail: 'mailto:' + ['toalvarez', 'mail.grokbot.com'].join('@') };
+export const links = { x: 'https://x.com/toalvarez', linkedin: 'https://www.linkedin.com/in/tobias-alvarez', mail: ['toalvarez', 'mail.grokbot.com'].join('@') };
 export const place = { zone: 'America/Argentina/Buenos_Aires' };
 
 // Los dos carruseles: imagen, proporción, posteo de X y, si se puede probar, su sitio. Los títulos están más abajo, en el mismo orden.
@@ -82,8 +82,8 @@ export const text = {
         { lead: 'Independiente, siempre.', body: ['Hincha de Independiente de toda la vida. Incluso dedico algunos sábados a ver jugar a las inferiores.', 'Probablemente la parte menos racional de mi personalidad.'] },
         { lead: 'Una partida más.', body: ['Me encanta juntarme con mis amigos a jugar juegos de mesa, especialmente los de estrategia, como Catán. Podemos pasar horas alrededor de una mesa sin mirar el reloj.', 'Soy bastante competitivo, aunque prefiero decir que me gusta la estrategia.'] },
         { lead: 'En algún otro lugar.', body: ['Me gusta viajar y observar cómo funciona la vida cotidiana en otras partes del mundo: cómo vive la gente, cómo consume, cómo se mueve y cómo interactúa con la tecnología.', 'A veces esas pequeñas cosas me generan más curiosidad que las propias atracciones turísticas.'] } ] },
-    hi: '¡HOLA!',
-    acts: { dance: 'Hacer que baile', walk: 'Hacer que salte y golpee la tarjeta', read: 'Hacer que se siente a leer', juggle: 'Hacer que haga jueguitos', laptop: 'Hacer que use la notebook', lie: 'Hacer que se levante y baile' },
+    hi: '¡HOLA!', copy: 'Copiar el mail', copied: 'Mail copiado', manual: 'No se pudo copiar. Mi mail es',
+    acts: { dance: 'Hacer que baile', walk: 'Hacer que salte y golpee la tarjeta', read: 'Hacer que se siente a leer', juggle: 'Hacer que haga jueguitos', phone: 'Hacer que mire el celular', coin: 'Hacer que tire una moneda', robot: 'Hacer que arme un robot', dice: 'Hacer que tire los dados', map: 'Hacer que mire un mapa', laptop: 'Hacer que use la notebook', lie: 'Hacer que se levante y baile' },
   },
   en: {
     title: 'Tobias, Brand Specialist', skip: 'Skip to content', tabs: ['Work', 'Daily'],
@@ -134,7 +134,7 @@ export const text = {
         { lead: 'Independiente, always.', body: ['A lifelong fan of Independiente, the Argentine football club. I even spend some Saturdays watching the youth teams play.', 'Probably the least rational part of my personality.'] },
         { lead: 'One more game.', body: ['I love getting together with my friends to play board games, especially strategy ones like Catan. We can spend hours around a table without looking at the clock.', 'I’m quite competitive, although I prefer to say I like strategy.'] },
         { lead: 'Somewhere else.', body: ['I like to travel and watch how everyday life works in other parts of the world: how people live, what they buy, how they get around and how they interact with technology.', 'Sometimes those little things make me more curious than the tourist attractions themselves.'] } ] },
-    hi: 'HELLO!',
-    acts: { dance: 'Make him dance', walk: 'Make him jump and bump the card', read: 'Make him sit down and read', juggle: 'Make him juggle the ball', laptop: 'Make him use the laptop', lie: 'Make him get up and dance' },
+    hi: 'HELLO!', copy: 'Copy email address', copied: 'Email copied', manual: 'Couldn’t copy it. My email is',
+    acts: { dance: 'Make him dance', walk: 'Make him jump and bump the card', read: 'Make him sit down and read', juggle: 'Make him juggle the ball', phone: 'Make him check his phone', coin: 'Make him flip a coin', robot: 'Make him build a robot', dice: 'Make him roll the dice', map: 'Make him look at a map', laptop: 'Make him use the laptop', lie: 'Make him get up and dance' },
   },
 };

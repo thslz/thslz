@@ -21,7 +21,7 @@ let roamer = null;
 const media = Object.fromEntries(Object.entries(import.meta.glob(['./media/*.webp', '!./media/out-*.webp', '!./media/{talk,van}.webp'], { eager: true, import: 'default' })).map(([k, v]) => [k.slice(8, -5), v]));
 const photo = (id, alt = '') => `<img src="${media[id]}" alt="${alt}" loading="lazy" decoding="async">`;
 // data-ledge: bordes superiores donde se puede parar el personaje, y qué hace ahí.
-const social = () => ['X', 'LinkedIn', 'Mail'].map(n => `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`).join('<span aria-hidden="true">/</span>');
+const social = () => ['X', 'LinkedIn', 'Mail'].map(n => n === 'Mail' ? `<button class="link" type="button" data-mail aria-label="Mail: ${text[lang].copy}">Mail</button>` : `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`).join('<span aria-hidden="true">/</span>');
 const COPIES = 4; // alcanza para pantallas de hasta 6.000 px
 function view(t) {
   let n = 0; // cada palabra aparece un poco después de la anterior
@@ -50,16 +50,28 @@ function view(t) {
 </main>
 <main class="col" id="daily" role="tabpanel" aria-labelledby="tab1" ${tab ? '' : 'hidden'}>
   <header class="open"><h1>${t.daily.title}</h1>${t.daily.intro.map(b => `<p class="say">${b}</p>`).join('')}</header>
-  ${/* qué hace en cada tema: compu, libro, compu, pelota, baile, baile */ t.daily.parts.map((p, i) => ch(`part${i}`, p.lead, p.body.map(b => `<p class="say">${b}</p>`).join(''), ['laptop', 'read', 'laptop', 'juggle', 'dance', 'dance'][i])).join('')}
+  ${/* qué hace en cada tema: celular, moneda, robotito, pelota, dados, mapa */ t.daily.parts.map((p, i) => ch(`part${i}`, p.lead, p.body.map(b => `<p class="say">${b}</p>`).join(''), ['phone', 'coin', 'robot', 'juggle', 'dice', 'map'][i])).join('')}
 </main>
 <footer class="col"><span class="name">Tobias</span><div>${social()}</div></footer><div class="hill col" data-ledge="lie"></div>`;
 }
 
+// Mail no abre ninguna app: copia la dirección y avisa. Si el navegador no deja, la muestra para copiarla a mano.
+const note = document.createElement('div'); note.id = 'note'; note.setAttribute('role', 'status'); document.body.append(note); let hush = 0;
+async function copy(value) {
+  try { await navigator.clipboard.writeText(value); return true; } catch {}
+  const back = document.activeElement, box = document.createElement('textarea'); box.value = value; box.readOnly = true; box.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+  document.body.append(box); box.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} box.remove(); back?.focus({ preventScroll: true }); return ok;
+}
+async function mail() {
+  const ok = await copy(links.mail), t = text[lang]; sound.play('tap');
+  note.innerHTML = `${ok ? t.copied : t.manual}<b>${links.mail}</b>`; note.classList.add('on'); clearTimeout(hush); hush = setTimeout(() => note.classList.remove('on'), ok ? 2600 : 9000);
+}
 function render() {
   const t = text[lang]; root.lang = lang; document.title = t.title;
   $('#app').innerHTML = view(t);
-  $('#lang').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; store.set('site-lang', lang); render(); $('#lang').focus(); };
-  $('#sound').onclick = e => { const b = e.currentTarget, on = sound.toggle(); b.setAttribute('aria-pressed', on); b.innerHTML = on ? ui.sound : ui.mute; };
+  $('#lang').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; store.set('site-lang', lang); render(); bubble.textContent = text[lang].hi; $('#lang').focus(); };
+  $('#sound').onclick = e => { const b = e.currentTarget, on = sound.toggle(); store.set('sound', on ? 'on' : 'off'); b.setAttribute('aria-pressed', on); b.innerHTML = on ? ui.sound : ui.mute; };
+  $$('[data-mail]').forEach(b => { b.onclick = mail; });
   $('#theme').onclick = () => { root.dataset.scheme = isDark() ? 'light' : 'dark'; store.set('site-scheme', root.dataset.scheme); paint(); };
   $$('.tabs button').forEach((b, i) => {
     b.onclick = () => show(i);
@@ -82,10 +94,10 @@ function zoom(from, t, [id, , url, site], [name, when, about]) {
   document.body.append(el); $('#app').inert = true; el.querySelector('button').focus({ preventScroll: true });
 }
 // Trabajo y personal son las dos caras de la misma hoja: al cambiar, la página gira como una moneda y de canto cambia el contenido.
-let angle = tab * 180, turning = 0;
+let angle = tab * 180, turning = 0, hero = null;
 function side(i) { const a = $('#content'), b = $('#daily'); if (b.hidden === !i) return; a.hidden = !!i; b.hidden = !i; scrollTo({ top: 0, behavior: 'instant' }); }
 function show(i) {
-  if (i === tab) return; tab = i;
+  if (i === tab) return; tab = i; if (i) hero?.loadDaily();
   $$('.tabs button').forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
   history.replaceState(null, '', i ? '#personal' : location.pathname + location.search);
   if (reduced) { side(i); roamer?.refresh(true); return; }
@@ -108,10 +120,12 @@ setInterval(clock, 20000);
 // La palabra escrita a mano del comienzo va cambiando.
 if (!reduced) setInterval(() => { const w = $$('.swap i'), k = w.findIndex(e => e.classList.contains('on')); w.forEach((e, i) => { e.classList.toggle('on', i === (k + 1) % w.length); e.classList.toggle('off', i === k); }); }, 2600);
 
+sound.on = store.get('sound') !== 'off'; // quien lo apaga lo encuentra apagado al volver
 const row = createWall({ reduced, paused: () => !!$('.zoom') });
 render();
 const poke = $('#poke'), bubble = $('#bubble');
 createCharacter($('#me canvas')).then(character => {
+  hero = character; if (tab) hero.loadDaily();
   roamer = createRoamer({ character, el: $('#me'), reduced, sound, pace: () => row.speed(), block: x => row.block(x), onLedge: (a, busy) => {
     poke.setAttribute('aria-label', text[lang].acts[a] || ''); if (busy || a !== 'dance') bubble.classList.remove('on');
   }, onHello() { bubble.textContent = text[lang].hi; bubble.classList.add('on'); setTimeout(() => bubble.classList.remove('on'), 4200); } });
