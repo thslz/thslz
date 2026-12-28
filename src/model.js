@@ -182,5 +182,11 @@ export function buildModel() {
   add(lid, new THREE.BoxGeometry(.36, .012, .24), metal, 0, 0, -.12);
   add(lid, new THREE.PlaneGeometry(.33, .21), new THREE.MeshBasicMaterial({ color: '#cfe0ff' }), 0, -.0075, -.12).rotation.x = Math.PI / 2;
   laptop.add(lid);
-  return { body, J, ball, laptop, lid };
+  // Paraguas: cuelga de la mano derecha, que en el planeo apunta hacia arriba.
+  const umbrella = new THREE.Group(); umbrella.position.set(0, -.3, .02); J.elbowR.add(umbrella);
+  add(umbrella, new THREE.CylinderGeometry(.009, .009, .56, 6), dark, 0, -.2, 0);
+  const dome = add(umbrella, new THREE.SphereGeometry(.5, 8, 4, 0, Math.PI * 2, 0, 1.15), new THREE.MeshLambertMaterial({ color: '#c8382c', side: THREE.DoubleSide, flatShading: true }), 0, -.06, 0, [1, .9, 1]);
+  dome.rotation.x = Math.PI;
+  umbrella.visible = false;
+  return { body, J, ball, laptop, lid, umbrella };
 }

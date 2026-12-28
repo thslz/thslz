@@ -23,18 +23,35 @@ export const actions = {
     };
   },
 
-  fall: t => ({
-    chest: [.22, 0, sin(t * 7) * .06], head: [.25, 0, 0],
-    armL: [-.3 + sin(t * 15) * .35, 0, 2 + cos(t * 15) * .3], armR: [-.3 + cos(t * 15) * .35, 0, -2 + sin(t * 15) * .3],
-    elbowL: [-.5, 0, 0], elbowR: [-.5, 0, 0],
-    legL: [-.55 + sin(t * 9) * .3, 0, .14], legR: [-.15 - sin(t * 9) * .3, 0, -.14], kneeL: [.8, 0, 0], kneeR: [.75, 0, 0], footL: [.3, 0, 0], footR: [.3, 0, 0],
+  hop: t => ({
+    chest: [.2, 0, 0], armL: [-.9, 0, .9], armR: [-.9, 0, -.9], elbowL: [-.6, 0, 0], elbowR: [-.6, 0, 0],
+    legL: [-.95 + t, 0, .08], legR: [-.3 + t * .4, 0, -.08], kneeL: [1.3 - t, 0, 0], kneeR: [1 - t * .8, 0, 0], footL: [.2, 0, 0], footR: [.3, 0, 0],
   }),
+
+  // Agarrado del paraguas, con las piernas balanceándose.
+  glide: t => {
+    const s = sin(t * 1.9);
+    return {
+      chest: [.04, 0, -.05 + s * .06], head: [.22, 0, .08], armR: [-.12, 0, -2.95 - s * .06], elbowR: [-.05, 0, 0], armL: [.15, 0, .45 + s * .15], elbowL: [-.5, 0, 0],
+      legL: [-.35 + s * .18, 0, .05], legR: [-.02 + s * .22, 0, -.04], kneeL: [.7, 0, 0], kneeR: [.35 - s * .15, 0, 0], footL: [.45, 0, 0], footR: [.45, 0, 0],
+    };
+  },
+
+  // `d` es la distancia recorrida: si se frena, queda colgado quieto.
+  climb: d => {
+    const s = sin(d * 7);
+    return {
+      chest: [.05, s * .12, 0], head: [-.12, 0, 0],
+      armL: [-2.5 + s * .4, 0, .15], armR: [-2.5 - s * .4, 0, -.15], elbowL: [-.45 - s * .4, 0, 0], elbowR: [-.45 + s * .4, 0, 0],
+      legL: [-.75 - s * .4, 0, .18], legR: [-.75 + s * .4, 0, -.18], kneeL: [1.15 + s * .4, 0, 0], kneeR: [1.15 - s * .4, 0, 0], footL: [.1, 0, 0], footR: [.1, 0, 0],
+    };
+  },
 
   land: t => {
     const k = 1 - ease(t, .1, .5);
     return {
-      chest: [.55 * k, 0, 0], head: [-.25 * k, 0, 0], armL: [.5 * k, 0, .2 + .6 * k], armR: [.5 * k, 0, -.2 - .6 * k], elbowL: [-.3, 0, 0], elbowR: [-.3, 0, 0],
-      legL: [-.95 * k, 0, .08], legR: [-.95 * k, 0, -.08], kneeL: [1.6 * k, 0, 0], kneeR: [1.6 * k, 0, 0],
+      chest: [.35 * k, 0, 0], head: [-.25 * k, 0, 0], armL: [.5 * k, 0, .2 + .6 * k], armR: [.5 * k, 0, -.2 - .6 * k], elbowL: [-.3, 0, 0], elbowR: [-.3, 0, 0],
+      legL: [-.6 * k, 0, .08], legR: [-.6 * k, 0, -.08], kneeL: [1.05 * k, 0, 0], kneeR: [1.05 * k, 0, 0],
     };
   },
 
