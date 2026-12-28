@@ -12,7 +12,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
     H = 120; unit = H * 1.2 / FRAME.height; // se dibuja al tamaño máximo y se achica
     el.style.width = FRAME.w * unit + 'px'; el.style.height = FRAME.h * unit + 'px';
   }
-  const wanted = l => (l.dataset.ledge === 'walk' ? 1.75 : 1) * (innerWidth < 700 ? .84 : 1);
+  const wanted = () => innerWidth < 700 ? .84 : 1;
   // Mide qué parte de cada piso tiene lugar vacío para el cuerpo: nunca se para delante de textos, botones ni imágenes.
   const free = new Map(), edgeOf = (l, r) => l.dataset.edge === 'bottom' ? r.bottom : r.top;
   function survey() {
@@ -22,7 +22,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
     free.clear();
     for (const l of document.querySelectorAll('[data-ledge]')) {
       if (!l.offsetParent) continue;
-      const r = l.getBoundingClientRect(), y = edgeOf(l, r), tall = H * wanted(l) * .97, pad = H * wanted(l) * (l.dataset.ledge === 'lie' ? .42 : .3);
+      const r = l.getBoundingClientRect(), y = edgeOf(l, r), tall = H * wanted() * .97, pad = H * wanted() * (l.dataset.ledge === 'lie' ? .42 : .3);
       if (l.dataset.ledge === 'walk') { free.set(l, { a: r.width / 2, b: r.width / 2 }); continue; } // camina en el medio, delante de la pared
       let from = r.left, best = [0, 0];
       const blocks = solid.filter(q => q.width > 1 && q.bottom > y - tall && q.top < y - 2 && q.right > r.left && q.left < r.right).sort((p, q) => p.left - q.left);
@@ -55,7 +55,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
     if (ledges.length > 1 && scrollY + innerHeight > document.documentElement.scrollHeight - 48) return ledges[ledges.length - 1]; // al final descansa en el pie
     if (home && i > 0 && spot(ledges[0]).screen > high + 40) return ledges[0]; // arriba de todo vuelve a la portada
     const wall = ledges.find(wide), w = wall && spot(wall).screen; // con el carrusel a la vista, siempre está ahí
-    if (wall && (i || !home) && w > (at === wall ? high : TOP + H * 1.75) && w < innerHeight - 12) return wall;
+    if (wall && (i || !home) && w > (at === wall ? high : TOP + H * 1.3) && w < innerHeight - 12) return wall;
     if (s < ((home && !i) || at === wall ? high : Math.max(high, innerHeight * .34))) {
       for (let k = i + 1; k < ledges.length; k++) { const q = spot(ledges[k]).screen; if (q > high) return q < innerHeight - 12 || (!tight(ledges[k]) && s < high && (move?.kind !== 'rise' || feet < high)) ? ledges[k] : at; }
     } else if (s > innerHeight - 10) {
@@ -159,7 +159,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
     if (next !== at) { if (!move && lying() && !reduced && Math.abs(spot(at).screen - innerHeight / 2) < innerHeight / 2 + 40) { encore = false; const rise = RISE[character.mode]; if (character.mode !== rise) character.play(rise); } else depart(next); } // antes de irse se levanta
     const s = spot(at); held ? hang(dt) : move ? travel(dt, s) : ground(dt, s);
     el.dataset.mode = held ? 'held' : move ? move.kind : 'ground';
-    size += (wanted(at) / 1.2 - size) * (1 - Math.exp(-4 * dt));
+    size += (wanted() / 1.2 - size) * (1 - Math.exp(-4 * dt));
     // Delante de la pared, cuanto más rápido pasan las imágenes más rápido corre, y se inclina hacia adelante.
     const v = !move && !held && at.dataset.ledge === 'walk' && character.mode === 'walk' ? pace() : 0; run += (v - run) * (1 - Math.exp(-9 * dt));
     const fx = FRAME.w * unit / 2, fy = (FRAME.h - FRAME.floor) * unit, lean = clamp((Math.abs(run) - 200) / 1400, 0, 1) * 13 * Math.sign(run);
@@ -173,7 +173,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
     ledges.sort((a, b) => spot(a).floor - spot(b).floor);
     if (enter || !at) {
       const l = ledges.find(l => spot(l).screen > TOP + H) || ledges[0], s = spot(l);
-      x = middle(s); y = Math.max(scrollY + 40, s.floor - H * 1.9); at = null; move = null; size = wanted(l) / 1.2; soon = 0;
+      x = middle(s); y = Math.max(scrollY + 40, s.floor - H * 1.9); at = null; move = null; size = wanted() / 1.2; soon = 0;
       // Al abrir el sitio ya está parado en la portada y saluda.
       if (hello && 'home' in l.dataset) { at = l; y = s.floor; look(x); onLedge(l.dataset.ledge); wait = calm(); soon = 1; if (!reduced) character.play('wave'); onHello(); } else depart(l);
     } else {
