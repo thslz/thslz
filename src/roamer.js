@@ -72,7 +72,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
     if (s < ((home && !i) || at === wall ? high : Math.max(high, innerHeight * .34))) {
       for (let k = i + 1; k < ledges.length; k++) { const q = spot(ledges[k]).screen; if (q > high) return q < innerHeight - 12 || (!tight(ledges[k]) && s < high && (move?.kind !== 'rise' || feet < high)) ? ledges[k] : at; }
     } else if (s > innerHeight - 10) {
-      for (let k = i - 1; k >= 0; k--) { const q = spot(ledges[k]).screen; if (q < innerHeight * .9) return q > high || !k || (!tight(ledges[k]) && move?.kind !== 'glide') || !tight(ledges[k]) && feet > innerHeight ? ledges[k] : at; }
+      for (let k = i - 1; k >= 0; k--) { const q = spot(ledges[k]).screen; if (q < innerHeight * .9) return q > high || (!k && (tight(ledges[1]) || move?.kind !== 'glide')) /* portada a medio tapar: si ya va bajando no vuelve, o quedaría yendo y viniendo */ || (!tight(ledges[k]) && move?.kind !== 'glide') || !tight(ledges[k]) && feet > innerHeight ? ledges[k] : at; }
     }
     return at;
   }

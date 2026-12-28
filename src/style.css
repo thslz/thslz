@@ -13,6 +13,9 @@ body{margin:0;position:relative;overflow-x:clip;background:var(--bg);color:var(-
 a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;font-size:inherit;font-weight:400}
 ::selection{background:color-mix(in srgb,var(--main) 25%,transparent);color:var(--red)}
 :focus-visible{outline:2px solid var(--main);outline-offset:3px}
+/* Sin recuadro en las tarjetas, sus ventanas ni el personaje: con el teclado, la foto toma color y la tarjeta se levanta. */
+.track button:focus-visible,.cards button:focus-visible,.sheet :focus-visible,.zoom :focus-visible,#poke:focus-visible{outline:none}
+.cards button:focus-visible{transform:translateY(-3px);box-shadow:0 8px 22px #00000014}.zoom .link:focus-visible{text-decoration-color:currentColor}
 [hidden]{display:none!important}
 .col{width:min(592px,100% - 48px);margin-inline:auto}
 .skip{position:fixed;top:-80px;left:16px;z-index:9;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px}.skip:focus{top:12px}
