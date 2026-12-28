@@ -2,7 +2,7 @@
 export const post = id => id.startsWith('http') ? id : `https://x.com/toalvarez/status/${id}`;
 export const links = { x: 'https://x.com/toalvarez', linkedin: 'https://www.linkedin.com/in/tobias-alvarez', mail: ['toalvarez', 'mail.grokbot.com'].join('@') };
 // Vacío, el link no se muestra. Va con la dirección completa, para que también ande desde la vista previa.
-export const resume = '';
+export const resume = 'https://thslz.github.io/thslz/Tobias-Alvarez-Resume.pdf';
 export const place = { zone: 'America/Argentina/Buenos_Aires' };
 
 // Los dos carruseles: imagen, proporción, posteo de X y, si se puede probar, su sitio. Los títulos están más abajo, en el mismo orden.
@@ -51,6 +51,8 @@ export const walls = {
     ['hi-halving', 1.779, '1874234568192192825'],
   ],
 };
+// Encuadre de las que no quedan bien cortadas al medio. 'fit' la muestra entera, con su mismo fondo.
+export const frame = { 'hi-chiqui': 'fit', 'hi-landing': '75%', 'hi-stocks': '64%', 'hi-colombia': '0%', 'hi-credit': '100%', 'hi-qr': '62%' };
 export const text = {
   es: {
     title: '¡Hola, soy Tobias!', skip: 'Saltar al contenido', tabs: ['Trabajo', 'Personal'],
@@ -95,7 +97,7 @@ export const text = {
       ['Social Network GTM', 'Ago. 2024', 'El lanzamiento de Amigos, la red social dentro de Lemon, donde los usuarios agregan amigos, comparten movimientos, dan likes y comentan. Coordiné la salida con la comunidad en Argentina y Perú.', '223K vistas'],
       ['Ethereum Argentina 2024', 'Ago. 2024', 'Una activación de Lemon y zkSync en Ethereum Argentina, diseñada y operada junto a miembros de la comunidad, para acercar la tecnología cripto y conectar con el ecosistema local.', '11K vistas'],
       ['Halving de Bitcoin', 'Abr. 2024', 'La campaña de Lemon por el halving de Bitcoin de 2024: un kit coleccionable con casco de minero y el white paper de Bitcoin, un torneo de fútbol en consola con creadores y una fiesta con la comunidad para esperar el bloque.', '200 en la fiesta'] ] },
-    wall: { see: 'Ver posteo', site: 'Probarlo', close: 'Cerrar', play: 'Ver el video', open: 'Abrir' },
+    wall: { see: 'Ver posteo', site: 'Probarlo', close: 'Cerrar', play: 'Ver el video', open: 'Abrir', prev: 'Anteriores', next: 'Siguientes' },
     jobs: { title: 'Experiencia', items: [
       { id: 'lemon', name: 'Lemon', role: 'Brand Lead', when: '2022 – hoy', where: 'Buenos Aires', roles: [
         ['Brand Lead', 'may. 2025 – hoy', 'Trabajo en el cruce entre marca, redes sociales, comunidad y comunicación de producto para Argentina, Perú y Colombia, convirtiendo lanzamientos y novedades en campañas y narrativas para cada mercado.', ['Como responsable de AI en Marketing, diseño e implemento agentes de IA (con Grok Bot) y herramientas internas para el equipo, incluyendo un team de CMs con IA, copywriting, social listening multipaís, piezas gráficas y presentaciones.', 'Lidero la comunicación Go-To-Market (GTM) de lanzamientos clave de producto, articulando redes, CRM (push, mail, in-app y newsletters) y comunidad junto con Diseño, Producto, Growth, Legal y Soporte.', 'Defino la estrategia y el calendario de redes sociales multipaís (AR, PE y CO), revisando, aprobando y adaptando el contenido y el tono de marca a cada región.', 'Escribo copy y guiones para campañas de marca y acciones con creadores e influencers, y doy feedback creativo sobre piezas, videos y eventos con usuarios.', 'Convierto el pulso de redes y comunidades en contenido oportuno, prevención de crisis y feedback directo a Producto y Soporte.']],
@@ -161,7 +163,7 @@ export const text = {
       ['Social Network GTM', 'Aug 2024', 'The launch of Amigos, Lemon’s in-app social network, where users add friends, share transactions, like and comment. I coordinated the release with the community in Argentina and Peru.', '223K views'],
       ['Ethereum Argentina 2024', 'Aug 2024', 'A joint activation by Lemon and zkSync at Ethereum Argentina, designed and run with members of the community, to bring crypto technology closer and connect with the local ecosystem.', '11K views'],
       ['Bitcoin Halving', 'Apr 2024', 'Lemon’s campaign for the 2024 Bitcoin halving: a collectible kit with a miner’s helmet and the Bitcoin white paper, a football gaming tournament with creators, and a community party to count down the blocks.', '200 at the party'] ] },
-    wall: { see: 'See post', site: 'Try it', close: 'Close', play: 'Watch the video', open: 'Open' },
+    wall: { see: 'See post', site: 'Try it', close: 'Close', play: 'Watch the video', open: 'Open', prev: 'Previous', next: 'Next' },
     jobs: { title: 'Experience', items: [
       { id: 'lemon', name: 'Lemon', role: 'Brand Lead', when: '2022 – Present', where: 'Buenos Aires', roles: [
         ['Brand Lead', 'May 2025 – Present', 'I work where brand, social media, community and product communications meet, for Argentina, Peru and Colombia, turning launches and news into campaigns and narratives for each market.', ['Responsible for AI in Marketing: design and implement AI agents (with Grok Bot) and internal tools for the team, including a team of AI community managers, copywriting, multi-country social listening, graphics and presentations.', 'Lead go-to-market (GTM) communications for key product launches, coordinating social media, CRM (push, email, in-app and newsletters) and community with Design, Product, Growth, Legal and Support.', 'Define the multi-country social media strategy and calendar (AR, PE and CO), reviewing, approving and adapting content and brand voice for each region.', 'Write copy and scripts for brand campaigns and work with creators and influencers, and give creative feedback on designs, videos and user events.', 'Turn the pulse of social media and communities into timely content, crisis prevention and direct feedback to Product and Support.']],

@@ -1,7 +1,7 @@
 import '@fontsource-variable/geist/wght.css';
 import '@fontsource/pixelify-sans/latin-500.css';
 import './style.css';
-import { text, links, resume, place, post, walls, wins, clips } from './content.js';
+import { text, links, resume, place, post, walls, wins, clips, frame } from './content.js';
 import { ui } from './icons.js';
 import { logo } from './logos.js';
 import { createWall } from './wall.js';
@@ -21,8 +21,8 @@ let roamer = null;
 const media = Object.fromEntries(Object.entries(import.meta.glob(['./media/*.webp', '!./media/out-*.webp', '!./media/{talk,van}.webp'], { eager: true, import: 'default' })).map(([k, v]) => [k.slice(8, -5), v]));
 const photo = (id, alt = '') => `<img src="${media[id]}" alt="${alt}" loading="lazy" decoding="async">`;
 // data-ledge: bordes superiores donde se puede parar el personaje, y qué hace ahí.
-const contact = n => n === 'Resume' ? `<a class="link" href="${resume}" target="_blank" rel="noopener" aria-label="${lang === 'es' ? 'CV en PDF, en inglés' : 'Resume PDF'}">${lang === 'es' ? 'CV' : 'Resume'}<span class="pdf"> PDF</span></a>` : n === 'Mail' ? `<button class="link" type="button" data-mail aria-label="Mail: ${text[lang].copy}">Mail</button>` : `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`;
-const social = () => ['X', 'LinkedIn', 'Mail', ...(resume ? ['Resume'] : [])].map(contact).join('<span aria-hidden="true">/</span>');
+const contact = n => n === 'Resume' ? `<a class="link" href="${resume}" target="_blank" rel="noopener" aria-label="${lang === 'es' ? 'CV en PDF, en inglés' : 'Resume PDF'}">${lang === 'es' ? 'CV' : 'Resume'}</a>` : n === 'Mail' ? `<button class="link" type="button" data-mail aria-label="Mail: ${text[lang].copy}">Mail</button>` : `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`;
+const social = () => ['X', 'LinkedIn', ...(resume ? ['Resume'] : []), 'Mail'].map(contact).join('<span aria-hidden="true">/</span>');
 const dots = Array.from({ length: 25 }, (_, i) => Math.hypot(i % 5 - 2, Math.floor(i / 5) - 2)).map(d => `<i${d > 2.5 ? ' class="no"' : ` style="--d:${d.toFixed(2)}"`}></i>`).join('');
 const hour = `<span class="clock"><span class="pulse" aria-hidden="true">${dots}</span><time></time></span>`;
 const COPIES = 4; // alcanza para pantallas de hasta 6.000 px
@@ -31,7 +31,7 @@ function view(t) {
   // Lo que va entre ** se destaca.
   const words = s => s.replace(/\*\*([.,;:!?]+)(?=\s|$)/g, '$1**').split('**').map((part, i) => part.replace(/\S+/g, w => `<${i % 2 ? 'b' : 'span'} class="w" style="--i:${n++}">${w}</${i % 2 ? 'b' : 'span'}>`)).join('');
   const ch = (id, title, body, act, edge = 'top') => `<section class="chapter${act === undefined ? '' : ' rows'}" id="${id}"${act ? ` data-ledge="${act}" data-edge="${edge}" data-end` : ''}><h2>${ui.point}${title}</h2>${body}</section>`; // se para donde cambia el fondo, menos al final del carrusel: ahí siempre camina
-  const wall = (key, items) => `<div class="walk" data-ledge="walk" data-edge="bottom"><div class="wall" data-wall="${key}" data-copies="${COPIES}"><div class="track">${Array.from({ length: COPIES }, (_, c) => walls[key].map(([id, ratio], k) => `<button type="button" data-k="${k}" ${c ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${t.wall.open} ${items[k][0]}"`}><span>${items[k][0]}</span><img src="${media[id]}" alt="" style="aspect-ratio:${ratio}" loading="lazy" decoding="async"><small>${items[k][1].replace('.', '')}${items[k][3] ? ` · <em>${items[k][3]}</em>` : ''}</small></button>`).join('')).join('')}</div></div></div>`;
+  const wall = (key, items) => `<div class="walk" data-ledge="walk" data-edge="bottom"><div class="wall" data-wall="${key}" data-copies="${COPIES}"><div class="track">${Array.from({ length: COPIES }, (_, c) => walls[key].map(([id, ratio], k) => `<button type="button" data-k="${k}" ${c ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${t.wall.open} ${items[k][0]}"`}><span>${items[k][0]}</span><img src="${media[id]}" alt="" style="--r:${ratio}${!frame[id] ? '' : frame[id] === 'fit' ? ';object-fit:contain;background:#ebecf1' : `;object-position:${frame[id]} 50%`}" loading="lazy" decoding="async"><small>${items[k][1].replace('.', '')}${items[k][3] ? ` · <em>${items[k][3]}</em>` : ''}</small></button>`).join('')).join('')}</div></div></div>`;
   const head = o => `${logo(o.id, o.name)}<span class="who-where"><span class="name">${o.name}</span><span class="kind">${o.role}</span></span><span class="when">${o.when}</span>`;
   const job = o => `<li><button class="job" type="button" aria-expanded="false" aria-controls="job-${o.id}">${head(o)}${ui.more}</button><div class="fold" id="job-${o.id}" inert><div>${o.roles.map(([n, w, d, list]) => `<div class="role"><p class="kind">${n ? `<b>${n}</b>` : ''}<span>${[w, o.where].join(' · ')}</span></p><p>${d}</p>${list ? `<ul>${list.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}</div>`).join('')}</div></div></li>`;
   return `<a class="skip" href="#content">${t.skip}</a>
@@ -47,7 +47,7 @@ function view(t) {
     <p>${words(t.about.hello)} <span class="keep">${words(t.about.start)} <span class="swap w" style="--i:${n++}">${t.about.words.map((w, i) => `<i${i ? ' aria-hidden="true"' : ' class="on"'}>${[...w].map((c, k) => `<b style="--k:${k}">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</i>`).join('')}</span></span></p>
     <ul class="points">${t.about.rest.map(p => `<li><span class="w" style="--i:${n}">${ui.point}</span><p>${words(p)}</p></li>`).join('')}</ul><div class="place"><p class="base">${words(t.base)}</p>${hour}</div></header>
   ${ch('wins', t.wins.title, `<div class="cards">${t.wins.items.map(([, , line], i) => `<button type="button" aria-haspopup="dialog"><span class="icon">${ui.wins[i]}</span><span class="line">${line.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</span><span class="plus">${ui.plus}</span></button>`).join('')}</div>`, 'trophy', 'bottom')}
-  ${ch('work', t.work.title, wall('work', t.work.items))}
+  ${ch('work', `${t.work.title}<span class="turn">${[-3, 3].map(n => `<button type="button" data-turn="${n}" aria-label="${n < 0 ? t.wall.prev : t.wall.next}">${n < 0 ? ui.prev : ui.next}</button>`).join('')}</span>`, wall('work', t.work.items))}
   ${ch('jobs', t.jobs.title, `<ul>${t.jobs.items.map(job).join('')}</ul>`, '')}
   ${ch('school', t.school.title, `<ul>${t.school.items.map(o => `<li class="job">${head(o)}</li>`).join('')}</ul><h2>${ui.point}${t.school.langs.title}</h2><ul>${t.school.langs.items.map(([id, a, b]) => `<li class="job">${logo(id, a)}<span class="who-where name">${a}</span><span class="when">${b}</span></li>`).join('')}</ul>`, 'laptop')}
   ${ch('next', t.next.title, `<p class="next">${t.next.body}</p>`, 'read')}
@@ -87,7 +87,13 @@ function render() {
   });
   $$('.cards button').forEach((b, i) => { b.onclick = () => card(b, t.wall, wins[i], t.wins.items[i]); });
   const w = $('.wall'); row.mount(w); w.onclick = e => { const b = e.target.closest('button'); if (b) zoom(b, t.wall, walls.work[b.dataset.k], t.work.items[b.dataset.k]); };
+  $$('[data-turn]').forEach(b => { b.onclick = () => row.turn(+b.dataset.turn); });
   clock(); roamer?.refresh(false);
+}
+// Si se cierra mientras todavía se abre, vuelve desde donde está: guarda esa posición y recién ahí mide.
+function halt(el) {
+  const on = el.getAnimations(); if (!on.length) return {};
+  const { transform, clipPath, opacity } = getComputedStyle(el), now = { transform, opacity, ...(clipPath !== 'none' && { clipPath }) }; on.forEach(a => a.cancel()); return now;
 }
 // Al tocar una imagen de la pared se ve grande, con qué es y el enlace al posteo.
 function zoom(from, t, [id, , url, site], [name, when, about]) {
@@ -97,9 +103,12 @@ function zoom(from, t, [id, , url, site], [name, when, about]) {
   // La foto crece desde su lugar en la pared y al cerrar vuelve ahí.
   const thumb = from.querySelector('img'), big = el.querySelector('img'); big.loading = 'eager'; big.style.transformOrigin = '0 0';
   const move = (back, done) => {
-    const a = thumb.getBoundingClientRect(), b = big.getBoundingClientRect(); if (reduced || !b.width) { done?.(); return; }
-    const small = { transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`, filter: back ? 'saturate(1) contrast(1)' : getComputedStyle(thumb).filter }, full = { transform: 'none', filter: 'saturate(1) contrast(1)' };
-    const go = big.animate(back ? [full, small] : [small, full], { duration: back ? 300 : 420, easing: 'cubic-bezier(.2,.8,.2,1)', fill: back ? 'forwards' : 'none' }); if (done) go.onfinish = done;
+    const now = halt(big), a = thumb.getBoundingClientRect(), b = big.getBoundingClientRect(); if (reduced || !b.width) { done?.(); return; }
+    // La miniatura es un recorte redondeado de la foto: misma escala a lo ancho y a lo alto, y el resto se tapa de a poco.
+    const css = getComputedStyle(thumb), k = Math[css.objectFit === 'contain' ? 'min' : 'max'](a.width / b.width, a.height / b.height), px = parseFloat(css.objectPosition) / 100;
+    const ox = (b.width * k - a.width) * px, oy = (b.height * k - a.height) / 2, cut = n => `${n / k}px`;
+    const small = { transform: `translate(${a.left - b.left - ox}px,${a.top - b.top - oy}px) scale(${k})`, clipPath: `inset(${cut(oy)} ${cut(b.width * k - a.width - ox)} ${cut(oy)} ${cut(ox)} round ${cut(parseFloat(css.borderRadius))})`, filter: back ? 'saturate(1) contrast(1)' : css.filter }, full = { transform: 'none', clipPath: `inset(0px 0px 0px 0px round ${getComputedStyle(big).borderRadius})`, filter: 'saturate(1) contrast(1)' };
+    const go = big.animate(back ? [{ ...full, ...now }, small] : [small, full], { duration: back ? 300 : 420, easing: 'cubic-bezier(.2,.8,.2,1)', fill: back ? 'forwards' : 'none' }); if (done) go.onfinish = done;
   };
   let closed = false;
   const close = () => {
@@ -121,8 +130,8 @@ function card(from, t, id, [name, about]) {
   if (clip && import.meta.env.MODE !== 'single') el.querySelector('a').onclick = e => { e.preventDefault(); e.currentTarget.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${clip}?autoplay=1&playsinline=1&rel=0" title="${name}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; };
   const box = el.firstChild, move = (back, done) => {
     if (reduced) { done?.(); return; }
-    const a = from.getBoundingClientRect(), b = box.getBoundingClientRect(), small = { transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`, opacity: 0 }, full = { transform: 'none', opacity: 1 };
-    const go = box.animate(back ? [full, small] : [small, { opacity: 1, offset: .35 }, full], { duration: back ? 240 : 380, easing: 'cubic-bezier(.2,.8,.2,1)', fill: back ? 'forwards' : 'none' }); if (done) go.onfinish = done;
+    const now = halt(box), a = from.getBoundingClientRect(), b = box.getBoundingClientRect(), small = { transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`, borderRadius: `${20 * b.width / a.width}px / ${20 * b.height / a.height}px`, opacity: 0 }, full = { transform: 'none', borderRadius: '24px', opacity: 1 };
+    const go = box.animate(back ? [{ ...full, ...now }, small] : [small, { opacity: 1, offset: .35 }, full], { duration: back ? 240 : 380, easing: 'cubic-bezier(.2,.8,.2,1)', fill: back ? 'forwards' : 'none' }); if (done) go.onfinish = done;
   };
   let closed = false;
   const close = () => { if (closed) return; closed = true; $('#app').inert = false; removeEventListener('keydown', key); from.focus({ preventScroll: true }); el.classList.add('out'); move(true, () => el.remove()); }, key = e => { if (e.key === 'Escape') close(); };

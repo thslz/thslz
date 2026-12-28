@@ -4,23 +4,25 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function createWall({ reduced }) {
   let box = null, track, items = [], centers = [], loop = 1;
-  let goal = 0, pos = 0, speed = 0, bend = 0, fling = 0, drag = null, moved = false, last = performance.now(), placed = false, flat = true, mid = null, sideways = false, rolled = 0;
+  let pitch = 0, base = 0, goal = 0, pos = 0, speed = 0, bend = 0, fling = 0, drag = null, moved = false, last = performance.now(), placed = false, flat = true, mid = null, sideways = false, rolled = 0;
 
   function measure() {
     if (!box?.offsetParent) return;
     const n = items.length / box.dataset.copies;
     loop = items[n].offsetLeft - items[0].offsetLeft; centers = items.map(e => e.offsetLeft + e.offsetWidth / 2);
-    if (!placed) { placed = true; pos = goal = items[0].offsetLeft - box.closest('section').querySelector('h2').getBoundingClientRect().left; } // la primera arranca alineada con el texto
+    // En pantallas anchas entran tres justas en la columna: `pitch` es el paso de una a otra. En el celular es 0 y corre libre.
+    const was = pitch; pitch = innerWidth >= 700 ? loop / n : 0; base = items[0].offsetLeft + box.getBoundingClientRect().left - box.closest('section').querySelector('h2').getBoundingClientRect().left;
+    if (!placed || was !== pitch) { placed = true; pos = goal = base; fling = 0; } // la primera arranca alineada con el texto
   }
   const resize = new ResizeObserver(measure);
   function mount(el) {
     resize.disconnect(); box = el; if (!el) return;
     track = el.firstElementChild; items = [...track.children]; pos = goal; flat = true; measure(); resize.observe(el); resize.observe(track); document.fonts?.ready.then(measure);
     el.addEventListener('dragstart', e => e.preventDefault());
-    el.addEventListener('keydown', e => { const d = { ArrowRight: 160, ArrowLeft: -160 }[e.key]; if (d) { e.preventDefault(); goal += d; } });
+    el.addEventListener('keydown', e => { const d = { ArrowRight: 160, ArrowLeft: -160 }[e.key]; if (d) { e.preventDefault(); goal += pitch ? Math.sign(d) * pitch : d; } });
     el.addEventListener('focusin', e => { // con el teclado, trae al centro la imagen elegida
       const k = items.indexOf(e.target.closest('button')); if (k < 0 || !e.target.matches(':focus-visible')) return;
-      const to = centers[k] - box.clientWidth / 2; goal = to + Math.round((pos - to) / loop) * loop;
+      const to = pitch ? base + (k - 1) * pitch : centers[k] - box.clientWidth / 2; goal = to + Math.round((pos - to) / loop) * loop;
     });
   }
   const over = e => !!box?.offsetParent && box.contains(e.target);
@@ -47,7 +49,9 @@ export function createWall({ reduced }) {
     requestAnimationFrame(step); const dt = Math.min((now - last) / 1000, .05); last = now;
     if (!dt || !seen()) { speed = 0; return; }
     const before = goal;
+    if (pitch && !drag?.on && fling) { goal += fling * .35; fling = 0; }
     if (!drag?.on && fling) { goal += fling * dt; fling *= Math.pow(.17, dt); if (Math.abs(fling) < 20) fling = 0; }
+    if (pitch && !drag?.on && now - rolled > 140) goal = base + Math.round((goal - base) / pitch) * pitch; // frena siempre en fotos enteras
     const old = pos, soft = (k) => 1 - Math.pow(1 - k, dt * 60);
     pos += (goal - pos) * soft(drag?.on ? .35 : .09); if (Math.abs(goal - pos) < .1 && goal === before) pos = goal;
     const c = ((pos % loop) + loop) % loop, v = (pos - old) / dt; speed += (v - speed) * soft(.22); if (Math.abs(speed) < 4) speed = 0;
@@ -64,5 +68,5 @@ export function createWall({ reduced }) {
     const far = e => { const r = e.getBoundingClientRect(); return Math.max(r.left - x, x - r.right, 0); }, e = items.reduce((a, b) => far(b) < far(a) ? b : a);
     return { bottom: e.querySelector('img').getBoundingClientRect().bottom, knock: () => e.animate([{ translate: '0 0', easing: 'cubic-bezier(.2,.8,.4,1)' }, { translate: '0 -18px', offset: .3, easing: 'ease-in' }, { translate: '0 4px', offset: .68, easing: 'ease-out' }, { translate: '0 0' }], 420) };
   };
-  return { mount, block, speed: () => speed };
+  return { mount, block, turn: n => { goal += n * pitch; }, speed: () => speed };
 }
