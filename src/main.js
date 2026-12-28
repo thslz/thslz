@@ -18,34 +18,36 @@ let roamer = null;
 
 const mock = '<span class="mock"><i class="top"><i></i><i></i><i></i><i></i></i><i class="big"></i><span class="low"><i></i><i></i><i></i></span></span>';
 // data-ledge: bordes superiores donde se puede parar el personaje, y qué hace ahí.
+const social = () => ['LinkedIn', 'GitHub', 'Telegram'].map(n => `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`).join('<span aria-hidden="true">/</span>');
 function view(t) {
-  const words = t.role.split(' ').map((w, i) => `<span class="w" style="--i:${i + 4}">${w}</span>`).join(' ');
+  let n = 0; // cada palabra aparece un poco después de la anterior
+  const words = s => s.split(' ').map(w => `<span class="w" style="--i:${n++}">${w}</span>`).join(' ');
   const ch = (id, title, body, rows) => `<section class="chapter${rows ? ' rows' : ''}" id="${id}"><h2${rows ? ` data-ledge="${rows}" data-edge="bottom"` : ''}>${title}</h2>${body}</section>`;
   return `<a class="skip" href="#content">${t.skip}</a>
-<div class="bar col"><div class="face" data-face="0"></div>
-  <div class="tabs" role="tablist">${t.tabs.map((n, i) => `${i ? '<span aria-hidden="true">/</span>' : ''}<button role="tab" id="tab${i}" aria-controls="${['content', 'daily'][i]}" aria-selected="${tab === i}">${n}</button>`).join('')}</div>
-  <button class="btn icon" id="lang" type="button" aria-label="${t.tools.lang}">${lang === 'es' ? 'ES' : 'EN'}</button>
-  <button class="btn icon" id="sound" type="button" aria-label="${t.tools.sound}" aria-pressed="${sound.on}">${sound.on ? ui.sound : ui.mute}</button>
-  <button class="btn icon" id="theme" type="button" aria-label="${t.tools.theme}" aria-pressed="${isDark()}">${isDark() ? ui.sun : ui.moon}</button>
+<div class="bar col">
+  <div class="tabs" role="tablist">${t.tabs.map((n, i) => `<button role="tab" id="tab${i}" aria-controls="${['content', 'daily'][i]}" aria-selected="${tab === i}">${n}</button>`).join('<span aria-hidden="true">/</span>')}</div>
+  <button class="link" id="lang" type="button" aria-label="${t.tools.lang}">${lang === 'es' ? 'ES' : 'EN'}</button>
+  <button class="link" id="sound" type="button" aria-label="${t.tools.sound}" aria-pressed="${sound.on}">${sound.on ? ui.sound : ui.mute}</button>
+  <button class="link" id="theme" type="button" aria-label="${t.tools.theme}" aria-pressed="${isDark()}">${isDark() ? ui.sun : ui.moon}</button>
 </div>
 <main class="col" id="content" role="tabpanel" aria-labelledby="tab0" ${tab ? 'hidden' : ''}>
-  <h1 class="hello"><b>${t.hello}</b> <span class="hand" aria-hidden="true">👋</span> ${words}</h1>
-  <p class="bio">${t.bio}</p>
-  <div class="cta"><a class="btn main" href="${links.telegram}">${t.cta[0]}</a><a class="btn" href="#work">${t.cta[1]}</a><a class="btn icon" href="${links.telegram}" aria-label="Telegram">${brand('telegram', 17)}</a><a class="btn icon" href="${links.github}" aria-label="GitHub">${brand('github', 17)}</a></div>
+  <header class="hello"><div class="face" data-face="0"></div>
+    <div class="who"><h1>Tobias</h1><span aria-hidden="true">/</span>${social()}<time></time></div>
+    ${t.about.map(p => `<p>${words(p)}</p>`).join('')}</header>
   ${ch('work', t.work.title, `<ul class="works">${t.work.items.map((p, i) => `<li><div class="shot" ${['data-ledge="dance" data-size="1.2"', 'data-ledge="juggle"', 'data-ledge="juggle"'][i]}${p.image ? ` style="background-image:url(${p.image})"` : ''}>${p.image ? '' : mock}</div><span class="name">${p.name}</span> <span class="kind">${p.kind}</span></li>`).join('')}</ul>`)}
   ${ch('side', t.side.title, `<div class="desk" data-ledge="laptop">${t.side.items.map((o, i) => `<button class="obj" type="button" aria-label="${o.name}">${objects[i]}</button>`).join('')}
-    <div class="pick">${t.side.hint} <button class="btn" id="shuffle" type="button">${ui.dice}${t.side.shuffle}</button></div>
-    <div class="info" aria-live="polite"><h3></h3><p></p><button class="btn" id="back" type="button">${ui.back}${t.side.back}</button></div></div>`)}
-  ${ch('jobs', t.jobs.title, `<ul>${t.jobs.items.map(([n, r, w]) => `<li><i aria-hidden="true">${n[0]}</i><div><span class="name">${n}</span><span class="kind">${r}</span></div><span class="when">${w}</span></li>`).join('')}</ul>`, 'wave')}
-  ${ch('writing', t.writing.title, `<ul>${t.writing.items.map(([n, w]) => `<li><i aria-hidden="true">✎</i><div class="name">${n}</div><span class="when">${w}</span></li>`).join('')}</ul>`, 'juggle')}
-  ${ch('stack', t.stack.title, `<div class="stack" data-ledge="laptop"><ul>${stack.map(k => `<li style="--c:${['github', 'vercel'].includes(k) ? 'var(--ink)' : '#' + brands[k].hex}">${brand(k)}${brands[k].title}</li>`).join('')}</ul><div class="graph"><p>${t.stack.graph}<span>${t.stack.pending}</span></p><div class="cells" aria-hidden="true">${'<i></i>'.repeat(364)}</div></div></div>`)}
+    <div class="pick">${t.side.hint} <button class="link line" id="shuffle" type="button">${t.side.shuffle}</button></div>
+    <div class="info" aria-live="polite"><h3></h3><p></p><button class="link line" id="back" type="button">${t.side.back}</button></div></div>`)}
+  ${ch('jobs', t.jobs.title, `<ul>${t.jobs.items.map(([n, r, w]) => `<li><div><span class="name">${n}</span><span class="kind">${r}</span></div><span class="when">${w}</span></li>`).join('')}</ul>`, 'wave')}
+  ${ch('writing', t.writing.title, `<ul>${t.writing.items.map(([n, w]) => `<li><div class="name">${n}</div><span class="when">${w}</span></li>`).join('')}</ul>`, 'juggle')}
+  ${ch('stack', t.stack.title, `<ul class="stack">${stack.map(k => `<li>${brand(k, 24)}${brands[k].title}</li>`).join('')}</ul><div class="graph"><p>${t.stack.graph}<span>${t.stack.pending}</span></p><div class="cells" aria-hidden="true">${'<i></i>'.repeat(364)}</div></div>`, 'laptop')}
 </main>
 <main class="col" id="daily" role="tabpanel" aria-labelledby="tab1" ${tab ? '' : 'hidden'}>
   <h1 class="say"><b>${t.daily.intro[0]}</b> ${t.daily.intro[1]}</h1>
   ${t.daily.parts.map((p, i) => `<section class="part"><p class="say"><span class="face" data-face="${i + 1}"></span><b>${p.lead}</b> ${p.body[0]}</p>${p.body.slice(1).map(b => `<p class="say">${b}</p>`).join('')}
   <div class="photos${p.photos > 1 ? ' even' : ''}"><div>${t.daily.photo}</div><div data-ledge="${['dance', 'laptop', 'juggle'][i]}">${t.daily.photo}</div></div></section>`).join('')}
 </main>
-<footer class="col" data-ledge="dance"><div><a href="${links.telegram}">Telegram</a><a href="${links.github}">GitHub</a><time></time></div><p>${t.sample}</p></footer>`;
+<footer class="col" data-ledge="dance"><div>${social()}</div><p>${t.sample}</p></footer>`;
 }
 
 function render() {
@@ -74,7 +76,7 @@ function show(i) {
 }
 const faces = () => $$('[data-face]').forEach(f => { if (portraits[f.dataset.face]) f.style.backgroundImage = `url(${portraits[f.dataset.face]})`; });
 function paint() { const b = $('#theme'); b.setAttribute('aria-pressed', isDark()); b.innerHTML = isDark() ? ui.sun : ui.moon; }
-function clock() { const el = $('footer time'); if (el) el.textContent = `${new Date().toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', timeZone: place.zone })} / ${place[lang]}`; }
+function clock() { const el = $('.who time'); if (el) el.textContent = `${new Date().toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', timeZone: place.zone })} ART`; }
 setInterval(clock, 20000); sysDark.addEventListener('change', paint);
 
 render();

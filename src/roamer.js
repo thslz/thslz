@@ -9,14 +9,14 @@ export function createRoamer({ character, el, reduced, sound, onLedge }) {
   let move = null, vy = 0; // move: { kind, t, x0, y0 }
 
   function measure() {
-    H = innerWidth < 700 ? 122 : 150; unit = H * 1.2 / FRAME.height; // se dibuja al tamaño máximo y se achica
+    H = 120; unit = H * 1.2 / FRAME.height; // se dibuja al tamaño máximo y se achica
     el.style.width = FRAME.w * unit + 'px'; el.style.height = FRAME.h * unit + 'px';
   }
   const wanted = l => innerWidth < 700 ? 1 : +(l.dataset.size || 1);
   // Mide qué parte de cada piso tiene lugar vacío para el cuerpo: nunca se para delante de textos, botones ni imágenes.
   const free = new Map(), edgeOf = (l, r) => l.dataset.edge === 'bottom' ? r.bottom : r.top;
   function survey() {
-    const app = document.querySelector('#app'), solid = [...app.querySelectorAll('button, a, .face, .shot, .desk, .stack, .photos > div')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect());
+    const app = document.querySelector('#app'), solid = [...app.querySelectorAll('button, a, .face, .shot, .desk, .photos > div')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect());
     const words = document.createTreeWalker(app, NodeFilter.SHOW_TEXT), range = document.createRange();
     while (words.nextNode()) if (words.currentNode.data.trim() && words.currentNode.parentElement.offsetParent) { range.selectNodeContents(words.currentNode); solid.push(...range.getClientRects()); }
     free.clear();

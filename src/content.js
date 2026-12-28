@@ -1,15 +1,13 @@
 // Todo el texto del sitio, en los dos idiomas. Lo de trabajo y personal es de ejemplo por ahora.
-export const links = { telegram: 'https://t.me/txbiasz', github: 'https://github.com/thslz' };
+export const links = { telegram: 'https://t.me/txbiasz', github: 'https://github.com/thslz', linkedin: 'https://www.linkedin.com/in/tobias-alvarez' };
 export const stack = ['figma', 'framer', 'claude', 'github', 'supabase', 'vercel', 'html5', 'javascript'];
-export const place = { zone: 'America/Argentina/Buenos_Aires', es: 'Argentina', en: 'Argentina' };
+export const place = { zone: 'America/Argentina/Buenos_Aires' };
 
 export const text = {
   es: {
     title: 'Tobias', skip: 'Saltar al contenido', tabs: ['Trabajo', 'Personal'],
     tools: { lang: 'Switch to English', sound: 'Sonido', theme: 'Modo oscuro' },
-    hello: '¡Hola, soy Tobias!', role: 'Acá va una frase corta que diga qué hago y para quién.',
-    bio: 'Vivo en Argentina. En este párrafo contás dónde trabajás, en qué tipo de proyectos te metés y qué te gusta resolver. Tres líneas, no más.',
-    cta: ['Hablemos', 'Ver proyectos'],
+    about: ['Acá va una frase corta que diga qué hago y para quién.', 'En este párrafo contás dónde trabajás, en qué tipo de proyectos te metés y qué te gusta resolver.', 'Vivo en Argentina.'],
     work: { title: 'Trabajo', open: 'Ver proyecto', items: [
       { name: 'Proyecto principal', kind: 'Tipo de proyecto / Cliente' },
       { name: 'Segundo proyecto', kind: 'Tipo de proyecto / Cliente' },
@@ -36,9 +34,7 @@ export const text = {
   en: {
     title: 'Tobias', skip: 'Skip to content', tabs: ['Work', 'Daily'],
     tools: { lang: 'Cambiar a español', sound: 'Sound', theme: 'Dark mode' },
-    hello: 'Hey, I’m Tobias!', role: 'A short line goes here that says what I do and who it’s for.',
-    bio: 'Based in Argentina. This paragraph says where you work, what kind of projects you take on and what you like solving. Three lines, no more.',
-    cta: ['Let’s talk', 'See projects'],
+    about: ['A short line goes here that says what I do and who it’s for.', 'This paragraph says where you work, what kind of projects you take on and what you like solving.', 'Based in Argentina.'],
     work: { title: 'Work', open: 'View project', items: [
       { name: 'Main project', kind: 'Type of project / Client' },
       { name: 'Second project', kind: 'Type of project / Client' },
