@@ -18,7 +18,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge }) {
   function survey() {
     const app = document.querySelector('#app'), solid = [...app.querySelectorAll('button:not(.wall button), a, .photos > div')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect());
     const words = document.createTreeWalker(app, NodeFilter.SHOW_TEXT), range = document.createRange();
-    while (words.nextNode()) if (words.currentNode.data.trim() && words.currentNode.parentElement.offsetParent) { range.selectNodeContents(words.currentNode); if (!words.currentNode.parentElement.closest('[inert]')) solid.push(...range.getClientRects()); }
+    while (words.nextNode()) if (words.currentNode.data.trim() && words.currentNode.parentElement.offsetParent) { range.selectNodeContents(words.currentNode); if (!words.currentNode.parentElement.closest('[inert],.wall')) solid.push(...range.getClientRects()); }
     free.clear();
     for (const l of document.querySelectorAll('[data-ledge]')) {
       if (!l.offsetParent) continue;
@@ -28,7 +28,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge }) {
       const blocks = solid.filter(q => q.width > 1 && q.bottom > y - tall && q.top < y - 2 && q.right > r.left && q.left < r.right).sort((p, q) => p.left - q.left);
       for (const q of [...blocks, { left: r.right, right: r.right }]) { if (q.left - from > best[1] - best[0]) best = [from, q.left]; from = Math.max(from, q.right); }
       if ('home' in l.dataset) best[1] = best[0] + pad * 2; // en la portada queda alineado con el nombre
-      if ('end' in l.dataset) best[0] = Math.max(best[0], best[1] - pad * 2); // en los casos, siempre contra el borde derecho
+      if ('end' in l.dataset) best[0] = Math.max(best[0], best[1] - pad * 2); // en los títulos, siempre contra el borde derecho y mirando a la izquierda
       if (l.dataset.ledge === 'lie') { const mid = (best[0] + best[1]) / 2; best = [mid - pad, mid + pad]; } // en la cima, entre el nombre y las redes
       if (best[1] - best[0] >= pad * 2 - 1) free.set(l, { a: best[0] + pad - r.left, b: best[1] - pad - r.left });
     }
