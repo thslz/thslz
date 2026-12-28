@@ -77,10 +77,12 @@ footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1)}
 
 .say{color:var(--mid);text-wrap:pretty}.say b{font-weight:500;color:var(--ink)}
 .say+.say{margin-top:var(--s2)}
-.open{padding-block:var(--s4) var(--stand)}
+.open{padding-block:var(--s4) calc(var(--stand) + 54px)} /* arriba del personaje entra el globito sin tapar el texto */
 /* Su foto real a la izquierda, siempre en su propia columna: el texto nunca pasa por debajo. */
-.open{display:grid;grid-template-columns:112px 1fr;column-gap:18px;grid-template-rows:auto auto 1fr}.real{display:block;grid-row:1/4;width:100%;height:auto;aspect-ratio:3/5;object-fit:cover;object-position:88% 50%;border-radius:16px}
-@media (min-width:620px){.open{grid-template-columns:200px 1fr;column-gap:28px}.real{aspect-ratio:auto}}
+.open{display:grid;grid-template-columns:128px 1fr;column-gap:18px;grid-template-rows:auto auto 1fr}.real{grid-row:1/4}.real img{display:block;width:100%;height:auto;border-radius:16px}
+/* En el celular el marco es tan alto como el texto, que queda siempre a la derecha: la foto lo llena sin deformarse. */
+@media (max-width:619px){.real{position:relative}.real img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:61% 100%}}
+@media (min-width:620px){.open{grid-template-columns:200px 1fr;column-gap:28px}}
 .open h1{margin-bottom:var(--s2);font-size:28px;line-height:34px;font-weight:500;letter-spacing:-.025em}
 /* Mientras la página gira, el personaje espera afuera. */
 #layer{transition:opacity .2s}.turning #layer{opacity:0;transition-duration:.08s}.turning main{will-change:transform;pointer-events:none}
@@ -95,6 +97,9 @@ footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1)}
 #bubble::after{content:'';position:absolute;left:12px;top:100%;width:var(--p);height:var(--p);background:#fff;
   box-shadow:3px 0 #fff,6px 0 #fff,-3px 3px var(--k),0 3px #fff,3px 3px #fff,6px 3px var(--k),-3px 6px var(--k),0 6px #fff,3px 6px var(--k),-3px 9px var(--k),0 9px var(--k)}
 #bubble.on{scale:1;opacity:1;transition-delay:.35s}
+/* Cuando señala la foto, el globito también sale de la cabeza, pero crece para el lado de la foto: es el mismo piquito, espejado. */
+#bubble.me{left:auto;right:36%;transform-origin:calc(100% - 16px) 130%}
+#bubble.me::after{left:auto;right:12px;box-shadow:-3px 0 #fff,-6px 0 #fff,3px 3px var(--k),0 3px #fff,-3px 3px #fff,-6px 3px var(--k),3px 6px var(--k),0 6px #fff,-3px 6px var(--k),3px 9px var(--k),0 9px var(--k)}
 #poke{cursor:grab;-webkit-touch-callout:none}#poke,.lifting,.lifting *{user-select:none;-webkit-user-select:none}.lifting,.lifting *{cursor:grabbing}
 .no-me #me,.no-me #bots{display:none}
 #bots{position:absolute;inset:0;z-index:3;pointer-events:none}#bots[hidden]{display:none}#bots div{position:absolute;left:-19px;top:-37px;width:38px;height:38px;will-change:transform}

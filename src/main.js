@@ -49,7 +49,7 @@ function view(t) {
   ${ch('next', t.next.title, `<p class="next">${t.next.body}</p>`, 'read')}
 </main>
 <main class="col" id="daily" role="tabpanel" aria-labelledby="tab1" ${tab ? '' : 'hidden'}>
-  <header class="open" data-ledge="dance" data-edge="bottom" data-end data-intro><img class="real" src="${media.tobias}" width="648" height="800" alt="${t.daily.photo}"><h1>${t.daily.title}</h1>${t.daily.intro.map(b => `<p class="say">${b}</p>`).join('')}</header>
+  <header class="open" data-ledge="point" data-edge="bottom" data-end data-intro><picture class="real"><source media="(max-width:619px)" srcset="${media['tobias-alta']}"><img src="${media.tobias}" width="648" height="800" alt="${t.daily.photo}"></picture><h1>${t.daily.title}</h1>${t.daily.intro.map(b => `<p class="say">${b}</p>`).join('')}</header>
   ${/* se para al final de cada tema y hace algo de ese tema: celular, moneda, los bots que lo corren, pelota, dados; el mapa lo mira en la colina */ t.daily.parts.map((p, i) => ch(`part${i}`, p.lead, p.body.map(b => `<p class="say">${b}</p>`).join(''), ['phone', 'coin', 'bots', 'juggle', 'dice', ''][i], 'bottom')).join('')}
 </main>
 <footer class="col"><span class="name">Tobias</span><div>${social()}</div></footer><div class="hill col" data-ledge="lie"></div>`;
@@ -69,7 +69,7 @@ async function mail() {
 function render() {
   const t = text[lang]; root.lang = lang; document.title = t.title;
   $('#app').innerHTML = view(t);
-  $('#lang').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; store.set('site-lang', lang); render(); bubble.textContent = text[lang].hi; $('#lang').focus(); };
+  $('#lang').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; store.set('site-lang', lang); render(); bubble.textContent = text[lang][said]; $('#lang').focus(); };
   $('#sound').onclick = e => { const b = e.currentTarget, on = sound.toggle(); store.set('sound', on ? 'on' : 'off'); b.setAttribute('aria-pressed', on); b.innerHTML = on ? ui.sound : ui.mute; };
   $$('[data-mail]').forEach(b => { b.onclick = mail; });
   $('#theme').onclick = () => { root.dataset.scheme = isDark() ? 'light' : 'dark'; store.set('site-scheme', root.dataset.scheme); paint(); };
@@ -123,12 +123,12 @@ if (!reduced) setInterval(() => { const w = $$('.swap i'), k = w.findIndex(e => 
 sound.on = store.get('sound') !== 'off'; // quien lo apaga lo encuentra apagado al volver
 const row = createWall({ reduced, paused: () => !!$('.zoom') });
 render();
-const poke = $('#poke'), bubble = $('#bubble');
+const poke = $('#poke'), bubble = $('#bubble'); let said = 'hi', stood = '', quiet = 0; // said: qué dice el globito; stood: dónde está parado
 createCharacter($('#me canvas')).then(character => {
   hero = character; if (tab) hero.loadDaily();
   roamer = createRoamer({ character, el: $('#me'), reduced, sound, pace: () => row.speed(), block: x => row.block(x), onLedge: (a, busy) => {
-    poke.setAttribute('aria-label', text[lang].acts[a] || ''); if (busy || a !== 'dance') bubble.classList.remove('on');
-  }, onHello() { bubble.textContent = text[lang].hi; bubble.classList.add('on'); setTimeout(() => bubble.classList.remove('on'), 4200); } });
+    poke.setAttribute('aria-label', text[lang].acts[a] || ''); if (busy || a !== stood) bubble.classList.remove('on'); stood = a;
+  }, onHello(what) { said = what; bubble.textContent = text[lang][said]; bubble.classList.toggle('me', said === 'me'); bubble.classList.add('on'); clearTimeout(quiet); quiet = setTimeout(() => bubble.classList.remove('on'), 4200); } });
   // Se lo puede levantar de la campera: con el mouse, arrastrando; con el dedo, dejándolo apretado un momento, así deslizar sigue moviendo la página.
   let press = null, lifted = false;
   const lift = () => { if (press && roamer.lift(press.x, press.y)) { lifted = press.on = true; poke.setPointerCapture?.(press.id); root.classList.add('lifting'); } };

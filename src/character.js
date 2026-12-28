@@ -9,7 +9,7 @@ export const PUNCH = { tall: -clips.punch.y / PX, side: clips.punch.fist / PX };
 export const FRAME = { w: W / PX, h: H / PX, floor: FLOOR / PX, height: 1.8 };
 
 const ORDER = ['idle', 'hop', 'wave', 'punch', 'glide', 'held', 'walk', 'dance', 'rise', 'laptop', 'sit', 'read', 'lie', 'rest', 'juggle'];
-export const DAILY = ['phone', 'coin', 'dice', 'map']; // solo están en Personal: se bajan recién al abrirla
+export const DAILY = ['point', 'phone', 'coin', 'dice', 'map']; // solo están en Personal: se bajan recién al abrirla
 const RATE = { walk: 22, lie: 28, up: 46, sit: 15, stand: 40 }, ONCE = ['wave', 'dance', 'juggle', 'laptop', 'land', 'lie', 'up', 'sit', 'stand', ...DAILY];
 const BACK = { up: 'lie', stand: 'sit' }; // se levanta: la misma toma al revés
 const AIR = [11, 37], LAND = 32; // cuadros del salto que van en el aire, y velocidad del aterrizaje
