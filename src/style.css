@@ -5,8 +5,8 @@
 :root{--btn1:light-dark(#fff,#2d2d2d);--btn2:light-dark(#f0f0f0,#222)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
-:root[data-theme=dark]{--lift:brightness(1.12) drop-shadow(0 0 1px rgb(255 255 255/.7)) drop-shadow(0 0 1px rgb(255 255 255/.45))}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--lift:brightness(1.12) drop-shadow(0 0 1px rgb(255 255 255/.7)) drop-shadow(0 0 1px rgb(255 255 255/.45))}}
+:root[data-theme=dark]{--lift:contrast(.9) brightness(1.15)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--lift:contrast(.9) brightness(1.15)}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:120px}
 body{margin:0;position:relative;overflow-x:clip;background:var(--bg);color:var(--ink);font:18px/1.6 'Geist Variable',Arial,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
