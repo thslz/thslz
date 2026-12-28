@@ -6,7 +6,7 @@ const TOP = 64, WINDUP = .2, rand = (a, b) => a + Math.random() * (b - a), clamp
 
 export function createRoamer({ character, el, reduced, sound, pace, onLedge, onHello }) {
   let ledges = [], H = 0, unit = 0, size = 1, at = null, x = 0, y = 0, dir = 0, aim = 0, wait = 1.5, soon = 0;
-  let move = null, vy = 0, vx = 0, held = null, swing = 0, spin = 0, back = false; // move: { kind, t, x0, y0 }; held: dónde está el mouse mientras lo levantan de la campera; swing: balanceo, en grados
+  let move = null, vy = 0, vx = 0, held = null, swing = 0, spin = 0, back = false, seen = scrollY, rolled = 0, rush = 0; // move: { kind, t, x0, y0 }; held: dónde está el mouse mientras lo levantan de la campera; swing: balanceo, en grados
 
   function measure() {
     H = 120; unit = H * 1.2 / FRAME.height; // se dibuja al tamaño máximo y se achica
@@ -16,7 +16,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
   // Mide qué parte de cada piso tiene lugar vacío para el cuerpo: nunca se para delante de textos, botones ni imágenes.
   const free = new Map(), edgeOf = (l, r) => l.dataset.edge === 'bottom' ? r.bottom : r.top;
   function survey() {
-    const app = document.querySelector('#app'), solid = [...app.querySelectorAll('button:not(.wall button), a, .photos > div')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect());
+    const app = document.querySelector('#app'), solid = [...app.querySelectorAll('button:not(.wall button), a')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect());
     const words = document.createTreeWalker(app, NodeFilter.SHOW_TEXT), range = document.createRange();
     while (words.nextNode()) if (words.currentNode.data.trim() && words.currentNode.parentElement.offsetParent) { range.selectNodeContents(words.currentNode); if (!words.currentNode.parentElement.closest('[inert],.wall')) solid.push(...range.getClientRects()); }
     free.clear();
@@ -41,8 +41,8 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
   const side = () => { const r = document.querySelector('.bar').getBoundingClientRect(); return aim < innerWidth / 2 ? Math.max(r.left - H * .6, H * .34) : Math.min(r.right + H * .6, innerWidth - H * .34); };
   // Todo movimiento de costado es suave: arranca y frena de a poco y nunca pasa de una velocidad tranquila.
   function drift(tx, dt) {
-    const top = H * (back ? 3.2 : .8), // si lo soltaron lejos, vuelve más rápido
-       want = clamp((tx - x) * 1.5, -top, top);
+    const top = H * (back ? 3.2 : .8 + Math.min(3.2, rush / 350)), // si lo soltaron lejos, vuelve más rápido
+       want = clamp((tx - x) * (1.5 + Math.min(2.5, rush / 500)), -top, top);
     vx += (want - vx) * (1 - Math.exp(-3.5 * dt)); x += vx * dt; dir = clamp(vx / 160, -.7, .7);
   }
 
@@ -93,7 +93,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
       if (down > 0 ? f < edge - 2 && s.screen > edge : f > edge + 2 && s.screen < edge) { y = scrollY + edge; x = clamp(aim + H * .4 * Math.sin(move.t * 9), s.a, s.b); vx = vy = 0; }
     }
     const feet = y - scrollY, calmly = 1.25 * unit; // misma velocidad para subir y bajar
-    const lead = down > 0 ? innerHeight * (at.dataset.ledge === 'lie' ? .75 : .4) - feet : feet - innerHeight * .45, pace = calmly + clamp(lead * .3, 0, H * .7);
+    const lead = down > 0 ? innerHeight * (at.dataset.ledge === 'lie' ? .75 : .4) - feet : feet - innerHeight * .45, hurry = Math.min(1, rush / 900), pace = calmly + clamp(lead * (.3 + 1.7 * hurry), 0, H * (.7 + 4.3 * hurry)) + H * 1.6 * hurry;
     if (move.t < 0) character.hop(move.t / WINDUP); // toma impulso
     else if (move.drop) { // suelta el globo y cae parado
       character.hop(Math.min(.95, .6 + move.t * .5));
@@ -107,14 +107,15 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
       const goal = s.floor - H * .3, left = y - goal, hold = !tight() && s.screen < TOP && feet < innerHeight * .5;
       const room = Math.max(0, left - Math.abs(x - aim) * .6); // no llega antes de estar arriba de su lugar
       vy += ((hold ? 0 : Math.min(pace * Math.min(1, move.t / .9), room * 2.4 + (room ? 8 : 0))) - vy) * (1 - Math.exp(-3.5 * dt));
-      y -= Math.min(room, vy * dt); drift((hold ? side() : aim) + Math.sin(move.t * 1.5) * H * .08, dt);
+      y -= Math.min(room, vy * dt + Math.max(0, -rolled)); drift((hold ? side() : aim) + Math.sin(move.t * 1.5) * H * .08, dt);
       if (left < 3 && Math.abs(x - aim) < H * .25) { move = { kind: 'hop', t: .31, x0: x, y0: y, drop: true }; character.play('hop'); }
     } else {
       const hold = !tight() && s.screen > innerHeight && feet > innerHeight * .55; // espera flotando si el piso aún no se ve
       const left = s.floor - y, room = Math.max(0, left - Math.abs(x - aim) * .6);
       if (move.t < .35) y -= H * .9 * (.35 - move.t) * dt * 4;
       vy += ((hold ? 0 : pace * Math.min(1, move.t / .6)) - vy) * (1 - Math.exp(-3.5 * dt));
-      y += Math.min(room, vy * dt); drift((hold ? side() : aim) + Math.sin(move.t * 1.5) * H * (left < H ? 0 : .08), dt);
+      y += Math.min(room, vy * dt + Math.max(0, rolled)); // el scroll lo lleva: no se queda atrás
+      drift((hold ? side() : aim) + Math.sin(move.t * 1.5) * H * (left < H ? 0 : .08), dt);
       if (s.floor - y < 1) { y = s.floor; arrive(); }
     }
   }
@@ -154,9 +155,11 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
     if (!held && Math.abs(swing) < .1 && Math.abs(spin) < 1) swing = spin = 0;
   }
   function step(dt) {
+    // Cuánto se movió la página en este cuadro y qué tan apurado viene el scroll: se nota enseguida y se va de a poco.
+    rolled = scrollY - seen; seen = scrollY; const fast = Math.min(4000, Math.abs(rolled) / Math.max(dt, .008)); rush += (fast - rush) * (1 - Math.exp(-(fast > rush ? 14 : 1.6) * dt));
     sway(dt);
     const next = held ? at : pick();
-    if (next !== at) { if (!move && lying() && !reduced && Math.abs(spot(at).screen - innerHeight / 2) < innerHeight / 2 + 40) { encore = false; const rise = RISE[character.mode]; if (character.mode !== rise) character.play(rise); } else depart(next); } // antes de irse se levanta
+    if (next !== at) { if (!move && lying() && !reduced && rush < 700 && Math.abs(spot(at).screen - innerHeight / 2) < innerHeight / 2 + 40) { encore = false; const rise = RISE[character.mode]; if (character.mode !== rise) character.play(rise); } else depart(next); } // antes de irse se levanta
     const s = spot(at); held ? hang(dt) : move ? travel(dt, s) : ground(dt, s);
     el.dataset.mode = held ? 'held' : move ? move.kind : 'ground';
     size += (wanted() / 1.2 - size) * (1 - Math.exp(-4 * dt));

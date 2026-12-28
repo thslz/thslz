@@ -18,7 +18,7 @@ const isDark = () => root.dataset.scheme === 'dark'; // abre en claro, sin segui
 let lang = store.get('site-lang') === 'es' ? 'es' : 'en', tab = location.hash === '#personal' ? 1 : 0;
 let roamer = null;
 
-const media = Object.fromEntries(Object.entries(import.meta.glob('./media/*.webp', { eager: true, import: 'default' })).map(([k, v]) => [k.slice(8, -5), v]));
+const media = Object.fromEntries(Object.entries(import.meta.glob(['./media/*.webp', '!./media/out-*.webp', '!./media/{talk,van}.webp'], { eager: true, import: 'default' })).map(([k, v]) => [k.slice(8, -5), v]));
 const photo = (id, alt = '') => `<img src="${media[id]}" alt="${alt}" loading="lazy" decoding="async">`;
 // data-ledge: bordes superiores donde se puede parar el personaje, y qué hace ahí.
 const social = () => ['X', 'LinkedIn', 'Mail'].map(n => `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`).join('<span aria-hidden="true">/</span>');
@@ -49,10 +49,8 @@ function view(t) {
   ${ch('next', t.next.title, `<p class="next">${t.next.body}</p>`, 'read')}
 </main>
 <main class="col" id="daily" role="tabpanel" aria-labelledby="tab1" ${tab ? '' : 'hidden'}>
-  <h1 class="say"><b>${t.daily.intro[0]}</b> ${t.daily.intro[1]}</h1>
-  ${ch('side', t.side.title, wall('daily', t.side.items))}
-  ${t.daily.parts.map((p, i) => `<section class="chapter"><h2>${ui.point}${p.lead}</h2><p class="say">${p.body[0]}</p>${p.body.slice(1).map(b => `<p class="say">${b}</p>`).join('')}
-  <div class="photos">${p.photos.map(([id, alt], k) => `<div${k ? ` data-ledge="${['dance', 'laptop', 'juggle'][i]}"` : ''}>${photo(id, alt)}</div>`).join('')}</div></section>`).join('')}
+  <header class="open"><h1>${t.daily.title}</h1><p class="say">${t.daily.intro}</p></header>
+  ${t.daily.parts.map((p, i) => ch(`part${i}`, p.lead, p.body.map(b => `<p class="say">${b}</p>`).join(''), 'dance')).join('')}
 </main>
 <footer class="col"><span class="name">Tobias</span><div>${social()}</div></footer><div class="hill col" data-ledge="lie"></div>`;
 }
@@ -71,7 +69,7 @@ function render() {
     const on = b.getAttribute('aria-expanded') !== 'true', fold = b.nextElementSibling;
     b.setAttribute('aria-expanded', on); fold.inert = !on; sound.play('tap');
   });
-  $$('.wall').forEach((w, i) => { rows[i].mount(w); const key = w.dataset.wall, items = t[key === 'work' ? 'work' : 'side'].items; w.onclick = e => { const b = e.target.closest('button'); if (b) zoom(b, t.wall, walls[key][b.dataset.k], items[b.dataset.k]); }; });
+  const w = $('.wall'); row.mount(w); w.onclick = e => { const b = e.target.closest('button'); if (b) zoom(b, t.wall, walls.work[b.dataset.k], t.work.items[b.dataset.k]); };
   clock(); roamer?.refresh(false);
 }
 // Al tocar una imagen de la pared se ve grande, con qué es y el enlace al posteo.
@@ -83,12 +81,26 @@ function zoom(from, t, [id, , url, site], [name, when, about]) {
   el.onclick = e => { if (!e.target.closest('a')) close(); }; addEventListener('keydown', key);
   document.body.append(el); $('#app').inert = true; el.querySelector('button').focus({ preventScroll: true });
 }
+// Trabajo y personal son las dos caras de la misma hoja: al cambiar, la página gira como una moneda y de canto cambia el contenido.
+let angle = tab * 180, turning = 0;
+function side(i) { const a = $('#content'), b = $('#daily'); if (b.hidden === !i) return; a.hidden = !!i; b.hidden = !i; scrollTo({ top: 0, behavior: 'instant' }); }
 function show(i) {
   if (i === tab) return; tab = i;
-  $('#content').hidden = !!i; $('#daily').hidden = !i;
   $$('.tabs button').forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
   history.replaceState(null, '', i ? '#personal' : location.pathname + location.search);
-  scrollTo({ top: 0, behavior: 'instant' }); roamer?.refresh(true);
+  if (reduced) { side(i); roamer?.refresh(true); return; }
+  cancelAnimationFrame(turning); root.classList.add('turning');
+  const from = angle, to = i * 180, start = performance.now(), time = 850 * Math.max(.4, Math.abs(to - from) / 180);
+  const frame = now => {
+    const k = Math.min(1, Math.max(0, (now - start) / time)); angle = from + (to - from) * (k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2);
+    const back = angle > 90, lean = back ? angle - 180 : angle, open = Math.cos(lean * Math.PI / 180); side(back ? 1 : 0);
+    const page = $(back ? '#daily' : '#content'), foot = $('footer'); $(back ? '#content' : '#daily').style.cssText = '';
+    if (k < 1) {
+      page.style.transformOrigin = `50% ${scrollY + innerHeight / 2 - page.offsetTop}px`; page.style.transform = `perspective(1700px) rotateY(${lean}deg)`;
+      page.style.opacity = Math.min(1, open * 1.6); foot.style.opacity = open; turning = requestAnimationFrame(frame);
+    } else { page.style.cssText = foot.style.cssText = ''; root.classList.remove('turning'); roamer?.refresh(true); }
+  };
+  turning = requestAnimationFrame(frame);
 }
 function paint() { const b = $('#theme'); b.setAttribute('aria-pressed', isDark()); b.innerHTML = isDark() ? ui.sun : ui.moon; }
 function clock() { const el = $('.who time'); if (el) el.innerHTML = `${new Date().toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', timeZone: place.zone })}<span> ART</span>`; }
@@ -96,11 +108,11 @@ setInterval(clock, 20000);
 // La palabra escrita a mano del comienzo va cambiando.
 if (!reduced) setInterval(() => { const w = $$('.swap i'), k = w.findIndex(e => e.classList.contains('on')); w.forEach((e, i) => { e.classList.toggle('on', i === (k + 1) % w.length); e.classList.toggle('off', i === k); }); }, 2600);
 
-const rows = [0, 1].map(() => createWall({ reduced, paused: () => !!$('.zoom') }));
+const row = createWall({ reduced, paused: () => !!$('.zoom') });
 render();
 const poke = $('#poke'), bubble = $('#bubble');
 createCharacter($('#me canvas')).then(character => {
-  roamer = createRoamer({ character, el: $('#me'), reduced, sound, pace: () => rows[tab].speed(), onLedge: (a, busy) => { // en el carrusel no hace nada al tocarlo
+  roamer = createRoamer({ character, el: $('#me'), reduced, sound, pace: () => row.speed(), onLedge: (a, busy) => { // en el carrusel no hace nada al tocarlo
     poke.setAttribute('aria-label', text[lang].acts[a] || ''); poke.tabIndex = a === 'walk' ? -1 : 0; poke.ariaHidden = a === 'walk'; if (busy || a !== 'dance') bubble.classList.remove('on');
   }, onHello() { bubble.textContent = text[lang].hi; bubble.classList.add('on'); setTimeout(() => bubble.classList.remove('on'), 4200); } });
   // Se lo puede levantar de la campera: con el mouse, arrastrando; con el dedo, dejándolo apretado un momento, así deslizar sigue moviendo la página.
