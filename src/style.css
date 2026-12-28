@@ -155,7 +155,7 @@ footer>div{color:var(--soft)}.keep{white-space:nowrap}
 .sheet img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.sheet>div>div{align-self:center;padding:var(--s3) 28px}
 .sheet h3{font-size:20px;line-height:28px;font-weight:500;color:var(--ink)}.sheet p{margin-top:var(--s1);color:var(--mid);text-wrap:pretty}
 .sheet .film{grid-template-columns:1fr;width:min(680px,100%,max(300px,(100dvh - 200px)*1.777))}.film a,.film iframe{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}.film img{height:100%;aspect-ratio:auto}
-.film i{position:absolute;inset:0;margin:auto;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--main);color:#fff;transition:scale .2s ease-out}@media(hover:hover){.film a:hover i{scale:1.08}}
+.film i{position:absolute;inset:0;margin:auto;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#5c5c5c99;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;transition:scale .2s ease-out}@media(hover:hover){.film a:hover i{scale:1.08}}
 .sheet>.film>div{position:relative;align-self:auto;padding-right:60px}
 .sheet .plus{top:14px;bottom:auto;rotate:45deg;cursor:pointer}
 @media(max-width:600px){
