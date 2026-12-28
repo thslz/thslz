@@ -44,7 +44,7 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 .name,.kind,.when{font-size:16px;line-height:24px}.kind,.when{font-size:14px}
 
 .walk{--w:168px;height:calc(var(--w) + 100px);padding-top:16px;margin:0 calc(50% - 50vw)}
-.wall{height:calc(var(--w) + 32px);perspective:950px;perspective-origin:50%;overflow-x:clip;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.wall{overscroll-behavior-x:contain;height:calc(var(--w) + 32px);perspective:950px;perspective-origin:50%;overflow-x:clip;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .track{display:flex;gap:10px;width:max-content;height:100%;transform-style:preserve-3d;will-change:transform}
 .track button{flex:none;display:flex;flex-direction:column;gap:var(--s1);padding:0;border:0;background:none;cursor:pointer;color:var(--ink);font:500 14px/24px 'Geist Variable',Arial,sans-serif;letter-spacing:-.01em;text-align:left;white-space:nowrap}.track span{transition:color .2s ease-out}.track button:hover span{color:var(--red)}.track img{display:block;width:auto;height:var(--w);object-fit:cover;background:var(--tile);pointer-events:none}
 .zoom{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);padding:var(--s3) 24px;background:#000000d1;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#ffffffb3;animation:zoom .2s}@keyframes zoom{from{opacity:0}}
@@ -76,7 +76,7 @@ footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1)}
 #layer{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:4}
 #me{position:absolute;left:0;top:0;z-index:4;pointer-events:none;will-change:transform;transform-origin:0 0}
 #me canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;filter:var(--lift,none)}
-#poke{position:absolute;left:30%;right:30%;top:24%;bottom:3%;border:0;background:none;padding:0;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+#poke{position:absolute;left:30%;right:30%;top:24%;bottom:3%;border:0;background:none;padding:0;cursor:pointer;pointer-events:auto;touch-action:pan-y}
 .no-me #me{display:none}
 
 @media(prefers-reduced-motion:no-preference){

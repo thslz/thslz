@@ -6,7 +6,7 @@ const TOP = 64, WINDUP = .2, rand = (a, b) => a + Math.random() * (b - a), clamp
 
 export function createRoamer({ character, el, reduced, sound, pace, onLedge }) {
   let ledges = [], H = 0, unit = 0, size = 1, at = null, x = 0, y = 0, dir = 0, aim = 0, wait = 1.5;
-  let move = null, vy = 0, vx = 0; // move: { kind, t, x0, y0 }
+  let run = 0, move = null, vy = 0, vx = 0; // move: { kind, t, x0, y0 }
 
   function measure() {
     H = 120; unit = H * 1.2 / FRAME.height; // se dibuja al tamaño máximo y se achica
@@ -141,9 +141,11 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge }) {
     const s = spot(at); move ? travel(dt, s) : ground(dt, s);
     el.dataset.mode = move ? move.kind : 'ground';
     size += (wanted(at) / 1.2 - size) * (1 - Math.exp(-4 * dt));
-    const w = unit * size;
-    el.style.transform = `translate3d(${x - FRAME.w * w / 2}px,${y - (FRAME.h - FRAME.floor) * w}px,0) scale(${size})`;
-    character.step(dt * (!move && at.dataset.ledge === 'walk' && character.mode === 'walk' ? clamp(Math.abs(pace()) / 150, .55, 1.7) : 1), dir, reduced);
+    // Delante de la pared, cuanto más rápido pasan las imágenes más rápido corre, y se inclina hacia adelante.
+    const v = !move && at.dataset.ledge === 'walk' && character.mode === 'walk' ? pace() : 0; run += (v - run) * (1 - Math.exp(-9 * dt));
+    const fx = FRAME.w * unit / 2, fy = (FRAME.h - FRAME.floor) * unit, lean = clamp((Math.abs(run) - 200) / 1400, 0, 1) * 13 * Math.sign(run);
+    el.style.transform = `translate3d(${x - fx * size}px,${y - fy * size}px,0) scale(${size})${lean ? ` translate(${fx}px,${fy}px) rotate(${lean}deg) translate(${-fx}px,${-fy}px)` : ''}`;
+    character.step(dt * (v ? clamp(Math.abs(v) / 150, .55, 4.2) : 1), dir, reduced);
   }
   function refresh(enter) {
     const i = ledges.indexOf(at); survey();

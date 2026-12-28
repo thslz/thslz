@@ -1,10 +1,10 @@
 // Pared de proyectos: una fila de imágenes sin fin que se curva al moverse, mientras el personaje camina adelante.
-// Avanza sola, con el scroll, arrastrando, con la rueda hacia los costados o con las flechas.
+// Avanza sola, arrastrando, con la rueda hacia los costados o con las flechas. Nunca con el scroll vertical: cada gesto mueve la página o la pared.
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), AUTO = 70, REST = 5000;
 
 export function createWall({ reduced, paused }) {
   let box = null, track, items = [], centers = [], loop = 1;
-  let goal = 0, pos = 0, speed = 0, bend = 0, fling = 0, way = 1, drag = null, moved = false, awake = performance.now(), last = awake, page = scrollY, flat = true;
+  let goal = 0, pos = 0, speed = 0, bend = 0, fling = 0, way = 1, drag = null, moved = false, awake = performance.now(), last = awake, flat = true, sideways = false, rolled = 0;
   const wake = () => { awake = performance.now(); };
 
   function measure() {
@@ -16,26 +16,34 @@ export function createWall({ reduced, paused }) {
   function mount(el) {
     resize.disconnect(); box = el; if (!el) return;
     track = el.firstElementChild; items = [...track.children]; pos = goal; flat = true; measure(); resize.observe(el);
-    el.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); goal += e.deltaX; fling = 0; } }, { passive: false });
-    el.addEventListener('pointerdown', e => { if (e.button) return; drag = { id: e.pointerId, x: e.clientX, t: e.timeStamp, from: e.clientX }; moved = false; fling = 0; });
     el.addEventListener('dragstart', e => e.preventDefault());
-    el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } moved = false; }, true); // arrastrar no abre
     el.addEventListener('keydown', e => { const d = { ArrowRight: 160, ArrowLeft: -160 }[e.key]; if (d) { e.preventDefault(); goal += d; } });
     el.addEventListener('focusin', e => { // con el teclado, trae al centro la imagen elegida
       const k = items.indexOf(e.target.closest('button')); if (k < 0 || !e.target.matches(':focus-visible')) return;
       const to = centers[k] - box.clientWidth / 2; goal = to + Math.round((pos - to) / loop) * loop;
     });
   }
+  // El personaje camina adelante: tocarlo o arrastrar desde él también mueve la pared.
+  const over = e => { if (!box?.offsetParent) return false; if (box.contains(e.target)) return true; const r = box.getBoundingClientRect(); return e.target.id === 'poke' && e.clientY > r.top && e.clientY < r.bottom + 60; };
+  addEventListener('wheel', e => { // el eje se elige al empezar el gesto y no cambia hasta que termina
+    if (e.timeStamp - rolled > 160) sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY); rolled = e.timeStamp;
+    if (sideways && over(e)) { e.preventDefault(); goal += e.deltaX; fling = 0; }
+  }, { passive: false });
+  addEventListener('pointerdown', e => { moved = false; if (e.button || !over(e)) return; drag = { id: e.pointerId, x: e.clientX, t: e.timeStamp, from: e.clientX, top: e.clientY, on: false }; fling = 0; });
+  addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } moved = false; }, true); // arrastrar no abre
   addEventListener('pointermove', e => {
     wake(); if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.on) { // con el dedo, recién se mueve cuando el gesto es claramente de costado
+      const w = Math.abs(e.clientX - drag.from), h = Math.abs(e.clientY - drag.top);
+      if (h > 6 && h >= w) { drag = null; return; } if (w < 6) return; drag.on = true; drag.x = e.clientX; drag.t = e.timeStamp; moved = true; return;
+    }
     const dx = drag.x - e.clientX, dt = Math.max(1, e.timeStamp - drag.t) / 1000;
-    if (Math.abs(e.clientX - drag.from) > 6) moved = true;
     goal += dx * 1.2; fling += (dx * 1.2 / dt - fling) * .4; drag.x = e.clientX; drag.t = e.timeStamp;
   }, { passive: true });
   const drop = e => { if (drag && e.pointerId === drag.id) { if (e.type === 'pointercancel' || e.timeStamp - drag.t > 90) fling = 0; drag = null; } };
   addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   for (const k of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(k, wake, { passive: true });
-  addEventListener('scroll', () => { const d = scrollY - page; page = scrollY; if (seen() && Math.abs(d) < innerHeight) goal += d * .6; wake(); }, { passive: true });
+  addEventListener('scroll', wake, { passive: true });
   const seen = () => { if (!box?.offsetParent) return false; const r = box.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
 
   requestAnimationFrame(function step(now) {
@@ -43,10 +51,10 @@ export function createWall({ reduced, paused }) {
     if (!dt || !seen()) { speed = 0; return; }
     const resting = now - awake > REST, before = goal;
     if (!reduced && !resting && !drag && !paused()) goal += AUTO * dt * way;
-    if (!drag && fling) { goal += fling * dt; fling *= Math.pow(.05, dt); if (Math.abs(fling) < 20) fling = 0; }
+    if (!drag?.on && fling) { goal += fling * dt; fling *= Math.pow(.05, dt); if (Math.abs(fling) < 20) fling = 0; }
     if (Math.abs(goal - pos) > 40) way = Math.sign(goal - pos); // sigue solo para donde lo llevaron
     const old = pos, soft = (k) => 1 - Math.pow(1 - k, dt * 60);
-    pos += (goal - pos) * soft(drag ? .35 : .09); if (Math.abs(goal - pos) < .1 && goal === before) pos = goal;
+    pos += (goal - pos) * soft(drag?.on ? .35 : .09); if (Math.abs(goal - pos) < .1 && goal === before) pos = goal;
     const c = ((pos % loop) + loop) % loop, v = (pos - old) / dt; speed += (v - speed) * soft(.12); if (Math.abs(speed) < 4) speed = 0;
     track.style.transform = `translate3d(${-c}px,0,0)`;
     const want = reduced ? 0 : clamp((Math.abs(v) - 70) / 420, 0, 1); bend += (want - bend) * soft(want > bend ? .15 : .035); if (bend < .002) bend = 0;
