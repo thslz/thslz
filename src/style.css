@@ -107,3 +107,4 @@ footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1)}
 footer>div{color:var(--soft)}.keep{white-space:nowrap}
 @media(max-width:379px){.who time span{display:none}}
 .hello b.w{font-weight:500;color:var(--ink)}
+.points{display:grid;gap:var(--s1);margin:var(--s2) 0}.points li{display:grid;grid-template-columns:10px 1fr;gap:12px}.points svg{display:block;margin-top:6px;color:var(--red)}.hello .points p{margin:0}

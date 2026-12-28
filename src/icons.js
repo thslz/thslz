@@ -5,5 +5,6 @@ export const ui = {
   mute: line('<path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>'),
   sound: line('<path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>'),
   out: line('<path d="M7 17L17 7M9 7h8v8"/>', 14),
+  point: '<svg viewBox="0 0 5 7" width="10" height="14" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-2v-1h1v-1h1v-1h1v-1h-1v-1h-1v-1h-1z"/></svg>', // flechita pixelada
   more: line('<path d="M5 12h14"/><path class="v" d="M12 5v14"/>', 14),
 };
