@@ -1,11 +1,11 @@
 :root{color-scheme:light;
   --bg:light-dark(#fff,#171717);--ink:light-dark(#171717,#f5f5f5);--mid:light-dark(#525252,#b8b8b8);--soft:light-dark(#6f6f6f,#949494);
-  --line:light-dark(#e5e5e5,#303030);--card:light-dark(#fff,#1f1f1f);--rule:light-dark(#d4d4d4,#404040);--band:light-dark(#f6f6f5,#1d1d1d);--tile:light-dark(#ededed,#292929);--tile2:light-dark(#dcdcdc,#383838);
+  --line:light-dark(#e5e5e5,#303030);--card:light-dark(#fff,#1f1f1f);--band:light-dark(#f6f6f5,#1d1d1d);--tile:light-dark(#ededed,#292929);--tile2:light-dark(#dcdcdc,#383838);
   /* Rojo principal. En modo oscuro el texto usa un tono más claro para que se lea. */
   --main:#e00000;--red:light-dark(#e00000,#ff4d45);
   /* Única escala de espacios, en múltiplos de 8. Lo que va junto está siempre más cerca que lo que va separado.
      8: ícono y texto. 16: título y su contenido, filas. 32: grupos de texto. 48: casos. 64: arriba y abajo de cada sección (56 en celular). */
-  --s1:8px;--s2:16px;--s3:32px;--s4:48px;--s5:64px}
+  --s1:8px;--s2:16px;--s3:32px;--s4:48px;--s5:64px;--stand:124px}
 :root[data-scheme=dark]{color-scheme:dark;--lift:contrast(.9) brightness(1.15)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:120px}
@@ -34,12 +34,12 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 .swap i{grid-area:1/1;font-style:normal;white-space:nowrap}.swap b{display:inline-block;font-weight:inherit;opacity:0;translate:0 4px;transition:opacity 1ms,translate .12s steps(2);transition-delay:calc(var(--k)*30ms)}
 .swap .on b{opacity:1;translate:0;transition-delay:calc(360ms + var(--k)*60ms)}
 .chapter{position:relative;isolation:isolate;padding-block:var(--s5)}
-/* Las secciones alternan fondo blanco y gris, de lado a lado. */
+/* Las secciones alternan fondo blanco y gris, de lado a lado. El personaje se para en ese cambio, así que la de arriba le deja lugar. */
+.chapter:has(+.rows):not(#work){padding-bottom:var(--stand)}
 .chapter:nth-of-type(odd)::before{content:'';position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:var(--band)}
-/* Encabezado: la flechita de la intro, el título y, a la derecha, una raya corta y clara: el piso del personaje. */
+/* Encabezado: la flechita de la intro y el título. */
 .chapter>h2{position:relative;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;line-height:28px;letter-spacing:-.02em;color:var(--ink);padding-bottom:var(--s2)}
 .chapter>h2 svg{flex:none;color:var(--red)}
-.chapter>h2::after{content:'';position:absolute;right:0;bottom:0;width:96px;height:1px;background:var(--rule)}
 .chapter:not(.rows)>h2{margin-bottom:var(--s2)}
 .chapter>h2+.say{margin-top:0}
 
@@ -89,7 +89,7 @@ footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1)}
   @keyframes in{from{opacity:0;filter:blur(8px);translate:0 10px}}
 }
 @media(max-width:600px){
-  :root{--s5:56px}
+  :root{--s5:56px;--stand:108px}
   .walk{--w:140px;height:calc(var(--w) + 84px);padding-top:8px}.zoom img{max-width:100%}
   .who{flex-wrap:nowrap}.who time{white-space:nowrap}
   .hello,#daily>.say{padding-top:var(--s3)}
