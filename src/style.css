@@ -31,6 +31,8 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 /* La hora: arriba en pantallas anchas; en el celular al lado de la ciudad y, si no entra, baja de renglón y no se ve. */
 .place{display:flex;flex-wrap:wrap;gap:0 var(--s2);height:26px;overflow:hidden}.place .clock{display:none;height:26px}
 .hello h1{margin-bottom:4px;color:var(--ink);font-size:46px;line-height:44px;font-weight:500;white-space:nowrap}.clock{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hello .me{color:var(--red);font-family:'Pixelify Sans',monospace}.me,.me i{letter-spacing:0}/* la T de Pixelify tiene las puntas caídas: se dibuja una recta con el mismo píxel */
+.me i{display:inline-block;width:.478em;height:.652em;margin-right:.03em;line-height:.652em;overflow:hidden;vertical-align:baseline;color:transparent;font-style:normal;background:linear-gradient(var(--red),var(--red)) top/100% .111em no-repeat,linear-gradient(var(--red),var(--red)) center/.111em 100% no-repeat}
 /* Los puntitos que laten al lado de la hora: la luz sale del centro y se apaga hacia afuera. */
 .pulse{display:grid;grid-template-columns:repeat(5,2px);gap:1px;color:var(--red)}.pulse i{height:2px;border-radius:50%;background:currentColor;opacity:calc(.6 - var(--d)*.2)}.pulse .no{opacity:0}
 @media (prefers-reduced-motion:no-preference){.pulse i:not(.no){animation:pulse 1.6s ease-in-out infinite;animation-delay:calc(var(--d)*.16s)}}
