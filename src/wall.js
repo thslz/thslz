@@ -4,7 +4,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function createWall({ reduced }) {
   let box = null, track, items = [], centers = [], loop = 1;
-  let goal = 0, pos = 0, speed = 0, bend = 0, fling = 0, drag = null, moved = false, last = performance.now(), placed = false, flat = true, sideways = false, rolled = 0;
+  let goal = 0, pos = 0, speed = 0, bend = 0, fling = 0, drag = null, moved = false, last = performance.now(), placed = false, flat = true, mid = null, sideways = false, rolled = 0;
 
   function measure() {
     if (!box?.offsetParent) return;
@@ -52,10 +52,12 @@ export function createWall({ reduced }) {
     pos += (goal - pos) * soft(drag?.on ? .35 : .09); if (Math.abs(goal - pos) < .1 && goal === before) pos = goal;
     const c = ((pos % loop) + loop) % loop, v = (pos - old) / dt; speed += (v - speed) * soft(.22); if (Math.abs(speed) < 4) speed = 0;
     track.style.transform = `translate3d(${-c}px,0,0)`;
+    const half = box.clientWidth / 2 + c, near = items[centers.reduce((a, x, k) => Math.abs(x - half) < Math.abs(centers[a] - half) ? k : a, 0)];
+    if (near !== mid) { mid?.classList.remove('mid'); near?.classList.add('mid'); mid = near; }
     const want = reduced ? 0 : clamp((Math.abs(v) - 70) / 420, 0, 1); bend += (want - bend) * soft(want > bend ? .15 : .035); if (bend < .002) bend = 0;
     if (!bend) { if (!flat) items.forEach(e => { e.style.transform = ''; }); flat = true; return; }
-    flat = false; const mid = box.clientWidth / 2;
-    items.forEach((e, k) => { const a = clamp((centers[k] - c - mid) / mid, -1.6, 1.6); e.style.transform = `translateZ(${a * a * 200 * bend}px) rotateY(${-45 * a * bend}deg)`; });
+    flat = false; const w = box.clientWidth / 2;
+    items.forEach((e, k) => { const a = clamp((centers[k] - c - w) / w, -1.6, 1.6); e.style.transform = `translateZ(${a * a * 200 * bend}px) rotateY(${-45 * a * bend}deg)`; });
   });
   // La tarjeta que está justo arriba de x: hasta dónde llega su imagen y el rebote cuando le pegan de abajo.
   const block = x => {
