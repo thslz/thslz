@@ -76,7 +76,7 @@ export const text = {
       { id: 'gate', name: 'Gate.io', role: 'Marketing Analyst', when: '2021', where: 'Remote, Beijing', roles: [['', 'Feb – Nov 2021', 'Marketing for one of the leading cryptocurrency exchanges, covering trading, futures and staking.']] },
       { id: 'binfinity', name: 'Binfinity', role: 'Social Media Specialist', when: '2020', where: 'Remote, Tokyo', roles: [['', 'Feb – Sep 2020', 'Social media for a cryptocurrency exchange.']] },
       { id: 'tgv', name: 'TGV', role: 'Marketing Analyst', when: '2019 – 2022', where: 'Argentina', roles: [['', 'Jul 2019 – Jan 2022', 'Marketing for a software and consulting company, partner of Microsoft, Oracle, SAP and IBM.']] } ] },
-    school: { title: 'Education', items: [{ id: 'uade', name: 'UADE', role: 'Bachelor’s degree in Marketing', when: '2017 – 2021' }] },
+    school: { title: 'Education', items: [{ id: 'uade', name: 'UADE', role: 'Bachelor’s in Marketing', when: '2017 – 2021' }] },
     next: { title: 'What’s next', body: 'I want to help make Buenos Aires and Latin America one of the world’s hubs for AI, the way Lemon helped do it for crypto.' },
     base: 'Based in Buenos Aires',
     side: { title: 'Side projects', see: 'See on X', close: 'Close', open: 'Open', items: [
