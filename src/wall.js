@@ -1,4 +1,4 @@
-// Pared de proyectos: una fila de imágenes sin fin que se curva al moverse, mientras el personaje camina adelante.
+// Pared de proyectos: una fila de imágenes sin fin que se curva al moverse, mientras el personaje corre debajo.
 // Avanza sola, arrastrando, con la rueda hacia los costados o con las flechas. Nunca con el scroll vertical: cada gesto mueve la página o la pared.
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), AUTO = 70, REST = 5000;
 
@@ -23,8 +23,7 @@ export function createWall({ reduced, paused }) {
       const to = centers[k] - box.clientWidth / 2; goal = to + Math.round((pos - to) / loop) * loop;
     });
   }
-  // El personaje camina adelante: tocarlo o arrastrar desde él también mueve la pared.
-  const over = e => { if (!box?.offsetParent) return false; if (box.contains(e.target)) return true; const r = box.getBoundingClientRect(); return e.target.id === 'poke' && e.clientY > r.top && e.clientY < r.bottom + 60; };
+  const over = e => !!box?.offsetParent && box.contains(e.target);
   addEventListener('wheel', e => { // el eje se elige al empezar el gesto y no cambia hasta que termina
     if (e.timeStamp - rolled > 160) sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY); rolled = e.timeStamp;
     if (sideways && over(e)) { e.preventDefault(); goal += e.deltaX; fling = 0; }

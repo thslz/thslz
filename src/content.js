@@ -33,7 +33,7 @@ export const text = {
     title: 'Tobias, Brand Specialist', skip: 'Saltar al contenido', tabs: ['Trabajo', 'Personal'],
     tools: { lang: 'Switch to English', sound: 'Sonido', theme: 'Modo oscuro' },
     about: { hello: '¡Hola! Soy **Brand Specialist** y hoy trabajo en Lemon, una fintech con **más de 4 millones de usuarios**.', start: 'Construyo', words: ['marcas.', 'comunidades.', 'productos.', 'campañas.', 'con IA.'], rest: ['Hice crecer comunidades de **más de 30.000 personas** en América Latina, lideré **lanzamientos de productos** y campañas de marketing, y **sumé IA** al trabajo de marketing de todos los días.', 'Vivo en internet, me obsesionan las **tecnologías emergentes** y creo firmemente en la **libertad individual** como motor del progreso humano.'] },
-    work: { title: 'Destacados recientes', items: [
+    work: { title: 'Algunos destacados', items: [
       ['Evento en Lima', 'Nov. 2026', 'Tres días en Perú: estudiantes de la Universidad de Lima nos presentaron sus proyectos sobre Lemon y más de 1.000 personas se anotaron al evento con la comunidad, un martes.'],
       ['Landing GTA VI', 'Nov. 2026', 'La página de la promo de Lemon por el GTA VI, diseñada y armada 100% con Claude y Framer.'],
       ['Simulador', 'Nov. 2026', 'Chiqui Calculator simula 20.000 veces lo que queda del campeonato argentino y te dice qué resultados necesita tu equipo.'],
@@ -75,7 +75,7 @@ export const text = {
     title: 'Tobias, Brand Specialist', skip: 'Skip to content', tabs: ['Work', 'Daily'],
     tools: { lang: 'Cambiar a español', sound: 'Sound', theme: 'Dark mode' },
     about: { hello: 'Hello! I’m a **Brand Specialist** currently working at Lemon, a fintech with **over 4 million users**.', start: 'I build', words: ['brands.', 'communities.', 'products.', 'campaigns.', 'with AI.'], rest: ['I’ve grown communities of **over 30,000 people** across Latin America, led **product launches** and marketing campaigns, and **integrated AI** into everyday marketing workflows.', 'I’m a heavy internet user, obsessed with **emerging technologies** and a firm believer in **individual freedom** as a driving force for human progress.'] },
-    work: { title: 'Recent highlights', items: [
+    work: { title: 'Some highlights', items: [
       ['Lima event', 'Nov 2026', 'Three days in Peru: students at Universidad de Lima showed us their projects about Lemon, and more than 1,000 people signed up for our community event, on a Tuesday.'],
       ['GTA VI landing', 'Nov 2026', 'The page for Lemon’s GTA VI promo, designed and built entirely with Claude and Framer.'],
       ['Odds simulator', 'Nov 2026', 'Chiqui Calculator simulates the rest of the Argentine football season 20,000 times and tells you which results your team needs.'],

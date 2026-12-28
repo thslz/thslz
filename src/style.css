@@ -48,8 +48,9 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 .name{font-weight:500}.kind{color:var(--soft)}
 .name,.kind,.when{font-size:16px;line-height:24px}.kind,.when{font-size:14px}
 
-/* El borde de abajo es donde pisa el personaje: apenas debajo de las imágenes. Las fechas quedan más abajo, para que no las tape. */
-.walk{--w:168px;height:calc(var(--w) + 52px);padding-top:16px;margin:0 calc(50% - 50vw) 36px}
+/* Llega hasta el cambio de fondo, que es donde corre el personaje: debajo de las fechas, sin tapar nada. */
+.chapter:has(>.walk){padding-bottom:0}
+.walk{--w:168px;height:calc(var(--w) + 88px + var(--stand));padding-top:16px;margin:0 calc(50% - 50vw)}
 .wall{overscroll-behavior-x:contain;height:calc(var(--w) + 64px);perspective:950px;perspective-origin:50%;overflow-x:clip;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .track{display:flex;gap:10px;width:max-content;height:100%;transform-style:preserve-3d;will-change:transform}
 .track button{flex:none;display:flex;flex-direction:column;gap:var(--s1);padding:0;border:0;background:none;cursor:pointer;color:var(--ink);font:500 14px/24px 'Geist Variable',Arial,sans-serif;letter-spacing:-.01em;text-align:left;white-space:nowrap}.track span{transition:color .2s ease-out}.track button:hover span{color:var(--red)}.track small{margin-top:4px;font-size:13px;line-height:20px;font-weight:400;color:var(--soft)}.track img{display:block;width:auto;height:var(--w);object-fit:cover;background:var(--tile);pointer-events:none}
@@ -96,7 +97,7 @@ footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1)}
 }
 @media(max-width:600px){
   :root{--s5:56px;--stand:108px}
-  .walk{--w:140px;height:calc(var(--w) + 44px);padding-top:8px}.zoom img{max-width:100%}
+  .walk{--w:140px;height:calc(var(--w) + 80px + var(--stand));padding-top:8px}.zoom img{max-width:100%}
   .who{flex-wrap:nowrap}.who time{white-space:nowrap}
   .hello,#daily>.say{padding-top:var(--s3)}
   li.job{padding-right:0}

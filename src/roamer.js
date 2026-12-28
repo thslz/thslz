@@ -23,7 +23,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
     for (const l of document.querySelectorAll('[data-ledge]')) {
       if (!l.offsetParent) continue;
       const r = l.getBoundingClientRect(), y = edgeOf(l, r), tall = H * wanted() * .97, pad = H * wanted() * (l.dataset.ledge === 'lie' ? .42 : .3);
-      if (l.dataset.ledge === 'walk') { free.set(l, { a: r.width / 2, b: r.width / 2 }); continue; } // camina en el medio, delante de la pared
+      if (l.dataset.ledge === 'walk') { const c = l.parentElement.getBoundingClientRect().right - pad - r.left; free.set(l, { a: c, b: c }); continue; } // corre en el lugar, a la derecha como en los títulos
       let from = r.left, best = [0, 0];
       const blocks = solid.filter(q => q.width > 1 && q.bottom > y - tall && q.top < y - 2 && q.right > r.left && q.left < r.right).sort((p, q) => p.left - q.left);
       for (const q of [...blocks, { left: r.right, right: r.right }]) { if (q.left - from > best[1] - best[0]) best = [from, q.left]; from = Math.max(from, q.right); }
@@ -125,7 +125,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
       else if (character.mode === 'up' && encore) { encore = false; character.play('dance'); }
       else { character.play('idle'); wait = down() ? 0 : calm(); }
     }
-    // Delante de la pared camina al ritmo de las imágenes.
+    // Debajo de la pared camina al ritmo de las imágenes.
     if (at.dataset.ledge === 'walk') {
       const v = reduced ? 0 : pace(); x += (s.a - x) * (1 - Math.exp(-6 * dt)); dir = character.mode === 'walk' ? Math.sign(v) : 0;
       if (character.mode === 'idle' && v) character.play('walk'); else if (character.mode === 'walk' && !v) character.play('idle');
@@ -160,7 +160,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
     const s = spot(at); held ? hang(dt) : move ? travel(dt, s) : ground(dt, s);
     el.dataset.mode = held ? 'held' : move ? move.kind : 'ground';
     size += (wanted() / 1.2 - size) * (1 - Math.exp(-4 * dt));
-    // Delante de la pared, cuanto más rápido pasan las imágenes más rápido corre, y se inclina hacia adelante.
+    // Debajo de la pared, cuanto más rápido pasan las imágenes más rápido corre, y se inclina hacia adelante.
     const v = !move && !held && at.dataset.ledge === 'walk' && character.mode === 'walk' ? pace() : 0; run += (v - run) * (1 - Math.exp(-9 * dt));
     const fx = FRAME.w * unit / 2, fy = (FRAME.h - FRAME.floor) * unit, lean = clamp((Math.abs(run) - 200) / 1400, 0, 1) * 13 * Math.sign(run);
     el.style.transform = `translate3d(${x - fx * size}px,${y - fy * size}px,0) scale(${size})${swing ? ` translate(${fx}px,${fy - GRIP * unit}px) rotate(${swing}deg) translate(${-fx}px,${GRIP * unit - fy}px)` : ''}${lean ? ` translate(${fx}px,${fy}px) rotate(${lean}deg) translate(${-fx}px,${-fy}px)` : ''}`;
@@ -190,8 +190,8 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
   document.fonts?.ready.then(() => refresh(false));
   let last = performance.now();
   requestAnimationFrame(function loop(now) { requestAnimationFrame(loop); const dt = clamp((now - last) / 1000, 0, .05); last = now; step(dt); });
-  return { refresh, where: () => ({ x, y: y - scrollY, ground: !move && !held, low: character.low }), lift(px, py) { // en el carrusel no: ahí arrastrar mueve las imágenes
-    if (!at || at.dataset.ledge === 'walk' || held) return false;
+  return { refresh, where: () => ({ x, y: y - scrollY, ground: !move && !held, low: character.low }), lift(px, py) {
+    if (!at || held) return false;
     held = { x: px, y: py }; move = null; soon = 0; encore = false; dir = 0; vx = vy = 0; onLedge(at.dataset.ledge, true); character.play('held'); sound.play('hop'); return true;
   }, carry(px, py) { if (held) { held.x = px; held.y = py; } }, release() {
     if (!held) return; held = null; vx = vy = 0; back = true; const s = spot(at), dy = s.floor - y; depart(at); // vuelve con paraguas o con globo
