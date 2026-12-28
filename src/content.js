@@ -1,6 +1,6 @@
 // Todo el texto del sitio, en los dos idiomas. Los datos salen de LinkedIn y de los posteos de X que se citan.
 export const post = id => `https://x.com/toalvarez/status/${id}`;
-export const links = { x: 'https://x.com/toalvarez', linkedin: 'https://www.linkedin.com/in/tobias-alvarez', mail: 'mailto:' + ['alvarez.toba', 'gmail.com'].join('@') };
+export const links = { x: 'https://x.com/toalvarez', linkedin: 'https://www.linkedin.com/in/tobias-alvarez', mail: 'mailto:' + ['toalvarez', 'mail.grokbot.com'].join('@') };
 export const place = { zone: 'America/Argentina/Buenos_Aires' };
 
 export const text = {

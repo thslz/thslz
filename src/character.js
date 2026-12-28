@@ -7,7 +7,7 @@ const PX = 160 / 1.8, W = 216, H = 226, FLOOR = 8; // el personaje mide 160 px, 
 export const FRAME = { w: W / PX, h: H / PX, floor: FLOOR / PX, height: 1.8 };
 
 const ORDER = ['idle', 'hop', 'glide', 'walk', 'rise', 'dance', 'juggle', 'laptop', 'lie', 'rest'];
-const RATE = { walk: 22, lie: 15, up: 46 }, ONCE = ['dance', 'juggle', 'laptop', 'land', 'lie', 'up'];
+const RATE = { walk: 22, lie: 28, up: 46 }, ONCE = ['dance', 'juggle', 'laptop', 'land', 'lie', 'up'];
 const AIR = [11, 37], LAND = 32; // cuadros del salto que van en el aire, y velocidad del aterrizaje
 const length = name => name === 'land' ? (clips.hop.n - AIR[1]) / LAND : name === 'up' ? clips.lie.n / RATE.up : clips[name].n / (RATE[name] || clips[name].fps);
 
