@@ -11,7 +11,7 @@ export function createWall({ reduced }) {
     const n = items.length / box.dataset.copies;
     loop = items[n].offsetLeft - items[0].offsetLeft; centers = items.map(e => e.offsetLeft + e.offsetWidth / 2);
     // En pantallas anchas entran tres justas en la columna: `pitch` es el paso de una a otra. En el celular es 0 y corre libre.
-    const was = pitch; pitch = innerWidth >= 700 ? loop / n : 0; base = items[0].offsetLeft + box.getBoundingClientRect().left - box.closest('section').querySelector('h2').getBoundingClientRect().left;
+    const was = pitch; pitch = innerWidth >= 760 ? loop / n : 0; base = items[0].offsetLeft + box.getBoundingClientRect().left - box.closest('section').querySelector('h2').getBoundingClientRect().left;
     if (!placed || was !== pitch) { placed = true; pos = goal = base; fling = 0; } // la primera arranca alineada con el texto
   }
   const resize = new ResizeObserver(measure);
@@ -20,8 +20,9 @@ export function createWall({ reduced }) {
     track = el.firstElementChild; items = [...track.children]; pos = goal; flat = true; measure(); resize.observe(el); resize.observe(track); document.fonts?.ready.then(measure);
     el.addEventListener('dragstart', e => e.preventDefault());
     el.addEventListener('keydown', e => { const d = { ArrowRight: 160, ArrowLeft: -160 }[e.key]; if (d) { e.preventDefault(); goal += pitch ? Math.sign(d) * pitch : d; } });
-    el.addEventListener('focusin', e => { // con el teclado, trae al centro la imagen elegida
+    el.addEventListener('focusin', e => { // con el teclado, trae al centro la imagen elegida; si ya se ve entera o está volviendo de la foto abierta, no se mueve
       const k = items.indexOf(e.target.closest('button')); if (k < 0 || !e.target.matches(':focus-visible')) return;
+      const r = e.target.closest('button').getBoundingClientRect(), w = box.getBoundingClientRect(); if (document.querySelector('.zoom') || (r.left >= w.left - 2 && r.right <= w.right + 2)) return;
       const to = pitch ? base + (k - 1) * pitch : centers[k] - box.clientWidth / 2; goal = to + Math.round((pos - to) / loop) * loop;
     });
   }

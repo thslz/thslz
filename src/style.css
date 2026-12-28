@@ -168,9 +168,22 @@ footer>div{color:var(--soft)}.keep{white-space:nowrap}
 }
 #content:not([hidden])~footer{padding-top:var(--s3)} /* el fondo cambia justo arriba del pie */
 
-/* Carrusel: en pantallas anchas entran tres fotos cuadradas justas en la columna (188 + 14 + 188 + 14 + 188 = 592). */
+/* Compu: letra como la de X (18 el texto, 16 lo secundario) y la columna ensanchada en la misma proporción. */
 .turn{display:none}
-@media(min-width:700px){
-  .walk{--w:188px}.wall{width:592px;margin-inline:auto}.track{gap:14px}.track button{width:188px}.track img{--r:1!important;border-radius:20px}.track :is(span,small){max-width:100%;overflow:hidden;text-overflow:ellipsis}
-  .turn{display:flex;gap:4px;margin-left:auto}.turn button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;background:none;color:var(--soft);cursor:pointer;transition:color .2s ease-out}.turn button:hover{color:var(--red)}.chapter>h2 .turn svg{color:inherit}
+@media(min-width:760px){
+  .col{width:664px}
+  body{font-size:18px;line-height:28px}
+  .tabs button,.link,.name{font-size:18px;line-height:26px}.see .link,.kind,.when,.clock,#note{font-size:16px}
+  .stage{height:136px;margin-bottom:var(--s3)}.hello h1{font-size:52px;line-height:50px}.place,.place .clock{height:28px}.points svg{margin-top:7px}
+  .hello .swap.w{font-size:21px;line-height:24px}
+  .chapter>h2{font-size:23px;line-height:32px}.open h1{font-size:32px;line-height:38px}
+  .logo svg,.seal{width:24px;height:24px}.job{padding-block:13px}
+  .cards{gap:14px}.cards button{min-height:252px;font-size:18px;line-height:24px}.cards .icon svg{width:32px;height:32px}
+  .sheet>div{width:min(740px,100%)}.sheet h3{font-size:22px;line-height:30px}
+  .zoom>div{width:min(100%,500px)}.zoom h3{font-size:18px}
+  /* Carrusel: entran tres fotos cuadradas justas en la columna (212 + 14 + 212 + 14 + 212 = 664). */
+  .walk{--w:212px;height:calc(var(--w) + 98px + var(--stand))}.wall{width:664px;height:calc(var(--w) + 74px);margin-inline:auto}
+  .track{gap:14px}.track button{width:212px;font-size:16px;line-height:26px}.track small{font-size:15px;line-height:22px}.track img{--r:1!important;border-radius:20px}.track :is(span,small){max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .turn{display:flex;gap:4px;margin-left:auto}.turn button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:none;color:var(--soft);cursor:pointer;transition:color .2s ease-out}.turn button:hover{color:var(--red)}.chapter>h2 .turn svg{color:inherit}
 }
+@media(max-width:759px){.hello p,.points,.say,.next,.role p,.role li,.sheet p,.zoom p:not(.see){font-size:17px;line-height:26px}.track button{font-size:15px}.track small{font-size:13px}.kind,.when{font-size:15px}.cards button{font-size:17px;line-height:22px}}
