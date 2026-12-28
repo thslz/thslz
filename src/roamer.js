@@ -1,4 +1,4 @@
-import { FRAME } from './character.js';
+import { FRAME, GRIP } from './character.js';
 
 // Mueve al personaje por la página, en coordenadas del documento: el scroll lo lleva pegado a su piso.
 // Entre pisos no cae: salta si está cerca, si está lejos baja con paraguas, y sube con un globo.
@@ -6,7 +6,7 @@ const TOP = 64, WINDUP = .2, rand = (a, b) => a + Math.random() * (b - a), clamp
 
 export function createRoamer({ character, el, reduced, sound, pace, onLedge, onHello }) {
   let ledges = [], H = 0, unit = 0, size = 1, at = null, x = 0, y = 0, dir = 0, aim = 0, wait = 1.5, soon = 0;
-  let run = 0, move = null, vy = 0, vx = 0; // move: { kind, t, x0, y0 }
+  let run = 0, move = null, vy = 0, vx = 0, held = null, swing = 0, spin = 0, back = false; // move: { kind, t, x0, y0 }; held: dónde está el mouse mientras lo levantan de la campera; swing: balanceo, en grados
 
   function measure() {
     H = 120; unit = H * 1.2 / FRAME.height; // se dibuja al tamaño máximo y se achica
@@ -41,7 +41,8 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
   const side = () => { const r = document.querySelector('.bar').getBoundingClientRect(); return aim < innerWidth / 2 ? Math.max(r.left - H * .6, H * .34) : Math.min(r.right + H * .6, innerWidth - H * .34); };
   // Todo movimiento de costado es suave: arranca y frena de a poco y nunca pasa de una velocidad tranquila.
   function drift(tx, dt) {
-    const top = H * .8, want = clamp((tx - x) * 1.5, -top, top);
+    const top = H * (back ? 3.2 : .8), // si lo soltaron lejos, vuelve más rápido
+       want = clamp((tx - x) * 1.5, -top, top);
     vx += (want - vx) * (1 - Math.exp(-3.5 * dt)); x += vx * dt; dir = clamp(vx / 160, -.7, .7);
   }
 
@@ -81,7 +82,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
     character.play(kind); sound.play(kind === 'glide' || kind === 'rise' ? kind : 'hop');
   }
   const calm = () => rand(18, 36); // casi siempre está quieto
-  function arrive() { move = null; vx = vy = 0; dir = 0; wait = down() ? 0 : calm(); soon = ['laptop', 'read'].includes(at.dataset.ledge) ? .7 : 0; character.play('land'); sound.play('land'); }
+  function arrive() { move = null; back = false; vx = vy = 0; dir = 0; wait = down() ? 0 : calm(); soon = ['laptop', 'read'].includes(at.dataset.ledge) ? .7 : 0; character.play('land'); sound.play('land'); }
 
   function travel(dt, s) {
     move.t += dt;
@@ -141,19 +142,32 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
       if (Math.abs(aim - x) < 1) { look(x); character.play('idle'); wait = calm(); }
     } else { dir = 0; x = clamp(x, s.a, s.b); }
   }
+  // Colgado de la capucha: la punta queda en el mouse y el cuerpo se balancea según cómo lo mueven.
+  function hang(dt) {
+    const tall = GRIP * unit * size, k = 1 - Math.exp(-22 * dt), ox = x;
+    x += (held.x - x) * k; y += (held.y + scrollY + tall - y) * k;
+    vx += ((x - ox) / Math.max(dt, .001) - vx) * (1 - Math.exp(-12 * dt));
+  }
+  function sway(dt) {
+    if (reduced) return;
+    const to = held ? clamp(vx * .05, -42, 42) : 0; spin += ((to - swing) * (held ? 70 : 160) - spin * (held ? 5 : 18)) * dt; swing += spin * dt;
+    if (!held && Math.abs(swing) < .1 && Math.abs(spin) < 1) swing = spin = 0;
+  }
   function step(dt) {
-    const next = pick();
+    sway(dt);
+    const next = held ? at : pick();
     if (next !== at) { if (!move && lying() && !reduced && Math.abs(spot(at).screen - innerHeight / 2) < innerHeight / 2 + 40) { encore = false; const rise = RISE[character.mode]; if (character.mode !== rise) character.play(rise); } else depart(next); } // antes de irse se levanta
-    const s = spot(at); move ? travel(dt, s) : ground(dt, s);
-    el.dataset.mode = move ? move.kind : 'ground';
+    const s = spot(at); held ? hang(dt) : move ? travel(dt, s) : ground(dt, s);
+    el.dataset.mode = held ? 'held' : move ? move.kind : 'ground';
     size += (wanted(at) / 1.2 - size) * (1 - Math.exp(-4 * dt));
     // Delante de la pared, cuanto más rápido pasan las imágenes más rápido corre, y se inclina hacia adelante.
-    const v = !move && at.dataset.ledge === 'walk' && character.mode === 'walk' ? pace() : 0; run += (v - run) * (1 - Math.exp(-9 * dt));
+    const v = !move && !held && at.dataset.ledge === 'walk' && character.mode === 'walk' ? pace() : 0; run += (v - run) * (1 - Math.exp(-9 * dt));
     const fx = FRAME.w * unit / 2, fy = (FRAME.h - FRAME.floor) * unit, lean = clamp((Math.abs(run) - 200) / 1400, 0, 1) * 13 * Math.sign(run);
-    el.style.transform = `translate3d(${x - fx * size}px,${y - fy * size}px,0) scale(${size})${lean ? ` translate(${fx}px,${fy}px) rotate(${lean}deg) translate(${-fx}px,${-fy}px)` : ''}`;
+    el.style.transform = `translate3d(${x - fx * size}px,${y - fy * size}px,0) scale(${size})${swing ? ` translate(${fx}px,${fy - GRIP * unit}px) rotate(${swing}deg) translate(${-fx}px,${GRIP * unit - fy}px)` : ''}${lean ? ` translate(${fx}px,${fy}px) rotate(${lean}deg) translate(${-fx}px,${-fy}px)` : ''}`;
     character.step(dt * (v ? clamp(Math.abs(v) / 150, .55, 4.2) : 1), dir, reduced);
   }
   function refresh(enter, hello) {
+    if (enter) held = null;
     const i = ledges.indexOf(at); survey();
     ledges = [...free.keys()];
     ledges.sort((a, b) => spot(a).floor - spot(b).floor);
@@ -165,7 +179,7 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
     } else {
       // Si cambió el lugar libre y quedó tapando algo, salta a donde haya; si no, sigue donde estaba.
       const l = free.has(at) ? at : ledges[clamp(i, 0, ledges.length - 1)], s = spot(l);
-      if (!move && (x < s.a - 2 || x > s.b + 2)) depart(l); else at = l;
+      if (held) at = l; else if (!move && (x < s.a - 2 || x > s.b + 2)) depart(l); else at = l;
       onLedge(at.dataset.ledge);
     }
   }
@@ -176,7 +190,13 @@ export function createRoamer({ character, el, reduced, sound, pace, onLedge, onH
   document.fonts?.ready.then(() => refresh(false));
   let last = performance.now();
   requestAnimationFrame(function loop(now) { requestAnimationFrame(loop); const dt = clamp((now - last) / 1000, 0, .05); last = now; step(dt); });
-  return { refresh, where: () => ({ x, y: y - scrollY, ground: !move, low: character.low }), act() { // mientras hace algo, otro toque no lo reinicia
+  return { refresh, where: () => ({ x, y: y - scrollY, ground: !move && !held, low: character.low }), lift(px, py) { // en el carrusel no: ahí arrastrar mueve las imágenes
+    if (!at || at.dataset.ledge === 'walk' || held) return false;
+    held = { x: px, y: py }; move = null; soon = 0; encore = false; dir = 0; vx = vy = 0; onLedge(at.dataset.ledge, true); character.play('held'); sound.play('hop'); return true;
+  }, carry(px, py) { if (held) { held.x = px; held.y = py; } }, release() {
+    if (!held) return; held = null; vx = vy = 0; back = true; const s = spot(at), dy = s.floor - y; depart(at); // vuelve con paraguas o con globo
+    if (!reduced && dy >= 0 && dy < H * 3 && Math.abs(aim - x) < H * 2) { move = { kind: 'hop', t: .31, x0: x, y0: y, drop: true }; character.play('hop'); } // si está cerca, cae ahí nomás
+  }, act() { // mientras hace algo, otro toque no lo reinicia
     if (!move && character.mode === 'rest') { encore = true; character.play('up'); return true; }
     if (!move && character.mode === 'read') { character.play('stand'); return true; }
     if (move || down() || at.dataset.ledge === 'walk' || !['idle', 'walk'].includes(character.mode)) return false;

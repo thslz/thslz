@@ -4,9 +4,10 @@ import clips from './sprites/clips.json';
 // Cada hoja tiene los cuadros en grilla; x e y van del punto de apoyo entre los pies a la esquina del cuadro, y feet dice dónde apoya cada pie.
 const urls = import.meta.glob('./sprites/*.webp', { eager: true, query: '?url', import: 'default' });
 const PX = 160 / 1.8, W = 216, H = 226, FLOOR = 8; // el personaje mide 160 px, que son 1,8 unidades
+export const GRIP = -clips.held.y / PX; // de los pies a la punta de la capucha, de donde lo levantan
 export const FRAME = { w: W / PX, h: H / PX, floor: FLOOR / PX, height: 1.8 };
 
-const ORDER = ['idle', 'hop', 'wave', 'glide', 'walk', 'dance', 'rise', 'laptop', 'sit', 'read', 'lie', 'rest', 'juggle'];
+const ORDER = ['idle', 'hop', 'wave', 'glide', 'held', 'walk', 'dance', 'rise', 'laptop', 'sit', 'read', 'lie', 'rest', 'juggle'];
 const RATE = { walk: 22, lie: 28, up: 46, sit: 15, stand: 40 }, ONCE = ['wave', 'dance', 'juggle', 'laptop', 'land', 'lie', 'up', 'sit', 'stand'];
 const BACK = { up: 'lie', stand: 'sit' }; // se levanta: la misma toma al revés
 const AIR = [11, 37], LAND = 32; // cuadros del salto que van en el aire, y velocidad del aterrizaje
@@ -43,7 +44,7 @@ export async function createCharacter(canvas) {
     step(dt, heading = 0, still = false) {
       t += dt;
       if (heading) left = heading < 0;
-      const [sheet, i] = frame(still), c = clips[sheet], flip = sheet === 'walk' ? left : mirror, air = ['hop', 'glide', 'rise'].includes(name) && !(name === 'hop' && jump < 0);
+      const [sheet, i] = frame(still), c = clips[sheet], flip = sheet === 'walk' ? left : mirror, air = ['hop', 'glide', 'rise', 'held'].includes(name) && !(name === 'hop' && jump < 0);
       const id = `${sheet} ${i} ${flip} ${air}`; if (id === drawn) return; drawn = id;
       ctx.clearRect(0, 0, W, H); ctx.save(); ctx.translate(W / 2, H - FLOOR);
       if (flip) ctx.scale(-1, 1);

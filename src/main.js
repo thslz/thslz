@@ -100,10 +100,23 @@ const rows = [0, 1].map(() => createWall({ reduced, paused: () => !!$('.zoom') }
 render();
 const poke = $('#poke'), bubble = $('#bubble');
 createCharacter($('#me canvas')).then(character => {
-  roamer = createRoamer({ character, el: $('#me'), reduced, sound, pace: () => rows[tab].speed(), onLedge: a => { // en el carrusel no hace nada al tocarlo
-    poke.setAttribute('aria-label', text[lang].acts[a] || ''); poke.tabIndex = a === 'walk' ? -1 : 0; poke.ariaHidden = a === 'walk'; if (a !== 'dance') bubble.classList.remove('on');
+  roamer = createRoamer({ character, el: $('#me'), reduced, sound, pace: () => rows[tab].speed(), onLedge: (a, busy) => { // en el carrusel no hace nada al tocarlo
+    poke.setAttribute('aria-label', text[lang].acts[a] || ''); poke.tabIndex = a === 'walk' ? -1 : 0; poke.ariaHidden = a === 'walk'; if (busy || a !== 'dance') bubble.classList.remove('on');
   }, onHello() { bubble.textContent = text[lang].hi; bubble.classList.add('on'); setTimeout(() => bubble.classList.remove('on'), 4200); } });
-  poke.onclick = () => { if (roamer.act()) sound.play('tap'); };
+  // Se lo puede levantar de la campera: con el mouse, arrastrando; con el dedo, dejándolo apretado un momento, así deslizar sigue moviendo la página.
+  let press = null, lifted = false;
+  const lift = () => { if (press && roamer.lift(press.x, press.y)) { lifted = press.on = true; poke.setPointerCapture?.(press.id); root.classList.add('lifting'); } };
+  const end = e => { if (!press || e.pointerId !== press.id) return; clearTimeout(press.timer); if (press.on) { roamer.release(); root.classList.remove('lifting'); } press = null; };
+  poke.addEventListener('pointerdown', e => { if (e.button || press) return; lifted = false; press = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, touch: e.pointerType === 'touch', on: false, timer: setTimeout(lift, 240) }; });
+  addEventListener('pointermove', e => {
+    if (!press || e.pointerId !== press.id) return; press.x = e.clientX; press.y = e.clientY;
+    if (press.on) return roamer.carry(e.clientX, e.clientY);
+    if (Math.hypot(e.clientX - press.x0, e.clientY - press.y0) > 5) { clearTimeout(press.timer); if (press.touch) press = null; else lift(); }
+  });
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  poke.addEventListener('touchmove', e => { if (press?.on && e.cancelable) e.preventDefault(); }, { passive: false });
+  poke.addEventListener('contextmenu', e => { if (press?.touch || lifted) e.preventDefault(); });
+  poke.onclick = () => { if (lifted) { lifted = false; return; } if (roamer.act()) sound.play('tap'); };
 }).catch(e => { console.warn('El sitio sigue sin personaje.', e); root.classList.add('no-me'); });
 createCursor();
 createGrass({ back: $('#grass-back'), front: $('#grass-front'), reduced, where: () => roamer?.where() || { x: -999, y: 0 } });
