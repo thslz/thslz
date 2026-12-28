@@ -146,7 +146,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
       if (character.mode === 'idle' && v) character.play('walk'); else if (character.mode === 'walk' && !v) character.play('idle');
       return;
     }
-    // En Experiencia abre la compu y en Estudios se sienta a leer, apenas llega; en la portada baila después de saludar.
+    // En Experiencia abre la compu y en Estudios se sienta a leer, apenas llega; en la portada saluda y solo baila si lo tocan.
     if (soon && character.mode === 'idle' && !reduced && (soon -= dt) <= 0) { soon = 0; character.play(doing(at)); return; }
     // En el pie de página se acuesta a descansar.
     if (down() && character.mode === 'idle' && !reduced) { if ((wait -= dt) < 0) character.play('lie'); return; }
@@ -192,7 +192,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
       const l = ledges.find(l => spot(l).screen > TOP + H) || ledges[0], s = spot(l);
       x = middle(s); y = Math.max(scrollY + 40, s.floor - H * 1.9); at = null; move = null; size = wanted() / 1.2; soon = 0;
       // Al abrir el sitio ya está parado en la portada y saluda.
-      if (hello && 'home' in l.dataset) { at = l; y = s.floor; look(x); onLedge(l.dataset.ledge); wait = calm(); soon = 1; if (!reduced) character.play('wave'); onHello(); } else depart(l);
+      if (hello && 'home' in l.dataset) { at = l; y = s.floor; look(x); onLedge(l.dataset.ledge); wait = calm(); if (!reduced) character.play('wave'); onHello(); } else depart(l);
     } else {
       // Si cambió el lugar libre y quedó tapando algo, salta a donde haya; si no, sigue donde estaba.
       const l = free.has(at) ? at : ledges[clamp(i, 0, ledges.length - 1)], s = spot(l);
