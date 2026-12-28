@@ -29,7 +29,7 @@ const COPIES = 4; // alcanza para pantallas de hasta 6.000 px
 function view(t) {
   let n = 0; // cada palabra aparece un poco después de la anterior
   // Lo que va entre ** se destaca.
-  const words = s => s.split('**').map((part, i) => part.replace(/\S+/g, w => `<${i % 2 ? 'b' : 'span'} class="w" style="--i:${n++}">${w}</${i % 2 ? 'b' : 'span'}>`)).join('');
+  const words = s => s.replace(/\*\*([.,;:!?]+)(?=\s|$)/g, '$1**').split('**').map((part, i) => part.replace(/\S+/g, w => `<${i % 2 ? 'b' : 'span'} class="w" style="--i:${n++}">${w}</${i % 2 ? 'b' : 'span'}>`)).join('');
   const ch = (id, title, body, act, edge = 'top') => `<section class="chapter${act === undefined ? '' : ' rows'}" id="${id}"${act ? ` data-ledge="${act}" data-edge="${edge}" data-end` : ''}><h2>${ui.point}${title}</h2>${body}</section>`; // se para donde cambia el fondo, menos al final del carrusel: ahí siempre camina
   const wall = (key, items) => `<div class="walk" data-ledge="walk" data-edge="bottom"><div class="wall" data-wall="${key}" data-copies="${COPIES}"><div class="track">${Array.from({ length: COPIES }, (_, c) => walls[key].map(([id, ratio], k) => `<button type="button" data-k="${k}" ${c ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${t.wall.open} ${items[k][0]}"`}><span>${items[k][0]}</span><img src="${media[id]}" alt="" style="aspect-ratio:${ratio}" loading="lazy" decoding="async"><small>${items[k][1].replace('.', '')}</small></button>`).join('')).join('')}</div></div></div>`;
   const head = o => `${logo(o.id, o.name)}<span class="who-where"><span class="name">${o.name}</span><span class="kind">${o.role}</span></span><span class="when">${o.when}</span>`;

@@ -7,9 +7,9 @@
      8: ícono y texto. 16: título y su contenido, filas. 32: grupos de texto. 48: casos. 64: arriba y abajo de cada sección (56 en celular). */
   --s1:8px;--s2:16px;--s3:32px;--s4:48px;--s5:64px;--stand:124px}
 :root[data-scheme=dark]{color-scheme:dark;--lift:contrast(.9) brightness(1.15)}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;letter-spacing:-.03em} /* mismo interletrado en todo, salvo la letra de píxel */
 html{scroll-behavior:smooth;scroll-padding-top:120px}
-body{margin:0;position:relative;overflow-x:clip;background:var(--bg);color:var(--ink);font:16px/26px 'Geist Variable',Arial,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+body{margin:0;position:relative;overflow-x:clip;background:var(--bg);color:var(--ink);font:16px/26px 'Geist Variable',Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;font-size:inherit;font-weight:400}
 ::selection{background:color-mix(in srgb,var(--main) 25%,transparent);color:var(--red)}
 :focus-visible{outline:2px solid var(--main);outline-offset:3px}
@@ -19,7 +19,7 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 
 .bar{display:flex;align-items:center;gap:var(--s2);padding-block:var(--s3)}
 .tabs{display:flex;align-items:center;gap:var(--s1);margin-right:auto;color:var(--soft)}
-.tabs button,.link{position:relative;display:inline-flex;align-items:center;gap:var(--s1);border:0;background:none;padding:0;font:500 16px/24px 'Geist Variable',Arial,sans-serif;letter-spacing:-.01em;color:var(--soft);text-decoration:none;white-space:nowrap;cursor:pointer;transition:color .2s ease-out,text-decoration-color .2s ease-out}
+.tabs button,.link{position:relative;display:inline-flex;align-items:center;gap:var(--s1);border:0;background:none;padding:0;font:500 16px/24px 'Geist Variable',Arial,sans-serif;color:var(--soft);text-decoration:none;white-space:nowrap;cursor:pointer;transition:color .2s ease-out,text-decoration-color .2s ease-out}
 .tabs button::after,.link::after{content:'';position:absolute;inset:-10px -8px}
 .tabs button[aria-selected=true]{color:var(--ink)}.tabs button:hover,.link:hover{color:var(--red)}
 .link.line{color:var(--ink);text-decoration:underline;text-decoration-color:var(--tile2);text-decoration-thickness:1px;text-underline-offset:5px}.link.line:hover{text-decoration-color:currentColor}
@@ -30,12 +30,13 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 .who{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s1);color:var(--soft)}
 /* La hora: arriba en pantallas anchas; en el celular al lado de la ciudad y, si no entra, baja de renglón y no se ve. */
 .place{display:flex;flex-wrap:wrap;gap:0 var(--s2);height:26px;overflow:hidden}.place .clock{display:none;height:26px}
-.hello h1{margin-bottom:4px;color:var(--ink);font-size:46px;line-height:44px;font-weight:500;letter-spacing:-.035em;white-space:nowrap}.clock{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hello h1{margin-bottom:4px;color:var(--ink);font-size:46px;line-height:44px;font-weight:500;white-space:nowrap}.clock{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Los puntitos que laten al lado de la hora: la luz sale del centro y se apaga hacia afuera. */
 .pulse{display:grid;grid-template-columns:repeat(5,2px);gap:1px;color:var(--red)}.pulse i{height:2px;border-radius:50%;background:currentColor;opacity:calc(.6 - var(--d)*.2)}.pulse .no{opacity:0}
 @media (prefers-reduced-motion:no-preference){.pulse i:not(.no){animation:pulse 1.6s ease-in-out infinite;animation-delay:calc(var(--d)*.16s)}}
 @keyframes pulse{0%,70%,100%{opacity:.12}25%{opacity:calc(1 - var(--d)*.22)}}
 .hello p+p{margin-top:var(--s2)}.base{color:var(--soft)}
+.swap *,#bubble{letter-spacing:0}
 .hello .swap.w{display:inline-grid;justify-items:start;vertical-align:baseline;color:var(--red);font:500 19px/22px 'Pixelify Sans',monospace;letter-spacing:0}
 .swap i{grid-area:1/1;font-style:normal;white-space:nowrap}.swap b{display:inline-block;font-weight:inherit;opacity:0;translate:0 4px;transition:opacity 1ms,translate .12s steps(2);transition-delay:calc(var(--k)*30ms)}
 .swap .on b{opacity:1;translate:0;transition-delay:calc(360ms + var(--k)*60ms)}
@@ -44,7 +45,7 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 .chapter:has(+.rows):not(#work){padding-bottom:var(--stand)}
 .chapter:nth-of-type(odd)::before{content:'';position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:var(--band)}
 /* Encabezado: la flechita de la intro y el título. */
-.chapter>h2{position:relative;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;line-height:28px;letter-spacing:-.02em;color:var(--ink);padding-bottom:var(--s2)}
+.chapter>h2{position:relative;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;line-height:28px;color:var(--ink);padding-bottom:var(--s2)}
 .chapter>h2 svg{flex:none;color:var(--red)}
 .chapter:not(.rows)>h2{margin-bottom:var(--s2)}
 .chapter>h2+.say{margin-top:0}
@@ -59,12 +60,12 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 .walk{--w:168px;height:calc(var(--w) + 88px + var(--stand));padding-top:16px;margin:0 calc(50% - 50vw)}
 .wall{overscroll-behavior-x:contain;height:calc(var(--w) + 64px);perspective:950px;perspective-origin:50%;overflow-x:clip;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .track{display:flex;gap:10px;width:max-content;height:100%;transform-style:preserve-3d;will-change:transform}
-.track button{flex:none;display:flex;flex-direction:column;gap:var(--s1);padding:0;border:0;background:none;cursor:pointer;color:var(--ink);font:500 14px/24px 'Geist Variable',Arial,sans-serif;letter-spacing:-.01em;text-align:left;white-space:nowrap}.track span{transition:color .2s ease-out}.track button:hover span{color:var(--red)}.track small{margin-top:4px;font-size:13px;line-height:20px;font-weight:400;color:var(--soft)}.track img{display:block;width:auto;height:var(--w);object-fit:cover;background:var(--tile);pointer-events:none}
+.track button{flex:none;display:flex;flex-direction:column;gap:var(--s1);padding:0;border:0;background:none;cursor:pointer;color:var(--ink);font:500 14px/24px 'Geist Variable',Arial,sans-serif;text-align:left;white-space:nowrap}.track span{transition:color .2s ease-out}.track button:hover span{color:var(--red)}.track small{margin-top:4px;font-size:13px;line-height:20px;font-weight:400;color:var(--soft)}.track img{display:block;width:auto;height:var(--w);object-fit:cover;background:var(--tile);pointer-events:none}
 .zoom{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);padding:var(--s3) 24px;background:#000000d1;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#ffffffb3;animation:zoom .2s}@keyframes zoom{from{opacity:0}}
 .zoom img{display:block;max-width:min(76vw,900px);max-height:62svh;min-height:0;object-fit:contain}.zoom>div{width:min(100%,440px)}.zoom h3{font-size:16px;font-weight:500;color:#fff}.zoom h3 span{font-weight:400;color:#ffffff99}.zoom .see{margin-top:var(--s1)}.zoom .link{color:#fff}
 
 /* Experiencia: cada empresa se abre al tocarla. */
-.job{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left}button.job{cursor:pointer}
+.job{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}button.job{cursor:pointer}
 #jobs li+li{border-top:1px solid var(--line)}
 .logo{flex:none;display:grid;place-items:center;width:30px;height:24px;color:var(--soft);transition:color .2s ease-out}.logo svg{width:22px;height:22px}.logo .wide{width:30px;height:auto}.seal{width:32px;height:32px;margin:-4px -1px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}.logo b{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--soft);color:var(--bg);transition:background .2s ease-out;font-size:13px;line-height:1;font-weight:600}
 .who-where{flex:1;display:flex;flex-wrap:wrap;gap:0 var(--s1);align-items:baseline}.when{color:var(--soft);white-space:nowrap}
@@ -89,7 +90,7 @@ footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1)}
 /* En el celular el marco es tan alto como el texto, que queda siempre a la derecha: la foto lo llena sin deformarse. */
 @media (max-width:619px){.real{position:relative}.real img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:61% 100%}}
 @media (min-width:620px){.open{grid-template-columns:200px 1fr;column-gap:28px}}
-.open h1{margin-bottom:var(--s2);font-size:28px;line-height:34px;font-weight:500;letter-spacing:-.025em}
+.open h1{margin-bottom:var(--s2);font-size:28px;line-height:34px;font-weight:500}
 /* Mientras la página gira, el personaje espera afuera. */
 #layer{transition:opacity .2s}.turning #layer{opacity:0;transition-duration:.08s}.turning main{will-change:transform;pointer-events:none}
 
