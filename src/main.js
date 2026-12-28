@@ -139,6 +139,9 @@ function card(from, t, id, [name, about]) {
   document.body.append(el); $('#app').inert = true; move(false); el.querySelector('button').focus({ preventScroll: true });
 }
 // Trabajo y personal son las dos caras de la misma hoja: al cambiar, la página gira como una moneda y de canto cambia el contenido.
+// La marca de foco aparece recién con Tab y se va al tocar o hacer clic.
+addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('tabbing'); }, true);
+addEventListener('pointerdown', () => document.documentElement.classList.remove('tabbing'), true);
 let angle = tab * 180, turning = 0, hero = null;
 function side(i) { const a = $('#content'), b = $('#daily'); if (b.hidden === !i) return; a.hidden = !!i; b.hidden = !i; scrollTo({ top: 0, behavior: 'instant' }); }
 function show(i) {
