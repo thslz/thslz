@@ -49,8 +49,8 @@ function view(t) {
   ${ch('next', t.next.title, `<p class="next">${t.next.body}</p>`, 'read')}
 </main>
 <main class="col" id="daily" role="tabpanel" aria-labelledby="tab1" ${tab ? '' : 'hidden'}>
-  <header class="open"><h1>${t.daily.title}</h1><p class="say">${t.daily.intro}</p></header>
-  ${t.daily.parts.map((p, i) => ch(`part${i}`, p.lead, p.body.map(b => `<p class="say">${b}</p>`).join(''), 'dance')).join('')}
+  <header class="open"><h1>${t.daily.title}</h1>${t.daily.intro.map(b => `<p class="say">${b}</p>`).join('')}</header>
+  ${/* qué hace en cada tema: compu, libro, compu, pelota, baile, baile */ t.daily.parts.map((p, i) => ch(`part${i}`, p.lead, p.body.map(b => `<p class="say">${b}</p>`).join(''), ['laptop', 'read', 'laptop', 'juggle', 'dance', 'dance'][i])).join('')}
 </main>
 <footer class="col"><span class="name">Tobias</span><div>${social()}</div></footer><div class="hill col" data-ledge="lie"></div>`;
 }

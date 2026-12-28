@@ -83,7 +83,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
     character.play(kind); sound.play(kind === 'glide' || kind === 'rise' ? kind : 'hop');
   }
   const calm = () => rand(18, 36); // casi siempre está quieto
-  function arrive() { move = null; back = false; vx = vy = 0; dir = 0; wait = down() ? 0 : calm(); soon = ['laptop', 'read'].includes(at.dataset.ledge) ? .7 : 0; character.play('land'); sound.play('land'); }
+  function arrive() { move = null; back = false; vx = vy = 0; dir = 0; wait = down() ? 0 : calm(); soon = ['laptop', 'read', 'juggle'].includes(at.dataset.ledge) ? .7 : 0; character.play('land'); sound.play('land'); }
 
   function travel(dt, s) {
     move.t += dt;

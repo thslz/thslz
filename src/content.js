@@ -74,9 +74,14 @@ export const text = {
     next: { title: 'Lo que sigue', body: 'Quiero ayudar a que Buenos Aires y Latinoamérica sean uno de los polos mundiales de la IA, como Lemon ayudó a que lo fueran en cripto.' },
     base: 'Vivo en Buenos Aires, Argentina.',
     daily: {
-      title: 'Fuera del trabajo', intro: 'De dónde vengo y a dónde me llevó la comunidad.',
+      title: 'Fuera del trabajo.', intro: ['Soy Tobias, tengo 28 años y vivo en Buenos Aires. Probablemente paso más tiempo en internet del que debería.', 'Me interesan la tecnología, el dinero, la libertad individual, el fútbol y prácticamente cualquier tema que despierte mi curiosidad.'],
       parts: [
-        { lead: 'Cómo llegué hasta acá', body: ['Estudié Marketing en UADE y en 2019 empecé como analista en TGV, una empresa de software.', 'En paralelo me metí en cripto: redes en Binfinity, un exchange de Tokio, y después marketing en Gate.io, las dos en remoto. En 2022 entré al equipo de comunidad de Lemon y desde 2025 trabajo en la marca.'] } ] },
+        { lead: 'Criado por internet.', body: ['Gran parte de lo que sé, de las personas que conocí y de las oportunidades que tuve surgieron de internet. Me fascinan su cultura, sus comunidades y su capacidad de conectar personas sin importar dónde estén.', 'Supongo que por eso terminé trabajando en marketing.'] },
+        { lead: 'Dinero, Bitcoin y libertad.', body: ['Me interesa entender qué es el dinero, cómo funciona y cómo evoluciona. Bitcoin ocupa un lugar especial en mis intereses porque combina economía, tecnología y mi propia filosofía sobre la libertad individual.', 'Creo que cada persona debería poder disponer de su tiempo, su dinero y su vida sin pedir permiso.'] },
+        { lead: 'Construyendo con inteligencia artificial.', body: ['Estoy particularmente obsesionado con lo que la IA nos permite hacer como individuos.', 'Paso buena parte de mi tiempo experimentando, construyendo herramientas y probando hasta dónde puedo llegar haciendo cosas que hace unos años estaban completamente fuera de mis posibilidades.'] },
+        { lead: 'Independiente, siempre.', body: ['Hincha de Independiente de toda la vida. Incluso dedico algunos sábados a ver jugar a las inferiores.', 'Probablemente la parte menos racional de mi personalidad.'] },
+        { lead: 'Una partida más.', body: ['Me encanta juntarme con mis amigos a jugar juegos de mesa, especialmente los de estrategia, como Catán. Podemos pasar horas alrededor de una mesa sin mirar el reloj.', 'Soy bastante competitivo, aunque prefiero decir que me gusta la estrategia.'] },
+        { lead: 'En algún otro lugar.', body: ['Me gusta viajar y observar cómo funciona la vida cotidiana en otras partes del mundo: cómo vive la gente, cómo consume, cómo se mueve y cómo interactúa con la tecnología.', 'A veces esas pequeñas cosas me generan más curiosidad que las propias atracciones turísticas.'] } ] },
     hi: '¡HOLA!',
     acts: { dance: 'Hacer que baile', walk: 'Hacer que salte y golpee la tarjeta', read: 'Hacer que se siente a leer', juggle: 'Hacer que haga jueguitos', laptop: 'Hacer que use la notebook', lie: 'Hacer que se levante y baile' },
   },
@@ -121,9 +126,14 @@ export const text = {
     next: { title: 'What’s next', body: 'I want to help make Buenos Aires and Latin America one of the world’s hubs for AI, the way Lemon helped do it for crypto.' },
     base: 'Based in Buenos Aires, Argentina.',
     daily: {
-      title: 'Outside of work', intro: 'Where I come from, and where the community has taken me.',
+      title: 'Outside of work.', intro: ['I’m Tobias, I’m 28 and I live in Buenos Aires. I probably spend more time on the internet than I should.', 'I’m interested in technology, money, individual freedom, football and pretty much anything that sparks my curiosity.'],
       parts: [
-        { lead: 'How I got here', body: ['I studied Marketing at UADE and started out in 2019 as an analyst at TGV, a software company.', 'Crypto came in parallel: social media at Binfinity, an exchange in Tokyo, then marketing at Gate.io, both remote. In 2022 I joined the community team at Lemon, and since 2025 I work on the brand.'] } ] },
+        { lead: 'Raised by the internet.', body: ['Much of what I know, many of the people I’ve met and the opportunities I’ve had came from the internet. I’m fascinated by its culture, its communities and its ability to connect people no matter where they are.', 'I guess that’s why I ended up working in marketing.'] },
+        { lead: 'Money, Bitcoin and freedom.', body: ['I like to understand what money is, how it works and how it evolves. Bitcoin has a special place among my interests because it combines economics, technology and my own philosophy of individual freedom.', 'I believe everyone should be able to decide what to do with their time, their money and their life without asking for permission.'] },
+        { lead: 'Building with AI.', body: ['I’m particularly obsessed with what AI lets us do as individuals.', 'I spend a good part of my time experimenting, building tools and testing how far I can go with things that were completely out of my reach a few years ago.'] },
+        { lead: 'Independiente, always.', body: ['A lifelong fan of Independiente, the Argentine football club. I even spend some Saturdays watching the youth teams play.', 'Probably the least rational part of my personality.'] },
+        { lead: 'One more game.', body: ['I love getting together with my friends to play board games, especially strategy ones like Catan. We can spend hours around a table without looking at the clock.', 'I’m quite competitive, although I prefer to say I like strategy.'] },
+        { lead: 'Somewhere else.', body: ['I like to travel and watch how everyday life works in other parts of the world: how people live, what they buy, how they get around and how they interact with technology.', 'Sometimes those little things make me more curious than the tourist attractions themselves.'] } ] },
     hi: 'HELLO!',
     acts: { dance: 'Make him dance', walk: 'Make him jump and bump the card', read: 'Make him sit down and read', juggle: 'Make him juggle the ball', laptop: 'Make him use the laptop', lie: 'Make him get up and dance' },
   },
