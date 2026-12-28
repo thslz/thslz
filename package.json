@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "pages": "vite build --outDir docs --emptyOutDir && touch docs/.nojekyll && sed -i '/claude:search/d' docs/index.html"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^6.0.1",
