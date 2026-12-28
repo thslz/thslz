@@ -20,6 +20,7 @@ export const walls = {
     ['hi-news', 1, '2088792230618161253'],
     ['hi-bogota', 1.047, '2088713528484024660'],
     ['hi-million', 1, '2032481345083937170'],
+    ['hi-meetup', 1.047, '2002437417169469942'],
     ['hi-orch', 1.777, '1962548203057737947'],
   ],
   daily: [
@@ -53,6 +54,7 @@ export const text = {
       ['Noticias con IA', 'Ago. 2026', 'Lemon News, un canal de noticias para Perú hecho 100% con IA. Pasó los 1.000 miembros en 48 horas.'],
       ['Colombia Tech Week', 'Ago. 2026', 'Con Lemon Colombia en Bogotá, para estar cerca de la comunidad, escuchar a los usuarios en persona y seguir construyendo herramientas que le den a la gente más control y libertad sobre su plata.'],
       ['1M en Perú', 'Mar. 2026', 'La fiesta por el millón de usuarios de Lemon en Perú. Más de 4.000 anotados, el evento más convocante de la historia de Lemon.'],
+      ['Meetup de fin de año', 'Dic. 2025', 'La despedida del año en la oficina de Lemon, con más de 100 personas de la comunidad. La hacemos todos los años, hace más de cinco, en cada país donde operamos: construimos el producto junto a los usuarios que impulsan la marca desde el principio.'],
       ['Hackathon', 'Sept. 2025', 'Orch, una app para controlar gastos, armada entre amigos que no programan. Segundo puesto en la categoría v0 de Aleph Hackathon.'] ] },
     wall: { see: 'Ver posteo', site: 'Probarlo', close: 'Cerrar', open: 'Abrir' },
     jobs: { title: 'Experiencia', items: [
@@ -100,6 +102,7 @@ export const text = {
       ['AI news', 'Aug 2026', 'Lemon News, a news channel for Peru made entirely with AI. It passed 1,000 members in 48 hours.'],
       ['Colombia Tech Week', 'Aug 2026', 'In Bogotá with Lemon Colombia, to be close to the community, listen to users in person and keep building tools that give people more control and freedom over their money.'],
       ['1M in Peru', 'Mar 2026', 'The party for Lemon’s first million users in Peru. Over 4,000 sign-ups, the biggest turnout in Lemon’s history.'],
+      ['EOY Meetup', 'Dec 2025', 'Our year-end party at Lemon’s office, with more than 100 people from the community. We have done it every year for over five years, in every country where we operate, building the product with the users who have pushed the brand from the start.'],
       ['Hackathon', 'Sep 2025', 'Orch, a spend tracking app, built with friends who don’t code. Second place in the v0 track at Aleph Hackathon.'] ] },
     wall: { see: 'See post', site: 'Try it', close: 'Close', open: 'Open' },
     jobs: { title: 'Experience', items: [
