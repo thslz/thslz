@@ -1,11 +1,14 @@
 import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/caveat/wght.css';
 import './style.css';
-import { text, links, stack, place } from './content.js';
-import { brand, brands, ui } from './icons.js';
+import { text, links, place } from './content.js';
+import { ui } from './icons.js';
 import { objects } from './objects.js';
 import { sound } from './sound.js';
 import { createCharacter } from './character.js';
 import { createRoamer } from './roamer.js';
+import { createCursor } from './cursor.js';
+import { createGrass } from './grass.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,7 +19,7 @@ let roamer = null;
 
 const mock = '<span class="mock"><i class="top"><i></i><i></i><i></i><i></i></i><i class="big"></i><span class="low"><i></i><i></i><i></i></span></span>';
 // data-ledge: bordes superiores donde se puede parar el personaje, y qué hace ahí.
-const social = () => ['LinkedIn', 'GitHub', 'Telegram'].map(n => `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`).join('<span aria-hidden="true">/</span>');
+const social = () => ['X', 'LinkedIn', 'Mail'].map(n => `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`).join('<span aria-hidden="true">/</span>');
 function view(t) {
   let n = 0; // cada palabra aparece un poco después de la anterior
   const words = s => s.split(' ').map(w => `<span class="w" style="--i:${n++}">${w}</span>`).join(' ');
@@ -32,22 +35,23 @@ function view(t) {
 <main class="col" id="content" role="tabpanel" aria-labelledby="tab0" ${tab ? 'hidden' : ''}>
   <header class="hello"><div class="stage" data-ledge="dance" data-edge="bottom" data-home></div>
     <div class="who"><h1>Tobias</h1><span aria-hidden="true">/</span>${social()}<time></time></div>
-    ${t.about.map(p => `<p>${words(p)}</p>`).join('')}</header>
-  ${ch('work', t.work.title, `<ul class="works">${t.work.items.map((p, i) => `<li><div class="shot" ${['data-ledge="dance" data-size="1.2"', 'data-ledge="juggle"', 'data-ledge="juggle"'][i]}${p.image ? ` style="background-image:url(${p.image})"` : ''}>${p.image ? '' : mock}</div><span class="name">${p.name}</span> <span class="kind">${p.kind}</span></li>`).join('')}</ul>`)}
-  ${ch('side', t.side.title, `<div class="desk" data-ledge="laptop">${t.side.items.map((o, i) => `<button class="obj" type="button" aria-label="${o.name}">${objects[i]}</button>`).join('')}
-    <div class="pick">${t.side.hint} <button class="link line" id="shuffle" type="button">${t.side.shuffle}</button></div>
-    <div class="info" aria-live="polite"><h3></h3><p></p><button class="link line" id="back" type="button">${t.side.back}</button></div></div>`)}
-  ${ch('jobs', t.jobs.title, rows(t.jobs), 'dance')}
+    <p>${words(t.about.start)} <span class="swap w" style="--i:${n++}">${t.about.words.map((w, i) => `<i${i ? ' aria-hidden="true"' : ' class="on"'}>${[...w].map((c, k) => `<b style="--k:${k}">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</i>`).join('')}</span></p>
+    ${t.about.rest.map(p => `<p>${words(p)}</p>`).join('')}<p class="base">${words(t.base)}</p></header>
+  ${ch('work', t.work.title, `<ul class="works">${t.work.items.map((p, i) => `<li><div class="shot" data-ledge="${['laptop', 'dance', 'juggle'][i]}"${p.image ? ` style="background-image:url(${p.image})"` : ''}>${p.image ? '' : mock}</div><h3 class="name">${p.name}</h3><span class="kind">${p.kind}</span><dl>${p.story.map((s, k) => `<div><dt>${t.work.labels[k]}</dt><dd>${s}</dd></div>`).join('')}</dl></li>`).join('')}</ul>`)}
+  ${ch('best', t.best.title, `<ul class="best">${t.best.items.map(s => `<li>${s}</li>`).join('')}</ul>`, 'dance')}
+  ${ch('jobs', t.jobs.title, rows(t.jobs), 'laptop')}
   ${ch('school', t.school.title, rows(t.school), 'juggle')}
-  ${ch('writing', t.writing.title, `<ul>${t.writing.items.map(([n, w]) => `<li><div class="name">${n}</div><span class="when">${w}</span></li>`).join('')}</ul>`, 'juggle')}
-  ${ch('stack', t.stack.title, `<ul class="stack">${stack.map(k => `<li>${brand(k, 24)}${brands[k].title}</li>`).join('')}</ul><div class="graph"><p>${t.stack.graph}<span>${t.stack.pending}</span></p><div class="cells" aria-hidden="true">${'<i></i>'.repeat(364)}</div></div>`, 'laptop')}
+  ${ch('next', t.next.title, `<p class="next">${t.next.body}</p>`, 'dance')}
 </main>
 <main class="col" id="daily" role="tabpanel" aria-labelledby="tab1" ${tab ? '' : 'hidden'}>
   <h1 class="say"><b>${t.daily.intro[0]}</b> ${t.daily.intro[1]}</h1>
   ${t.daily.parts.map((p, i) => `<section class="part"><p class="say"><b>${p.lead}</b> ${p.body[0]}</p>${p.body.slice(1).map(b => `<p class="say">${b}</p>`).join('')}
   <div class="photos${p.photos > 1 ? ' even' : ''}"><div>${t.daily.photo}</div><div data-ledge="${['dance', 'laptop', 'juggle'][i]}">${t.daily.photo}</div></div></section>`).join('')}
+  ${ch('side', t.side.title, `<div class="desk" data-ledge="laptop">${t.side.items.map((o, i) => `<button class="obj" type="button" aria-label="${o.name}">${objects[i]}</button>`).join('')}
+    <div class="pick">${t.side.hint} <button class="link line" id="shuffle" type="button">${t.side.shuffle}</button></div>
+    <div class="info" aria-live="polite"><h3></h3><p></p><button class="link line" id="back" type="button">${t.side.back}</button></div></div>`)}
 </main>
-<footer class="col" data-ledge="dance"><div>${social()}</div><p>${t.sample}</p></footer>`;
+<footer class="col"><div>${social()}</div><p>${t.base}</p></footer><div class="hill col" data-ledge="lie"></div>`;
 }
 
 function render() {
@@ -77,6 +81,9 @@ function show(i) {
 function paint() { const b = $('#theme'); b.setAttribute('aria-pressed', isDark()); b.innerHTML = isDark() ? ui.sun : ui.moon; }
 function clock() { const el = $('.who time'); if (el) el.textContent = `${new Date().toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', timeZone: place.zone })} ART`; }
 setInterval(clock, 20000);
+// La palabra escrita a mano del comienzo va cambiando.
+if (!reduced) setInterval(() => { const w = $$('.swap i'), k = w.findIndex(e => e.classList.contains('on')); w.forEach((e, i) => { e.classList.toggle('on', i === (k + 1) % w.length); e.classList.toggle('off', i === k); }); }, 2600);
+
 
 render();
 const poke = $('#poke');
@@ -84,3 +91,5 @@ createCharacter($('#me canvas')).then(character => {
   roamer = createRoamer({ character, el: $('#me'), reduced, sound, onLedge: a => poke.setAttribute('aria-label', text[lang].acts[a]) });
   poke.onclick = () => { if (roamer.act()) sound.play('tap'); };
 }).catch(e => { console.warn('El sitio sigue sin personaje.', e); root.classList.add('no-me'); });
+createCursor();
+createGrass({ back: $('#grass-back'), front: $('#grass-front'), reduced, where: () => roamer?.where() || { x: -999, y: 0 } });

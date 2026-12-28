@@ -8,10 +8,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/caveat": "^6.0.1",
     "@fontsource-variable/geist": "^6.0.1"
   },
   "devDependencies": {
-    "simple-icons": "^16.42.0",
     "vite": "^8.4.6",
     "vite-plugin-singlefile": "^2.3.4"
   }

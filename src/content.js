@@ -1,28 +1,27 @@
-// Todo el texto del sitio, en los dos idiomas. Presentación, experiencia y estudios son reales; el resto es de ejemplo por ahora.
-export const links = { telegram: 'https://t.me/txbiasz', github: 'https://github.com/thslz', linkedin: 'https://www.linkedin.com/in/tobias-alvarez' };
-export const stack = ['figma', 'framer', 'claude', 'github', 'supabase', 'vercel', 'html5', 'javascript'];
+// Todo el texto del sitio, en los dos idiomas. Las capturas de los casos y parte de Personal todavía son de ejemplo.
+export const links = { x: 'https://x.com/toalvarez', linkedin: 'https://www.linkedin.com/in/tobias-alvarez', mail: 'mailto:' + ['alvarez.toba', 'gmail.com'].join('@') };
 export const place = { zone: 'America/Argentina/Buenos_Aires' };
 
 export const text = {
   es: {
-    title: 'Tobias', skip: 'Saltar al contenido', tabs: ['Trabajo', 'Personal'],
+    title: 'Tobias, Brand Specialist', skip: 'Saltar al contenido', tabs: ['Trabajo', 'Personal'],
     tools: { lang: 'Switch to English', sound: 'Sonido', theme: 'Modo oscuro' },
-    about: ['Trabajo en la marca de Lemon, en el cruce entre finanzas, tecnología y libertad individual.', 'Creo que la libertad es la base de todo lo que vale la pena construir. No es un privilegio, es un derecho, y la tecnología es la herramienta más poderosa que tuvimos para reclamarla.', 'No terminé acá de casualidad. Lo fui a buscar.'],
-    work: { title: 'Trabajo', open: 'Ver proyecto', items: [
-      { name: 'Proyecto principal', kind: 'Tipo de proyecto / Cliente' },
-      { name: 'Segundo proyecto', kind: 'Tipo de proyecto / Cliente' },
-      { name: 'Tercer proyecto', kind: 'Tipo de proyecto / Cliente' } ] },
-    side: { title: 'Proyectos personales', hint: 'Elegí uno, o', shuffle: 'Sorpresa', back: 'Volver', items: [
-      { name: 'Memory card', text: 'Un proyecto tuyo que quieras guardar acá.' },
-      { name: 'Pelota', text: 'Otro proyecto, contado en una o dos líneas.' },
-      { name: 'Polaroid', text: 'Algo que hiciste sólo porque te divertía.' } ] },
+    about: { start: 'Soy Brand Specialist en Lemon, una app de cripto con más de 4 millones de usuarios. Construyo', words: ['marca', 'comunidad', 'con IA'], rest: ['Armé una comunidad de más de 15.000 personas en Argentina y Perú, y uso IA en producción para el marketing de todos los días.'] },
+    work: { title: 'Trabajo', labels: ['Problema', 'Qué hice', 'Resultado'], items: [
+      { name: 'IA en producción', kind: 'Lemon, AI Champion', story: ['Seguir la conversación sobre la marca y responderle a la comunidad es un trabajo de todos los días.', 'Armé un sistema con IA que sigue la conversación en X y resuelve tareas repetidas de community.', 'Es parte de la operación diaria del equipo.'] },
+      { name: 'Una comunidad, de cero a más de 15.000', kind: 'Lemon, 2022 – 2025', story: ['Lemon tenía usuarios, pero no un lugar donde se encontraran.', 'Creé los rituales, el programa de embajadores y los eventos que le dieron a la gente un motivo para volver.', 'Más de 15.000 personas entre Argentina y Perú.'] },
+      { name: 'Marca en un producto masivo', kind: 'Lemon, 2025 – hoy', story: ['Las finanzas y la cripto suelen sonar lejanas para la mayoría.', 'Trabajo en la marca y las campañas, con lo que aprendí de tres años hablando con la comunidad.', 'Una sola marca para más de 4 millones de usuarios.'] } ] },
+    best: { title: 'Trabajo excepcional', items: ['Llevé la comunidad de Lemon de cero a más de 15.000 personas en dos países.', 'Puse IA a trabajar en producción, en la operación diaria de marketing.', 'Pasé de comunidad a marca en la misma empresa, y llevé conmigo lo que la gente me había contado.'] },
     jobs: { title: 'Experiencia', items: [
       ['Lemon', 'Brand Specialist', '2025 – hoy'], ['Lemon', 'Community', '2022 – 2025'], ['Gate.io', 'Analista de marketing', '2021'],
       ['Binfinity', 'Redes sociales', '2020'], ['TGV', 'Analista de marketing', '2019 – 2022'] ] },
     school: { title: 'Estudios', items: [['UADE', 'Licenciatura en Marketing', '2017 – 2021']] },
-    writing: { title: 'Publicaciones', items: [
-      ['Una nota, un hilo o un video tuyo', 'Año'], ['Otra cosa que hayas publicado', 'Año'], ['Y una más', 'Año'] ] },
-    stack: { title: 'Herramientas', graph: 'Actividad en GitHub', pending: 'Falta conectar' },
+    next: { title: 'Lo que sigue', body: 'Quiero ayudar a que Buenos Aires y Latinoamérica sean uno de los polos mundiales de la IA, como Lemon ayudó a que lo fueran en cripto.' },
+    base: 'Vivo en Buenos Aires · Abierto a mudarme (NYC / SF)',
+    side: { title: 'Proyectos personales', hint: 'Elegí uno, o', shuffle: 'Sorpresa', back: 'Volver', items: [
+      { name: 'Memory card', text: 'Un proyecto tuyo que quieras guardar acá.' },
+      { name: 'Pelota', text: 'Otro proyecto, contado en una o dos líneas.' },
+      { name: 'Polaroid', text: 'Algo que hiciste sólo porque te divertía.' } ] },
     daily: {
       intro: ['El mismo Tobias, fuera del trabajo.', 'Acá contás quién sos cuando cerrás la compu: qué hacés, qué te gusta y con qué te enganchás.'],
       parts: [
@@ -30,28 +29,27 @@ export const text = {
         { lead: 'Un día normal.', body: ['Cómo arranca, qué viene después y cómo termina. Los detalles chicos son los que hacen que se note que sos vos.'], photos: 2 },
         { lead: 'Por qué juego a la pelota.', body: ['O el hobby que sea. Qué te da, y qué tiene que ver con cómo trabajás.'], photos: 1 } ],
       photo: 'Foto' },
-    acts: { dance: 'Hacer que baile', juggle: 'Hacer que haga jueguitos', laptop: 'Hacer que use la notebook' },
-    sample: 'Proyectos, publicaciones, herramientas y parte de Personal son de ejemplo.',
+    acts: { dance: 'Hacer que baile', juggle: 'Hacer que haga jueguitos', laptop: 'Hacer que use la notebook', lie: 'Hacer que se levante y baile' },
   },
   en: {
-    title: 'Tobias', skip: 'Skip to content', tabs: ['Work', 'Daily'],
+    title: 'Tobias, Brand Specialist', skip: 'Skip to content', tabs: ['Work', 'Daily'],
     tools: { lang: 'Cambiar a español', sound: 'Sound', theme: 'Dark mode' },
-    about: ['I work on the Lemon brand, at the intersection of finance, technology and individual freedom.', 'I believe freedom is the foundation of everything worth building. It isn’t a privilege, it’s a right, and technology is the most powerful tool we’ve ever had to claim it.', 'I didn’t just happen to end up here. I went looking for it.'],
-    work: { title: 'Work', open: 'View project', items: [
-      { name: 'Main project', kind: 'Type of project / Client' },
-      { name: 'Second project', kind: 'Type of project / Client' },
-      { name: 'Third project', kind: 'Type of project / Client' } ] },
-    side: { title: 'Side projects', hint: 'Pick one, or', shuffle: 'Surprise me', back: 'Back', items: [
-      { name: 'Memory card', text: 'A project of yours worth saving here.' },
-      { name: 'Football', text: 'Another project, told in a line or two.' },
-      { name: 'Polaroid', text: 'Something you made just for fun.' } ] },
+    about: { start: 'I’m a Brand Specialist at Lemon, a crypto app with over 4 million users. I build', words: ['brands', 'communities', 'with AI'], rest: ['I grew a community of more than 15,000 people across Argentina and Peru, and I run AI in production for day-to-day marketing.'] },
+    work: { title: 'Work', labels: ['Problem', 'What I did', 'Result'], items: [
+      { name: 'AI in production', kind: 'Lemon, AI Champion', story: ['Following what people say about the brand, and answering them, is work that never stops.', 'I built an AI system that follows the conversation on X and handles repeated community tasks.', 'It’s part of how the team works every day.'] },
+      { name: 'A community, from zero to over 15,000', kind: 'Lemon, 2022 – 2025', story: ['Lemon had users, but no place for them to meet.', 'I created the rituals, the ambassador program and the events that gave people a reason to come back.', 'More than 15,000 people across Argentina and Peru.'] },
+      { name: 'Brand for a mass-market product', kind: 'Lemon, 2025 – Present', story: ['Finance and crypto feel distant to most people.', 'I work on the brand and its campaigns, using what I learned from three years of talking to the community.', 'One brand for over 4 million users.'] } ] },
+    best: { title: 'Exceptional work', items: ['I took Lemon’s community from zero to more than 15,000 people in two countries.', 'I put AI to work in production, inside the daily marketing operation.', 'I moved from community to brand at the same company, and brought what people had told me along.'] },
     jobs: { title: 'Experience', items: [
       ['Lemon', 'Brand Specialist', '2025 – Present'], ['Lemon', 'Community', '2022 – 2025'], ['Gate.io', 'Marketing Analyst', '2021'],
       ['Binfinity', 'Social Media Specialist', '2020'], ['TGV', 'Marketing Analyst', '2019 – 2022'] ] },
     school: { title: 'Education', items: [['UADE', 'Bachelor’s degree in Marketing', '2017 – 2021']] },
-    writing: { title: 'Writing', items: [
-      ['An article, thread or video of yours', 'Year'], ['Something else you published', 'Year'], ['And one more', 'Year'] ] },
-    stack: { title: 'Tools', graph: 'GitHub activity', pending: 'Not connected yet' },
+    next: { title: 'What’s next', body: 'I want to help make Buenos Aires and Latin America one of the world’s hubs for AI, the way Lemon helped do it for crypto.' },
+    base: 'Based in Buenos Aires · Open to relocation (NYC / SF)',
+    side: { title: 'Side projects', hint: 'Pick one, or', shuffle: 'Surprise me', back: 'Back', items: [
+      { name: 'Memory card', text: 'A project of yours worth saving here.' },
+      { name: 'Football', text: 'Another project, told in a line or two.' },
+      { name: 'Polaroid', text: 'Something you made just for fun.' } ] },
     daily: {
       intro: ['Same Tobias, off the clock.', 'This is where you say who you are once the laptop closes: what you do, what you like, what you get hooked on.'],
       parts: [
@@ -59,7 +57,6 @@ export const text = {
         { lead: 'A normal day.', body: ['How it starts, what comes next and how it ends. The small details are what make it sound like you.'], photos: 2 },
         { lead: 'Why I play football.', body: ['Or whatever the hobby is. What it gives you, and what it has to do with how you work.'], photos: 1 } ],
       photo: 'Photo' },
-    acts: { dance: 'Make him dance', juggle: 'Make him juggle the ball', laptop: 'Make him use the laptop' },
-    sample: 'Projects, writing, tools and part of Daily are sample text.',
+    acts: { dance: 'Make him dance', juggle: 'Make him juggle the ball', laptop: 'Make him use the laptop', lie: 'Make him get up and dance' },
   },
 };

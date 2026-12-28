@@ -1,6 +1,3 @@
-import { siFigma, siFramer, siClaude, siGithub, siSupabase, siVercel, siHtml5, siJavascript } from 'simple-icons';
-export const brands = { figma: siFigma, framer: siFramer, claude: siClaude, github: siGithub, supabase: siSupabase, vercel: siVercel, html5: siHtml5, javascript: siJavascript };
-export const brand = (k, size = 28) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="currentColor" aria-hidden="true"><path d="${brands[k].path}"/></svg>`;
 const line = (d, size = 18) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const ui = {
   moon: line('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>'),

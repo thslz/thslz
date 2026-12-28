@@ -3,13 +3,13 @@ import clips from './sprites/clips.json';
 // El personaje es una serie de videos cortos generados con IA y pasados a sprites de baja definición.
 // Cada hoja tiene los cuadros en grilla; x e y van del punto de apoyo entre los pies a la esquina del cuadro, y feet dice dónde apoya cada pie.
 const urls = import.meta.glob('./sprites/*.webp', { eager: true, query: '?url', import: 'default' });
-const PX = 160 / 1.8, W = 184, H = 226, FLOOR = 8; // el personaje mide 160 px, que son 1,8 unidades
+const PX = 160 / 1.8, W = 216, H = 226, FLOOR = 8; // el personaje mide 160 px, que son 1,8 unidades
 export const FRAME = { w: W / PX, h: H / PX, floor: FLOOR / PX, height: 1.8 };
 
-const ORDER = ['idle', 'hop', 'glide', 'walk', 'rise', 'dance', 'juggle', 'laptop'];
-const RATE = { walk: 22 }, ONCE = ['dance', 'juggle', 'laptop', 'land'];
+const ORDER = ['idle', 'hop', 'glide', 'walk', 'rise', 'dance', 'juggle', 'laptop', 'lie', 'rest'];
+const RATE = { walk: 22, lie: 15, up: 46 }, ONCE = ['dance', 'juggle', 'laptop', 'land', 'lie', 'up'];
 const AIR = [11, 37], LAND = 32; // cuadros del salto que van en el aire, y velocidad del aterrizaje
-const length = name => name === 'land' ? (clips.hop.n - AIR[1]) / LAND : clips[name].n / clips[name].fps;
+const length = name => name === 'land' ? (clips.hop.n - AIR[1]) / LAND : name === 'up' ? clips.lie.n / RATE.up : clips[name].n / (RATE[name] || clips[name].fps);
 
 export async function createCharacter(canvas) {
   const ctx = canvas.getContext('2d'), sheets = {};
@@ -18,10 +18,11 @@ export async function createCharacter(canvas) {
   await Promise.all(ORDER.slice(0, 3).map(load));
   (async () => { for (const name of ORDER.slice(3)) await load(name).catch(() => {}); })(); // el resto, de a uno y sin apuro
 
-  let name = 'idle', t = 0, jump = 0, left = false, drawn = '';
+  let name = 'idle', t = 0, jump = 0, left = false, mirror = false, drawn = '';
   function frame(still) {
     if (name === 'hop') return ['hop', jump < 0 ? Math.floor((1 + jump) * AIR[0]) : AIR[0] + Math.floor(Math.min(.999, jump) * (AIR[1] - AIR[0]))];
     if (name === 'land') return ['hop', Math.min(clips.hop.n - 1, AIR[1] + Math.floor(t * LAND))];
+    if (name === 'up') return sheets.lie ? ['lie', Math.max(0, clips.lie.n - 1 - Math.floor(t * RATE.up))] : ['idle', 0]; // se levanta: la misma toma al revés
     const c = clips[name], i = Math.floor(t * (RATE[name] || c.fps));
     if (!sheets[name] || (still && !ONCE.includes(name))) return ['idle', 0];
     return [name, ONCE.includes(name) ? Math.min(c.n - 1, i) : i % c.n];
@@ -30,11 +31,12 @@ export async function createCharacter(canvas) {
     get mode() { return name; },
     get done() { return ONCE.includes(name) && t >= length(name); },
     play(mode) { if (mode !== name || ONCE.includes(mode)) { name = mode; t = 0; jump = 0; } },
+    face(right) { mirror = right; }, // los videos miran a la izquierda
     hop(k) { jump = k; }, // de -1 a 0 toma impulso, de 0 a 1 está en el aire
     step(dt, heading = 0, still = false) {
       t += dt;
       if (heading) left = heading < 0;
-      const [sheet, i] = frame(still), c = clips[sheet], flip = sheet === 'walk' && left, air = ['hop', 'glide', 'rise'].includes(name) && !(name === 'hop' && jump < 0);
+      const [sheet, i] = frame(still), c = clips[sheet], flip = sheet === 'walk' ? left : mirror, air = ['hop', 'glide', 'rise'].includes(name) && !(name === 'hop' && jump < 0);
       const id = `${sheet} ${i} ${flip} ${air}`; if (id === drawn) return; drawn = id;
       ctx.clearRect(0, 0, W, H); ctx.save(); ctx.translate(W / 2, H - FLOOR);
       if (flip) ctx.scale(-1, 1);
