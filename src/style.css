@@ -106,3 +106,4 @@ footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1)}
 @media(prefers-reduced-motion:reduce){#cursor,#cursor i{transition:none;animation:none}}
 footer>div{color:var(--soft)}.keep{white-space:nowrap}
 @media(max-width:379px){.who time span{display:none}}
+.hello b.w{font-weight:500;color:var(--ink)}

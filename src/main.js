@@ -25,7 +25,8 @@ const social = () => ['X', 'LinkedIn', 'Mail'].map(n => `<a class="link" href="$
 const COPIES = 4; // alcanza para pantallas de hasta 6.000 px
 function view(t) {
   let n = 0; // cada palabra aparece un poco después de la anterior
-  const words = s => s.split(' ').map(w => `<span class="w" style="--i:${n++}">${w}</span>`).join(' ');
+  // Lo que va entre ** se destaca.
+  const words = s => s.split('**').map((part, i) => part.replace(/\S+/g, w => `<${i % 2 ? 'b' : 'span'} class="w" style="--i:${n++}">${w}</${i % 2 ? 'b' : 'span'}>`)).join('');
   const ch = (id, title, body, rows) => `<section class="chapter${rows ? ' rows' : ''}" id="${id}"><h2${rows ? ` data-ledge="${rows}" data-edge="bottom"` : ''}>${title}</h2>${body}</section>`;
   const out = (label, id) => `<a class="link line" href="${post(id)}" target="_blank" rel="noopener">${label}${ui.out}</a>`;
   const head = o => `${logo(o.id, o.name)}<span class="who-where"><span class="name">${o.name}</span><span class="kind">${o.role}</span></span><span class="when">${o.when}</span>`;
