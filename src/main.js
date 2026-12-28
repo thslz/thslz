@@ -81,5 +81,5 @@ render();
 const poke = $('#poke');
 createCharacter($('#me canvas')).then(character => {
   roamer = createRoamer({ character, el: $('#me'), reduced, sound, onLedge: a => poke.setAttribute('aria-label', text[lang].acts[a]) });
-  poke.onclick = () => { roamer.act(); sound.play('tap'); };
+  poke.onclick = () => { if (roamer.act()) sound.play('tap'); };
 }).catch(e => { console.warn('El sitio sigue sin personaje.', e); root.classList.add('no-me'); });

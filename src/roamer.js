@@ -137,5 +137,8 @@ export function createRoamer({ character, el, reduced, sound, onLedge }) {
   document.fonts?.ready.then(() => refresh(false));
   let last = performance.now();
   requestAnimationFrame(function loop(now) { requestAnimationFrame(loop); const dt = clamp((now - last) / 1000, 0, .05); last = now; step(dt); });
-  return { refresh, act() { if (!move) character.play(at.dataset.ledge); } };
+  return { refresh, act() { // mientras hace algo, otro toque no lo reinicia
+    if (move || !['idle', 'walk'].includes(character.mode)) return false;
+    character.play(at.dataset.ledge); return true;
+  } };
 }
