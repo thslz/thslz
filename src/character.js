@@ -1,7 +1,7 @@
 import clips from './sprites/clips.json';
 
 // El personaje es una serie de videos cortos generados con IA y pasados a sprites de baja definición.
-// Cada hoja tiene los cuadros en grilla; x e y van del punto de apoyo entre los pies a la esquina del cuadro.
+// Cada hoja tiene los cuadros en grilla; x e y van del punto de apoyo entre los pies a la esquina del cuadro, y feet dice dónde apoya cada pie.
 const urls = import.meta.glob('./sprites/*.webp', { eager: true, query: '?url', import: 'default' });
 const PX = 160 / 1.8, W = 184, H = 226, FLOOR = 8; // el personaje mide 160 px, que son 1,8 unidades
 export const FRAME = { w: W / PX, h: H / PX, floor: FLOOR / PX, height: 1.8 };
@@ -37,8 +37,9 @@ export async function createCharacter(canvas) {
       const [sheet, i] = frame(still), c = clips[sheet], flip = sheet === 'walk' && left, air = ['hop', 'glide', 'rise'].includes(name) && !(name === 'hop' && jump < 0);
       const id = `${sheet} ${i} ${flip} ${air}`; if (id === drawn) return; drawn = id;
       ctx.clearRect(0, 0, W, H); ctx.save(); ctx.translate(W / 2, H - FLOOR);
-      if (!air) { ctx.fillStyle = 'rgb(0 0 0/.2)'; ctx.beginPath(); ctx.ellipse(0, 1, 42, 5, 0, 0, 7); ctx.fill(); }
       if (flip) ctx.scale(-1, 1);
+      // Una sombra debajo de cada pie, más clara cuanto más se levanta.
+      if (!air) for (const [fx, half, fy, near] of c.feet[i]) { ctx.fillStyle = `rgb(0 0 0/${.3 * near})`; ctx.beginPath(); ctx.ellipse(fx, fy, half, 3, 0, 0, 7); ctx.fill(); }
       ctx.drawImage(sheets[sheet], i % c.cols * c.w, Math.floor(i / c.cols) * c.h, c.w, c.h, c.x, c.y, c.w, c.h);
       ctx.restore();
     },
