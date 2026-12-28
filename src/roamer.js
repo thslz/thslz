@@ -7,7 +7,7 @@ const TOP = 64, WINDUP = .2, rand = (a, b) => a + Math.random() * (b - a), clamp
 
 export function createRoamer({ character, el, reduced, sound, pace, block, onLedge, onHello }) {
   let ledges = [], H = 0, unit = 0, size = 1, at = null, x = 0, y = 0, dir = 0, aim = 0, wait = 1.5, soon = 0;
-  let move = null, vy = 0, vx = 0, held = null, swing = 0, spin = 0, back = false, seen = scrollY, rolled = 0, rush = 0, bump = null, toured = false, flee = null; const bots = createBots(el.parentElement); // move: { kind, t, x0, y0 }; held: dónde está el mouse mientras lo levantan de la campera; swing: balanceo, en grados
+  let move = null, vy = 0, vx = 0, held = null, swing = 0, spin = 0, back = false, seen = scrollY, rolled = 0, rush = 0, bump = null, tour = false, flee = null; const bots = createBots(el.parentElement); // move: { kind, t, x0, y0 }; held: dónde está el mouse mientras lo levantan de la campera; swing: balanceo, en grados
 
   function measure() {
     H = 120; unit = H * 1.2 / FRAME.height; // se dibuja al tamaño máximo y se achica
@@ -55,13 +55,11 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
     const i = ledges.indexOf(at), s = spot(at).screen, high = TOP + H * .9, feet = y - scrollY, home = ledges[0]?.dataset.home !== undefined;
     if (scrollY <= 8 && spot(ledges[0]).screen < innerHeight - 12) return ledges[0]; // sin scroll se queda en el primer lugar
     // En Personal el scroll se reparte parejo entre los temas: arranca arriba, con el primer scroll baja al primero y pasa por todos.
-    const last = ledges.find(l => l.dataset.ledge === 'map');
-    if (last) {
-      const end = document.documentElement.scrollHeight - innerHeight, rest = end - scrollY;
-      if (rest <= 24 && (toured || reduced || down() || !character.ready('map'))) return ledges[ledges.length - 1]; // recién después de mirar el mapa baja a la colina
-      const from = spot(ledges[0]).floor + 1, focus = from + (spot(last).floor - 140 - from) * Math.min(1, scrollY / Math.max(1, end));
-      const stops = ledges.filter(l => l.dataset.ledge !== 'lie'), seen = l => spot(l).screen > high && spot(l).screen < innerHeight - 12;
-      const k = stops.findIndex(l => spot(l).floor > focus), l = stops[k < 0 ? stops.length - 1 : k];
+    if (ledges[0] && 'intro' in ledges[0].dataset) {
+      const end = document.documentElement.scrollHeight - innerHeight, stops = ledges.filter(l => l.dataset.ledge !== 'lie');
+      if (end - scrollY <= 48) return ledges[ledges.length - 1];
+      const from = spot(ledges[0]).floor + 1, focus = from + (spot(stops[stops.length - 1]).floor - 60 - from) * Math.min(1, scrollY / Math.max(1, end * .82));
+      const seen = l => spot(l).screen > high && spot(l).screen < innerHeight - 12, k = stops.findIndex(l => spot(l).floor > focus), l = stops[k];
       return seen(l) ? l : k > 0 && seen(stops[k - 1]) ? stops[k - 1] : stops.find(seen) || at;
     }
     if (ledges.length > 1 && scrollY + innerHeight > document.documentElement.scrollHeight - 48) return ledges[ledges.length - 1]; // al final descansa en el pie
@@ -95,7 +93,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
     character.play(kind); sound.play(kind === 'glide' || kind === 'rise' ? kind : 'hop');
   }
   const calm = () => rand(18, 36); // casi siempre está quieto
-  function arrive() { if (!down() && at.dataset.ledge !== 'map') toured = false; move = null; back = false; vx = vy = 0; dir = 0; wait = down() ? 0 : calm(); soon = ['laptop', 'read', 'juggle', 'bots', ...DAILY].includes(at.dataset.ledge) ? .7 : 0; character.play('land'); sound.play('land'); }
+  function arrive() { tour = down() && 'intro' in ledges[0].dataset; move = null; back = false; vx = vy = 0; dir = 0; wait = down() ? 0 : calm(); soon = ['laptop', 'read', 'juggle', 'bots', ...DAILY].includes(at.dataset.ledge) ? .7 : 0; character.play('land'); sound.play('land'); }
 
   function travel(dt, s) {
     move.t += dt;
@@ -167,7 +165,6 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
     if (bump) return jump(dt, s);
     y = s.floor;
     if (character.done) {
-      if (character.mode === 'map') toured = true;
       if (character.mode === 'lie') character.play('rest'); else if (character.mode === 'sit') character.play('read');
       else if (character.mode === 'up' && encore) { encore = false; character.play('dance'); }
       else { character.play('idle'); wait = down() ? 0 : calm(); }
@@ -181,6 +178,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
     // En Experiencia abre la compu y en Estudios se sienta a leer, apenas llega; en la portada saluda y solo baila si lo tocan.
     if (soon && character.mode === 'idle' && !reduced && able(at) && (soon -= dt) <= 0) { soon = 0; if (doing(at) === 'bots') scare(); else character.play(doing(at)); return; }
     // En el pie de página se acuesta a descansar.
+    if (tour && character.mode === 'idle' && !reduced && character.ready('map')) { tour = false; character.play('map'); return; } // en Personal primero mira el mapa: el último tema es viajar
     if (down() && character.mode === 'idle' && !reduced) { if ((wait -= dt) < 0) character.play('lie'); return; }
     if (character.mode === 'idle' && !reduced && (wait -= dt) < 0) { aim = clamp(x + rand(-H, H), s.a, s.b); wait = calm(); if (Math.abs(aim - x) > H * .3) character.play('walk'); }
     if (character.mode === 'walk') {

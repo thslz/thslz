@@ -50,7 +50,7 @@ function view(t) {
 </main>
 <main class="col" id="daily" role="tabpanel" aria-labelledby="tab1" ${tab ? '' : 'hidden'}>
   <header class="open" data-ledge="dance" data-edge="bottom" data-end data-intro><h1>${t.daily.title}</h1>${t.daily.intro.map(b => `<p class="say">${b}</p>`).join('')}</header>
-  ${/* se para al final de cada tema y hace algo de ese tema: celular, moneda, los bots que lo corren, pelota, dados, mapa */ t.daily.parts.map((p, i) => ch(`part${i}`, p.lead, p.body.map(b => `<p class="say">${b}</p>`).join(''), ['phone', 'coin', 'bots', 'juggle', 'dice', 'map'][i], 'bottom')).join('')}
+  ${/* se para al final de cada tema y hace algo de ese tema: celular, moneda, los bots que lo corren, pelota, dados; el mapa lo mira en la colina */ t.daily.parts.map((p, i) => ch(`part${i}`, p.lead, p.body.map(b => `<p class="say">${b}</p>`).join(''), ['phone', 'coin', 'bots', 'juggle', 'dice', ''][i], 'bottom')).join('')}
 </main>
 <footer class="col"><span class="name">Tobias</span><div>${social()}</div></footer><div class="hill col" data-ledge="lie"></div>`;
 }
