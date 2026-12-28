@@ -75,7 +75,7 @@ li:nth-child(3) .shot{background-color:#181818}li:nth-child(3) .mock{--tile:#292
 .graph{padding:16px}.graph p{display:flex;justify-content:space-between;flex-wrap:wrap;color:var(--mid)}.graph span{color:var(--soft)}
 .cells{display:grid;grid-template-columns:repeat(52,1fr);gap:2px;margin-top:14px}.cells i{aspect-ratio:1;background:var(--tile);border-radius:2px}
 
-footer{margin-top:var(--gap);padding:20px 0 48px;border-top:1px solid var(--line);font-size:16px;color:var(--soft)}
+footer{margin-top:max(var(--gap),164px);padding:20px 0 48px;border-top:1px solid var(--line);font-size:16px;color:var(--soft)}
 footer>div{display:flex;flex-wrap:wrap;gap:4px 20px}footer a{text-decoration:none;color:var(--mid);line-height:32px}footer a:hover{color:var(--ink)}footer time{margin-left:auto;line-height:32px}
 
 .say{font-size:24px;line-height:1.5;letter-spacing:-.02em;color:var(--mid)}
@@ -104,7 +104,7 @@ footer>div{display:flex;flex-wrap:wrap;gap:4px 20px}footer a{text-decoration:non
   .bar{gap:6px}.bar .face{margin-right:0}.tabs button{padding:0 5px;font-size:15px}
   .hello{font-size:26px;padding-top:32px}.bio{margin:40px 0 28px}
   .cta{gap:6px}.cta .btn:not(.icon){flex:1;padding:0 8px;font-size:15px}
-  .works{grid-template-columns:1fr;gap:32px}.works li:not(:first-child) .kind{display:inline}
+  .works{grid-template-columns:1fr;gap:72px}.works .kind{display:block}
   .desk{aspect-ratio:3/4}
   .obj:nth-child(1){left:10%;top:8%;width:36%}.obj:nth-child(2){left:52%;top:26%;width:40%}.obj:nth-child(3){left:9%;top:46%;width:40%}
   .desk.open .obj.on{left:28%;top:9%;width:44%}.info{left:8%;right:8%;top:auto;bottom:16px;translate:0 0}

@@ -13,20 +13,36 @@ export function createRoamer({ character, el, reduced, sound, onLedge }) {
     el.style.width = FRAME.w * unit + 'px'; el.style.height = FRAME.h * unit + 'px';
   }
   const wanted = l => innerWidth < 700 ? 1 : +(l.dataset.size || 1);
-  function spot(l) {
-    const r = l.getBoundingClientRect(), screen = l.dataset.edge === 'bottom' ? r.bottom : r.top, pad = H * .2;
-    const b = r.right - pad, a = Math.min(b, r.left + r.width * +l.dataset.from + pad);
-    return { a, b, screen, floor: screen + scrollY };
+  // Mide qué parte de cada piso tiene lugar vacío para el cuerpo: nunca se para delante de textos, botones ni imágenes.
+  const free = new Map(), edgeOf = (l, r) => l.dataset.edge === 'bottom' ? r.bottom : r.top;
+  function survey() {
+    const app = document.querySelector('#app'), solid = [...app.querySelectorAll('button, a, .face, .shot, .desk, .stack, .photos > div')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect());
+    const words = document.createTreeWalker(app, NodeFilter.SHOW_TEXT), range = document.createRange();
+    while (words.nextNode()) if (words.currentNode.data.trim() && words.currentNode.parentElement.offsetParent) { range.selectNodeContents(words.currentNode); solid.push(...range.getClientRects()); }
+    free.clear();
+    for (const l of document.querySelectorAll('[data-ledge]')) {
+      if (!l.offsetParent) continue;
+      const r = l.getBoundingClientRect(), y = edgeOf(l, r), tall = H * wanted(l) * 1.02, pad = H * wanted(l) * .3;
+      let from = r.left, best = [0, 0];
+      const blocks = solid.filter(q => q.width > 1 && q.bottom > y - tall && q.top < y - 2 && q.right > r.left && q.left < r.right).sort((p, q) => p.left - q.left);
+      for (const q of [...blocks, { left: r.right, right: r.right }]) { if (q.left - from > best[1] - best[0]) best = [from, q.left]; from = Math.max(from, q.right); }
+      if (best[1] - best[0] >= pad * 2) free.set(l, { a: best[0] + pad - r.left, b: best[1] - pad - r.left });
+    }
   }
-  const side = () => { const r = document.querySelector('.bar').getBoundingClientRect(); return Math.min(r.right + H * .2, innerWidth - H * .15); };
+  function spot(l) {
+    const r = l.getBoundingClientRect(), screen = edgeOf(l, r), f = free.get(l);
+    return { a: r.left + f.a, b: r.left + f.b, screen, floor: screen + scrollY };
+  }
+  // Viaja y espera por el margen derecho, fuera de la columna si hay lugar.
+  const side = () => { const r = document.querySelector('.bar').getBoundingClientRect(); return Math.min(r.right + H * .6, innerWidth - H * .34); };
 
-  // Elige de a un piso por vez, en el sentido del scroll.
+  // Elige de a un piso por vez, en el sentido del scroll. En viaje, solo se da vuelta si el otro piso ya se ve o si quedó afuera de la pantalla.
   function pick() {
-    const i = ledges.indexOf(at), s = spot(at).screen, high = TOP + H * .9;
+    const i = ledges.indexOf(at), s = spot(at).screen, high = TOP + H * .9, feet = y - scrollY;
     if (s < Math.max(high, innerHeight * .34)) {
-      for (let k = i + 1; k < ledges.length; k++) { const q = spot(ledges[k]).screen; if (q > high) return q < innerHeight - 12 || s < high ? ledges[k] : at; }
+      for (let k = i + 1; k < ledges.length; k++) { const q = spot(ledges[k]).screen; if (q > high) return q < innerHeight - 12 || (s < high && (move?.kind !== 'rise' || feet < high)) ? ledges[k] : at; }
     } else if (s > innerHeight - 10) {
-      for (let k = i - 1; k >= 0; k--) if (spot(ledges[k]).screen < innerHeight * .9) return ledges[k];
+      for (let k = i - 1; k >= 0; k--) { const q = spot(ledges[k]).screen; if (q < innerHeight * .9) return q > high || move?.kind !== 'glide' || feet > innerHeight ? ledges[k] : at; }
     }
     return at;
   }
@@ -43,7 +59,8 @@ export function createRoamer({ character, el, reduced, sound, onLedge }) {
     move = { kind, t: kind === 'hop' && !move ? -WINDUP : 0, x0: x, y0: y };
     character.play(kind); sound.play(kind === 'glide' || kind === 'rise' ? kind : 'hop');
   }
-  function arrive() { move = null; dir = 0; wait = rand(1.2, 3); character.play('land'); sound.play('land'); }
+  const calm = () => rand(18, 36); // casi siempre está quieto
+  function arrive() { move = null; dir = 0; wait = calm(); character.play('land'); sound.play('land'); }
 
   function travel(dt, s) {
     move.t += dt;
@@ -73,19 +90,21 @@ export function createRoamer({ character, el, reduced, sound, onLedge }) {
       const hold = s.screen > innerHeight && feet > innerHeight * .55 && down > 0; // espera flotando si el piso aún no se ve
       const start = Math.min(1, move.t / .5), v = hold ? 0 : (1.35 * unit * start + rush);
       if (move.t < .35) y -= H * .9 * (.35 - move.t) * dt * 4;
-      y += Math.min(s.floor - y, v * dt);
-      x += (clamp(aim + Math.sin(move.t * 1.9) * H * .3, s.a, s.b) - x) * (1 - Math.exp(-1.6 * dt)); dir = Math.cos(move.t * 1.9) * .5;
+      const left = s.floor - y, near = left < H * 1.5;
+      y += Math.min(Math.max(0, left - Math.abs(x - aim) * .5), v * dt); // no apoya hasta estar arriba de su lugar
+      const tx = (near ? aim : side()) + Math.sin(move.t * 1.9) * H * (near ? 0 : .1), was = x;
+      x += (tx - x) * (1 - Math.exp((near ? -3.4 : -2.4) * dt)); dir = clamp((x - was) / dt / 160, -.7, .7);
       if (s.floor - y < 1) { y = s.floor; arrive(); }
     }
   }
   function ground(dt, s) {
     y = s.floor;
-    if (character.done) { character.play('idle'); wait = rand(1.5, 4); }
-    if (character.mode === 'idle' && !reduced && (wait -= dt) < 0) { aim = rand(s.a, s.b); if (Math.abs(aim - x) > H * .3) character.play('walk'); else wait = 1; }
+    if (character.done) { character.play('idle'); wait = calm(); }
+    if (character.mode === 'idle' && !reduced && (wait -= dt) < 0) { aim = clamp(x + rand(-H, H), s.a, s.b); wait = calm(); if (Math.abs(aim - x) > H * .3) character.play('walk'); }
     if (character.mode === 'walk') {
       if (aim < s.a || aim > s.b) aim = clamp(aim, s.a, s.b);
       dir = Math.sign(aim - x) * 1.25; x += Math.sign(aim - x) * Math.min(Math.abs(aim - x), 1.3 * unit * size * dt);
-      if (Math.abs(aim - x) < 1) { character.play('idle'); wait = rand(2, 5); }
+      if (Math.abs(aim - x) < 1) { character.play('idle'); wait = calm(); }
     } else { dir = 0; x = clamp(x, s.a, s.b); }
   }
   function step(dt) {
@@ -98,16 +117,24 @@ export function createRoamer({ character, el, reduced, sound, onLedge }) {
     character.step(dt, dir, reduced);
   }
   function refresh(enter) {
-    const i = ledges.indexOf(at);
-    ledges = [...document.querySelectorAll('[data-ledge]')].filter(l => l.offsetParent);
+    const i = ledges.indexOf(at); survey();
+    ledges = [...free.keys()];
     ledges.sort((a, b) => spot(a).floor - spot(b).floor);
     if (enter || !at) {
       const l = ledges.find(l => spot(l).screen > TOP + H) || ledges[0], s = spot(l);
-      x = (s.a + s.b) / 2; y = Math.max(scrollY + 40, s.floor - H * 2.2); at = null; move = null; size = wanted(l) / 1.2; depart(l);
-    } else { at = ledges[Math.min(Math.max(i, 0), ledges.length - 1)]; onLedge(at.dataset.ledge); }
+      x = (s.a + s.b) / 2; y = Math.max(scrollY + 40, s.floor - H * 1.9); at = null; move = null; size = wanted(l) / 1.2; depart(l);
+    } else {
+      // Si cambió el lugar libre y quedó tapando algo, salta a donde haya; si no, sigue donde estaba.
+      const l = free.has(at) ? at : ledges[clamp(i, 0, ledges.length - 1)], s = spot(l);
+      if (!move && (x < s.a - 2 || x > s.b + 2)) depart(l); else at = l;
+      onLedge(at.dataset.ledge);
+    }
   }
 
-  measure(); addEventListener('resize', measure); refresh(true);
+  measure(); refresh(true);
+  // El lugar libre cambia con el ancho, la tipografía y las imágenes.
+  let later = 0; new ResizeObserver(() => { clearTimeout(later); later = setTimeout(() => { measure(); refresh(false); }, 120); }).observe(document.querySelector('#app'));
+  document.fonts?.ready.then(() => refresh(false));
   let last = performance.now();
   requestAnimationFrame(function loop(now) { requestAnimationFrame(loop); const dt = clamp((now - last) / 1000, 0, .05); last = now; step(dt); });
   return { refresh, act() { if (!move) character.play(at.dataset.ledge); } };
