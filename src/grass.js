@@ -50,7 +50,7 @@ export async function createGrass({ back, front, reduced, where }) {
     }
     // Sombra de apoyo: larga cuando está acostado, chica cuando está parado.
     if (on) {
-      const half = (me.lying ? 60 : 26) * PX; far.save(); far.translate(mx - (me.lying ? 25 * PX : 0), my); far.scale(1, me.lying ? .1 : .16);
+      const low = me.low || 0, half = (26 + 34 * low) * PX; far.save(); far.translate(mx - 25 * PX * low, my); far.scale(1, .16 - .06 * low);
       const g = far.createRadialGradient(0, 0, half * .35, 0, 0, half); g.addColorStop(0, 'rgba(12,22,8,.55)'); g.addColorStop(1, 'rgba(12,22,8,0)');
       far.fillStyle = g; far.beginPath(); far.arc(0, 0, half, 0, 7); far.fill(); far.restore();
     }

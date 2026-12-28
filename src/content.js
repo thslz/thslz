@@ -3,6 +3,19 @@ export const post = id => `https://x.com/toalvarez/status/${id}`;
 export const links = { x: 'https://x.com/toalvarez', linkedin: 'https://www.linkedin.com/in/tobias-alvarez', mail: 'mailto:' + ['toalvarez', 'mail.grokbot.com'].join('@') };
 export const place = { zone: 'America/Argentina/Buenos_Aires' };
 
+// Imágenes de la pared de proyectos personales: archivo, proporción y a qué proyecto de `side` pertenece.
+export const shots = [
+  ['side-cup', 0.800, 0],
+  ['side-ad', 1.777, 2],
+  ['side-orch', 1.000, 4],
+  ['side-chiqui', 2.056, 1],
+  ['side-banker', 1.777, 3],
+  ['side-trophy', 0.813, 0],
+  ['side-orch-app', 0.679, 4],
+  ['side-window', 1.777, 3],
+  ['side-team', 1.756, 1],
+  ['side-orch-desk', 1.777, 4],
+];
 export const text = {
   es: {
     title: 'Tobias, Brand Specialist', skip: 'Saltar al contenido', tabs: ['Trabajo', 'Personal'],
@@ -28,16 +41,18 @@ export const text = {
       { id: 'tgv', name: 'TGV', role: 'Analista de marketing', when: '2019 – 2022', where: 'Argentina', roles: [['', 'jul. 2019 – ene. 2022', 'Marketing para una empresa de software y consultoría, partner de Microsoft, Oracle, SAP e IBM.']] } ] },
     school: { title: 'Estudios', items: [{ id: 'uade', name: 'UADE', role: 'Licenciatura en Marketing', when: '2017 – 2021' }] },
     next: { title: 'Lo que sigue', body: 'Quiero ayudar a que Buenos Aires y Latinoamérica sean uno de los polos mundiales de la IA, como Lemon ayudó a que lo fueran en cripto.' },
-    base: 'Vivo en Buenos Aires · Abierto a mudarme (NYC / SF)',
-    side: { title: 'Proyectos personales', hint: 'Elegí uno, o', shuffle: 'Sorpresa', back: 'Volver', see: 'Ver en X', items: [
-      { name: 'La app del torneo', text: 'Una mini-app para seguir el torneo de fútbol interno de Lemon: equipos, fixture y goleadores.', post: '2102488546158236130', image: 'cup' },
-      { name: 'Chiqui Calculator', text: 'Simula 20.000 veces lo que queda del campeonato argentino y te dice qué resultados necesita tu equipo.', post: '2117717741947814317', image: 'chiqui' },
-      { name: 'This is not a bank', text: 'Mi aviso para el concurso de ElevenLabs. Voz, jingle y video hechos con IA.', post: '2116196177641140344', image: 'ad' } ] },
+    base: 'Vivo en Buenos Aires',
+    side: { title: 'Proyectos personales', see: 'Ver en X', close: 'Cerrar', open: 'Abrir', items: [
+      { name: 'La app del torneo', text: 'Una mini-app para seguir el torneo de fútbol interno de Lemon: equipos, fixture y goleadores.', post: '2102488546158236130' },
+      { name: 'Chiqui Calculator', text: 'Simula 20.000 veces lo que queda del campeonato argentino y te dice qué resultados necesita tu equipo.', post: '2117717741947814317' },
+      { name: 'This is not a bank', text: 'Mi aviso para el concurso de ElevenLabs. Voz, jingle y video hechos con IA.', post: '2116196177641140344' },
+      { name: 'El banquero', text: 'Un corto armado desde Claude, con Seedance para la imagen y ElevenLabs para todo el audio.', post: '2115562224592773256' },
+      { name: 'Orch', text: 'App para controlar gastos. Segundo puesto en la categoría v0 de Aleph Hackathon 2025.', post: '1962548203057737947' } ] },
     daily: {
       intro: ['El mismo Tobias, fuera del trabajo.', 'De dónde vengo y qué construyo por mi cuenta.'],
       parts: [
         { lead: 'Cómo llegué hasta acá.', body: ['Estudié Marketing en UADE y en 2019 empecé como analista en TGV, una empresa de software.', 'En paralelo me metí en cripto: redes en Binfinity, un exchange de Tokio, y después marketing en Gate.io, las dos en remoto. En 2022 entré al equipo de comunidad de Lemon y desde 2025 trabajo en la marca.'], photos: [['talk', 'Tobias dando una charla en Tierra del Fuego'], ['van', 'La combi de la comunidad de Lemon camino a Mendoza']] }, ] },
-    acts: { dance: 'Hacer que baile', juggle: 'Hacer que haga jueguitos', laptop: 'Hacer que use la notebook', lie: 'Hacer que se levante y baile' },
+    acts: { dance: 'Hacer que baile', walk: 'Hacer que baile', juggle: 'Hacer que haga jueguitos', laptop: 'Hacer que use la notebook', lie: 'Hacer que se levante y baile' },
   },
   en: {
     title: 'Tobias, Brand Specialist', skip: 'Skip to content', tabs: ['Work', 'Daily'],
@@ -63,15 +78,17 @@ export const text = {
       { id: 'tgv', name: 'TGV', role: 'Marketing Analyst', when: '2019 – 2022', where: 'Argentina', roles: [['', 'Jul 2019 – Jan 2022', 'Marketing for a software and consulting company, partner of Microsoft, Oracle, SAP and IBM.']] } ] },
     school: { title: 'Education', items: [{ id: 'uade', name: 'UADE', role: 'Bachelor’s degree in Marketing', when: '2017 – 2021' }] },
     next: { title: 'What’s next', body: 'I want to help make Buenos Aires and Latin America one of the world’s hubs for AI, the way Lemon helped do it for crypto.' },
-    base: 'Based in Buenos Aires · Open to relocation (NYC / SF)',
-    side: { title: 'Side projects', hint: 'Pick one, or', shuffle: 'Surprise me', back: 'Back', see: 'See on X', items: [
-      { name: 'The tournament app', text: 'A mini-app to follow Lemon’s internal football tournament: teams, fixtures and top scorers.', post: '2102488546158236130', image: 'cup' },
-      { name: 'Chiqui Calculator', text: 'Simulates the rest of the Argentine football season 20,000 times and tells you which results your team needs.', post: '2117717741947814317', image: 'chiqui' },
-      { name: 'This is not a bank', text: 'My entry for the ElevenLabs ad contest. Voice, jingle and video made with AI.', post: '2116196177641140344', image: 'ad' } ] },
+    base: 'Based in Buenos Aires',
+    side: { title: 'Side projects', see: 'See on X', close: 'Close', open: 'Open', items: [
+      { name: 'The tournament app', text: 'A mini-app to follow Lemon’s internal football tournament: teams, fixtures and top scorers.', post: '2102488546158236130' },
+      { name: 'Chiqui Calculator', text: 'Simulates the rest of the Argentine football season 20,000 times and tells you which results your team needs.', post: '2117717741947814317' },
+      { name: 'This is not a bank', text: 'My entry for the ElevenLabs ad contest. Voice, jingle and video made with AI.', post: '2116196177641140344' },
+      { name: 'The banker', text: 'A short film made from Claude, with Seedance for the picture and ElevenLabs for all the audio.', post: '2115562224592773256' },
+      { name: 'Orch', text: 'A spend tracking app. Second place in the v0 track at Aleph Hackathon 2025.', post: '1962548203057737947' } ] },
     daily: {
       intro: ['Same Tobias, off the clock.', 'Where I come from, and what I build on my own.'],
       parts: [
         { lead: 'How I got here.', body: ['I studied Marketing at UADE and started out in 2019 as an analyst at TGV, a software company.', 'Crypto came in parallel: social media at Binfinity, an exchange in Tokyo, then marketing at Gate.io, both remote. In 2022 I joined the community team at Lemon, and since 2025 I work on the brand.'], photos: [['talk', 'Tobias giving a talk in Tierra del Fuego'], ['van', 'The Lemon community van on its way to Mendoza']] }, ] },
-    acts: { dance: 'Make him dance', juggle: 'Make him juggle the ball', laptop: 'Make him use the laptop', lie: 'Make him get up and dance' },
+    acts: { dance: 'Make him dance', walk: 'Make him dance', juggle: 'Make him juggle the ball', laptop: 'Make him use the laptop', lie: 'Make him get up and dance' },
   },
 };

@@ -4,7 +4,7 @@ import { FRAME } from './character.js';
 // Entre pisos no cae: salta si está cerca, si está lejos baja con paraguas, y sube con un globo.
 const TOP = 64, WINDUP = .2, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-export function createRoamer({ character, el, reduced, sound, onLedge }) {
+export function createRoamer({ character, el, reduced, sound, pace, onLedge }) {
   let ledges = [], H = 0, unit = 0, size = 1, at = null, x = 0, y = 0, dir = 0, aim = 0, wait = 1.5;
   let move = null, vy = 0, vx = 0; // move: { kind, t, x0, y0 }
 
@@ -12,21 +12,23 @@ export function createRoamer({ character, el, reduced, sound, onLedge }) {
     H = 120; unit = H * 1.2 / FRAME.height; // se dibuja al tamaño máximo y se achica
     el.style.width = FRAME.w * unit + 'px'; el.style.height = FRAME.h * unit + 'px';
   }
-  const wanted = l => innerWidth < 700 ? .84 : +(l.dataset.size || 1);
+  const wanted = l => (l.dataset.ledge === 'walk' ? 1.75 : 1) * (innerWidth < 700 ? .84 : 1);
   // Mide qué parte de cada piso tiene lugar vacío para el cuerpo: nunca se para delante de textos, botones ni imágenes.
   const free = new Map(), edgeOf = (l, r) => l.dataset.edge === 'bottom' ? r.bottom : r.top;
   function survey() {
-    const app = document.querySelector('#app'), solid = [...app.querySelectorAll('button, a, .shot, .desk, .photos > div')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect());
+    const app = document.querySelector('#app'), solid = [...app.querySelectorAll('button:not(.wall button), a, .photos > div')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect());
     const words = document.createTreeWalker(app, NodeFilter.SHOW_TEXT), range = document.createRange();
     while (words.nextNode()) if (words.currentNode.data.trim() && words.currentNode.parentElement.offsetParent) { range.selectNodeContents(words.currentNode); if (!words.currentNode.parentElement.closest('[inert]')) solid.push(...range.getClientRects()); }
     free.clear();
     for (const l of document.querySelectorAll('[data-ledge]')) {
       if (!l.offsetParent) continue;
       const r = l.getBoundingClientRect(), y = edgeOf(l, r), tall = H * wanted(l) * .97, pad = H * wanted(l) * (l.dataset.ledge === 'lie' ? .42 : .3);
+      if (l.dataset.ledge === 'walk') { free.set(l, { a: r.width / 2, b: r.width / 2 }); continue; } // camina en el medio, delante de la pared
       let from = r.left, best = [0, 0];
       const blocks = solid.filter(q => q.width > 1 && q.bottom > y - tall && q.top < y - 2 && q.right > r.left && q.left < r.right).sort((p, q) => p.left - q.left);
       for (const q of [...blocks, { left: r.right, right: r.right }]) { if (q.left - from > best[1] - best[0]) best = [from, q.left]; from = Math.max(from, q.right); }
       if ('home' in l.dataset) best[1] = best[0] + pad * 2; // en la portada queda alineado con el nombre
+      if ('end' in l.dataset) best[0] = Math.max(best[0], best[1] - pad * 2); // en los casos, siempre contra el borde derecho
       if (l.dataset.ledge === 'lie') { const mid = (best[0] + best[1]) / 2; best = [mid - pad, mid + pad]; } // en la cima, entre el nombre y las redes
       if (best[1] - best[0] >= pad * 2 - 1) free.set(l, { a: best[0] + pad - r.left, b: best[1] - pad - r.left });
     }
@@ -118,6 +120,12 @@ export function createRoamer({ character, el, reduced, sound, onLedge }) {
       else if (character.mode === 'up' && encore) { encore = false; character.play('dance'); }
       else { character.play('idle'); wait = down() ? 0 : calm(); }
     }
+    // Delante de la pared camina al ritmo de las imágenes.
+    if (at.dataset.ledge === 'walk') {
+      const v = reduced ? 0 : pace(); x += (s.a - x) * (1 - Math.exp(-6 * dt)); dir = character.mode === 'walk' ? Math.sign(v) : 0;
+      if (character.mode === 'idle' && v) character.play('walk'); else if (character.mode === 'walk' && !v) character.play('idle');
+      return;
+    }
     // En el pie de página se acuesta a descansar.
     if (down() && character.mode === 'idle' && !reduced) { if ((wait -= dt) < 0) character.play('lie'); return; }
     if (character.mode === 'idle' && !reduced && (wait -= dt) < 0) { aim = clamp(x + rand(-H, H), s.a, s.b); wait = calm(); if (Math.abs(aim - x) > H * .3) character.play('walk'); }
@@ -135,7 +143,7 @@ export function createRoamer({ character, el, reduced, sound, onLedge }) {
     size += (wanted(at) / 1.2 - size) * (1 - Math.exp(-4 * dt));
     const w = unit * size;
     el.style.transform = `translate3d(${x - FRAME.w * w / 2}px,${y - (FRAME.h - FRAME.floor) * w}px,0) scale(${size})`;
-    character.step(dt, dir, reduced);
+    character.step(dt * (!move && at.dataset.ledge === 'walk' && character.mode === 'walk' ? clamp(Math.abs(pace()) / 150, .55, 1.7) : 1), dir, reduced);
   }
   function refresh(enter) {
     const i = ledges.indexOf(at); survey();
@@ -158,9 +166,9 @@ export function createRoamer({ character, el, reduced, sound, onLedge }) {
   document.fonts?.ready.then(() => refresh(false));
   let last = performance.now();
   requestAnimationFrame(function loop(now) { requestAnimationFrame(loop); const dt = clamp((now - last) / 1000, 0, .05); last = now; step(dt); });
-  return { refresh, where: () => ({ x, y: y - scrollY, ground: !move, lying: ['rest', 'lie'].includes(character.mode) }), act() { // mientras hace algo, otro toque no lo reinicia
+  return { refresh, where: () => ({ x, y: y - scrollY, ground: !move, low: character.low }), busy: () => !move && at?.dataset.ledge === 'walk' && character.mode === 'dance', act() { // mientras hace algo, otro toque no lo reinicia
     if (!move && character.mode === 'rest') { encore = true; character.play('up'); return true; }
     if (move || down() || !['idle', 'walk'].includes(character.mode)) return false;
-    character.play(at.dataset.ledge); return true;
+    character.play(at.dataset.ledge === 'walk' ? 'dance' : at.dataset.ledge); return true;
   } };
 }

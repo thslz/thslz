@@ -29,6 +29,11 @@ export async function createCharacter(canvas) {
   }
   return {
     get mode() { return name; },
+    // Cuánto de acostado está, de 0 a 1: recién empieza cuando el cuerpo baja al piso y termina cuando apoya la espalda.
+    get low() {
+      if (name === 'rest') return 1; if (name !== 'lie' && name !== 'up') return 0;
+      const i = frame()[1], k = Math.min(1, Math.max(0, (i - 26) / 14)); return k * k * (3 - 2 * k);
+    },
     get done() { return ONCE.includes(name) && t >= length(name); },
     play(mode) { if (mode !== name || ONCE.includes(mode)) { name = mode; t = 0; jump = 0; } },
     face(right) { mirror = right; }, // los videos miran a la izquierda

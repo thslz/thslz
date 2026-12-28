@@ -1,10 +1,10 @@
 import '@fontsource-variable/geist/wght.css';
 import '@fontsource/pixelify-sans/latin-500.css';
 import './style.css';
-import { text, links, place, post } from './content.js';
+import { text, links, place, post, shots } from './content.js';
 import { ui } from './icons.js';
 import { logo } from './logos.js';
-import { objects } from './objects.js';
+import { createWall } from './wall.js';
 import { sound } from './sound.js';
 import { createCharacter } from './character.js';
 import { createRoamer } from './roamer.js';
@@ -22,6 +22,7 @@ const media = Object.fromEntries(Object.entries(import.meta.glob('./media/*.webp
 const photo = (id, alt = '') => `<img src="${media[id]}" alt="${alt}" loading="lazy" decoding="async">`;
 // data-ledge: bordes superiores donde se puede parar el personaje, y qué hace ahí.
 const social = () => ['X', 'LinkedIn', 'Mail'].map(n => `<a class="link" href="${links[n.toLowerCase()]}">${n}</a>`).join('<span aria-hidden="true">/</span>');
+const COPIES = 4; // alcanza para pantallas de hasta 6.000 px
 function view(t) {
   let n = 0; // cada palabra aparece un poco después de la anterior
   const words = s => s.split(' ').map(w => `<span class="w" style="--i:${n++}">${w}</span>`).join(' ');
@@ -41,7 +42,7 @@ function view(t) {
     <div class="who"><h1>Tobias</h1><span aria-hidden="true">/</span>${social()}<time></time></div>
     <p>${words(t.about.start)} <span class="swap w" style="--i:${n++}">${t.about.words.map((w, i) => `<i${i ? ' aria-hidden="true"' : ' class="on"'}>${[...w].map((c, k) => `<b style="--k:${k}">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</i>`).join('')}</span></p>
     ${t.about.rest.map(p => `<p>${words(p)}</p>`).join('')}<p class="base">${words(t.base)}</p></header>
-  ${ch('work', t.work.title, `<ul class="works">${t.work.items.map((p, i) => `<li><h3 class="name">${p.name}</h3><span class="kind">${p.kind}</span><dl${i ? ' data-ledge="juggle" data-size=".84"' : ''}>${p.story.map((s, k) => `<div><dt>${t.work.labels[k]}</dt><dd>${s}</dd></div>`).join('')}</dl><div class="tiles">${p.links.map(([n, id, img]) => `<a href="${post(id)}" target="_blank" rel="noopener">${photo(img)}<span>${n.replace(/\S+$/, w => `<span class="keep">${w}${ui.out}</span>`)}</span></a>`).join('')}</div></li>`).join('')}</ul>`, 'laptop')}
+  ${ch('work', t.work.title, `<ul class="works">${t.work.items.map((p, i) => `<li><div class="case" data-ledge="${['laptop', 'juggle', 'dance'][i]}" data-edge="bottom" data-end><h3 class="name">${p.name}</h3><span class="kind">${p.kind}</span></div><dl>${p.story.map((s, k) => `<div><dt>${t.work.labels[k]}</dt><dd>${s}</dd></div>`).join('')}</dl><div class="tiles">${p.links.map(([n, id, img]) => `<a href="${post(id)}" target="_blank" rel="noopener">${photo(img)}<span>${n.replace(/\S+$/, w => `<span class="keep">${w}${ui.out}</span>`)}</span></a>`).join('')}</div></li>`).join('')}</ul>`)}
   ${ch('best', t.best.title, `<ul class="best">${t.best.items.map(([s, y, id]) => `<li><p>${s}</p>${out(y, id)}</li>`).join('')}</ul>`, 'dance')}
   ${ch('jobs', t.jobs.title, `<ul>${t.jobs.items.map(job).join('')}</ul>`, 'laptop')}
   ${ch('school', t.school.title, `<ul>${t.school.items.map(o => `<li class="job">${head(o)}</li>`).join('')}</ul>`, 'juggle')}
@@ -49,11 +50,9 @@ function view(t) {
 </main>
 <main class="col" id="daily" role="tabpanel" aria-labelledby="tab1" ${tab ? '' : 'hidden'}>
   <h1 class="say"><b>${t.daily.intro[0]}</b> ${t.daily.intro[1]}</h1>
+  ${ch('side', t.side.title, `<div class="walk" data-ledge="walk" data-edge="bottom"><div class="wall" data-copies="${COPIES}"><div class="track">${Array.from({ length: COPIES }, (_, c) => shots.map(([id, ratio, k]) => `<button type="button" data-k="${k}" data-id="${id}" style="aspect-ratio:${ratio}" ${c ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${t.side.open} ${t.side.items[k].name}"`}>${photo(id)}</button>`).join('')).join('')}</div></div></div>`)}
   ${t.daily.parts.map((p, i) => `<section class="part"><p class="say"><b>${p.lead}</b> ${p.body[0]}</p>${p.body.slice(1).map(b => `<p class="say">${b}</p>`).join('')}
   <div class="photos">${p.photos.map(([id, alt], k) => `<div${k ? ` data-ledge="${['dance', 'laptop', 'juggle'][i]}"` : ''}>${photo(id, alt)}</div>`).join('')}</div></section>`).join('')}
-  ${ch('side', t.side.title, `<div class="desk" data-ledge="laptop">${t.side.items.map((o, i) => `<button class="obj" type="button" aria-label="${o.name}">${objects[i]}</button>`).join('')}
-    <div class="pick">${t.side.hint} <button class="link line" id="shuffle" type="button">${t.side.shuffle}</button></div>
-    <div class="pic"></div><div class="info" aria-live="polite"><h3></h3><p></p><div class="see"><a class="link line" target="_blank" rel="noopener">${t.side.see}${ui.out}</a><button class="link line" id="back" type="button">${t.side.back}</button></div></div></div>`)}
 </main>
 <footer class="col"><span class="name">Tobias</span><div>${social()}</div></footer><div class="hill col" data-ledge="lie"></div>`;
 }
@@ -72,12 +71,18 @@ function render() {
     const on = b.getAttribute('aria-expanded') !== 'true', fold = b.nextElementSibling;
     b.setAttribute('aria-expanded', on); fold.inert = !on; sound.play('tap');
   });
-  const desk = $('.desk'), objs = $$('.obj');
-  const open = i => { desk.classList.add('open'); objs.forEach((o, k) => o.classList.toggle('on', k === i)); $('.pic').innerHTML = photo(t.side.items[i].image); $('.info h3').textContent = t.side.items[i].name; $('.info p').textContent = t.side.items[i].text; $('.info a').href = post(t.side.items[i].post); sound.play('tap'); };
-  objs.forEach((o, i) => o.onclick = () => { open(i); $('#back').focus({ preventScroll: true }); });
-  $('#shuffle').onclick = () => { open(Math.random() * objs.length | 0); $('#back').focus({ preventScroll: true }); };
-  $('#back').onclick = () => { desk.classList.remove('open'); $('#shuffle').focus({ preventScroll: true }); };
+  wall.mount($('.wall'));
+  $$('.wall button').forEach(b => b.onclick = () => zoom(b, t.side));
   clock(); roamer?.refresh(false);
+}
+// Al tocar una imagen de la pared se ve grande, con qué es y el enlace al posteo.
+function zoom(from, t) {
+  const o = t.items[from.dataset.k], el = document.createElement('div'); sound.play('tap');
+  el.className = 'zoom'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', o.name);
+  el.innerHTML = `${photo(from.dataset.id)}<div><h3>${o.name}</h3><p>${o.text}</p><p class="see"><a class="link line" href="${post(o.post)}" target="_blank" rel="noopener">${t.see}${ui.out}</a><button class="link line" type="button">${t.close}</button></p></div>`;
+  const close = () => { el.remove(); $('#app').inert = false; removeEventListener('keydown', key); from.focus({ preventScroll: true }); }, key = e => { if (e.key === 'Escape') close(); };
+  el.onclick = e => { if (!e.target.closest('a')) close(); }; addEventListener('keydown', key);
+  document.body.append(el); $('#app').inert = true; el.querySelector('button').focus({ preventScroll: true });
 }
 function show(i) {
   if (i === tab) return; tab = i;
@@ -87,16 +92,16 @@ function show(i) {
   scrollTo({ top: 0, behavior: 'instant' }); roamer?.refresh(true);
 }
 function paint() { const b = $('#theme'); b.setAttribute('aria-pressed', isDark()); b.innerHTML = isDark() ? ui.sun : ui.moon; }
-function clock() { const el = $('.who time'); if (el) el.textContent = `${new Date().toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', timeZone: place.zone })} ART`; }
+function clock() { const el = $('.who time'); if (el) el.innerHTML = `${new Date().toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', timeZone: place.zone })}<span> ART</span>`; }
 setInterval(clock, 20000);
 // La palabra escrita a mano del comienzo va cambiando.
 if (!reduced) setInterval(() => { const w = $$('.swap i'), k = w.findIndex(e => e.classList.contains('on')); w.forEach((e, i) => { e.classList.toggle('on', i === (k + 1) % w.length); e.classList.toggle('off', i === k); }); }, 2600);
 
-
+const wall = createWall({ reduced, paused: () => !!$('.zoom') || roamer?.busy() });
 render();
 const poke = $('#poke');
 createCharacter($('#me canvas')).then(character => {
-  roamer = createRoamer({ character, el: $('#me'), reduced, sound, onLedge: a => poke.setAttribute('aria-label', text[lang].acts[a]) });
+  roamer = createRoamer({ character, el: $('#me'), reduced, sound, pace: wall.speed, onLedge: a => poke.setAttribute('aria-label', text[lang].acts[a]) });
   poke.onclick = () => { if (roamer.act()) sound.play('tap'); };
 }).catch(e => { console.warn('El sitio sigue sin personaje.', e); root.classList.add('no-me'); });
 createCursor();
