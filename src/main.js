@@ -7,12 +7,14 @@ import { sound } from './sound.js';
 import { createCharacter } from './character.js';
 import { createRoamer } from './roamer.js';
 
+const portraits = Object.values(import.meta.glob('./faces/*.webp', { eager: true, query: '?url', import: 'default' }));
+
 const $ = (s, el = document) => el.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, sysDark = matchMedia('(prefers-color-scheme: dark)');
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
 let lang = store.get('lang') === 'en' ? 'en' : 'es', tab = location.hash === '#personal' ? 1 : 0;
-let character = null, roamer = null, portraits = [];
+let roamer = null;
 
 const mock = '<span class="mock"><i class="top"><i></i><i></i><i></i><i></i></i><i class="big"></i><span class="low"><i></i><i></i><i></i></span></span>';
 // data-ledge: bordes superiores donde se puede parar el personaje, y qué hace ahí.
@@ -72,21 +74,13 @@ function show(i) {
   scrollTo({ top: 0, behavior: 'instant' }); roamer?.refresh(true);
 }
 const faces = () => $$('[data-face]').forEach(f => { if (portraits[f.dataset.face]) f.style.backgroundImage = `url(${portraits[f.dataset.face]})`; });
-function paint() { const b = $('#theme'); b.setAttribute('aria-pressed', isDark()); b.innerHTML = isDark() ? ui.sun : ui.moon; character?.dark(isDark()); }
+function paint() { const b = $('#theme'); b.setAttribute('aria-pressed', isDark()); b.innerHTML = isDark() ? ui.sun : ui.moon; }
 function clock() { const el = $('footer time'); if (el) el.textContent = `${new Date().toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', timeZone: place.zone })} / ${place[lang]}`; }
 setInterval(clock, 20000); sysDark.addEventListener('change', paint);
 
 render();
 const poke = $('#poke');
-try {
-  character = createCharacter($('#me canvas'));
-  portraits = [[.35, 0], [-.45, -.1], [.1, .22], [.5, -.12]].map(p => character.portrait(...p)); faces();
+createCharacter($('#me canvas')).then(character => {
   roamer = createRoamer({ character, el: $('#me'), reduced, sound, onLedge: a => poke.setAttribute('aria-label', text[lang].acts[a]) });
-  character.dark(isDark());
   poke.onclick = () => { roamer.act(); sound.play('tap'); };
-} catch (e) { console.warn('Sin WebGL, el sitio sigue sin personaje.', e); root.classList.add('no3d'); }
-addEventListener('pointermove', e => {
-  if (e.pointerType !== 'mouse') return;
-  const r = poke.getBoundingClientRect(), clamp = v => Math.max(-1, Math.min(1, v));
-  character?.look(clamp((e.clientX - r.left - r.width / 2) / innerWidth * 2), clamp((e.clientY - r.top) / innerHeight * 2));
-});
+}).catch(e => { console.warn('El sitio sigue sin personaje.', e); root.classList.add('no-me'); });
