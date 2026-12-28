@@ -37,7 +37,7 @@ export function createWall({ reduced }) {
       if (h > 6 && h >= w) { drag = null; return; } if (w < 6) return; drag.on = true; drag.x = e.clientX; drag.t = e.timeStamp; moved = true; return;
     }
     const dx = drag.x - e.clientX, dt = Math.max(1, e.timeStamp - drag.t) / 1000;
-    goal += dx * 1.2; fling += (dx * 1.2 / dt - fling) * .4; drag.x = e.clientX; drag.t = e.timeStamp;
+    goal += dx * 1.4; fling = clamp(fling + (dx * 1.7 / dt - fling) * .45, -5200, 5200); drag.x = e.clientX; drag.t = e.timeStamp;
   }, { passive: true });
   const drop = e => { if (drag && e.pointerId === drag.id) { if (e.type === 'pointercancel' || e.timeStamp - drag.t > 90) fling = 0; drag = null; } };
   addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
@@ -47,10 +47,10 @@ export function createWall({ reduced }) {
     requestAnimationFrame(step); const dt = Math.min((now - last) / 1000, .05); last = now;
     if (!dt || !seen()) { speed = 0; return; }
     const before = goal;
-    if (!drag?.on && fling) { goal += fling * dt; fling *= Math.pow(.05, dt); if (Math.abs(fling) < 20) fling = 0; }
+    if (!drag?.on && fling) { goal += fling * dt; fling *= Math.pow(.17, dt); if (Math.abs(fling) < 20) fling = 0; }
     const old = pos, soft = (k) => 1 - Math.pow(1 - k, dt * 60);
     pos += (goal - pos) * soft(drag?.on ? .35 : .09); if (Math.abs(goal - pos) < .1 && goal === before) pos = goal;
-    const c = ((pos % loop) + loop) % loop, v = (pos - old) / dt; speed += (v - speed) * soft(.12); if (Math.abs(speed) < 4) speed = 0;
+    const c = ((pos % loop) + loop) % loop, v = (pos - old) / dt; speed += (v - speed) * soft(.22); if (Math.abs(speed) < 4) speed = 0;
     track.style.transform = `translate3d(${-c}px,0,0)`;
     const want = reduced ? 0 : clamp((Math.abs(v) - 70) / 420, 0, 1); bend += (want - bend) * soft(want > bend ? .15 : .035); if (bend < .002) bend = 0;
     if (!bend) { if (!flat) items.forEach(e => { e.style.transform = ''; }); flat = true; return; }

@@ -214,7 +214,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
     if (bots.on) bots.step(dt, quick() * (flee?.step === 'wait' ? .75 : flee && x > 0 ? clamp((bots.first - x) / (H * .62) - .45, .08, 1) : 1), chased ? spot(chased).floor : 0); // le pisan los talones, sin alcanzarlo
     const fx = FRAME.w * unit / 2, fy = (FRAME.h - FRAME.floor) * unit;
     el.style.transform = `translate3d(${x - fx * size}px,${y - fy * size}px,0) scale(${size})${swing ? ` translate(${fx}px,${fy - GRIP * unit}px) rotate(${swing}deg) translate(${-fx}px,${GRIP * unit - fy}px)` : ''}`;
-    character.step(dt * (v ? clamp(Math.abs(v) / 150, .55, 4.2) : 1), dir, reduced);
+    character.step(dt, dir, reduced, flee && v ? Math.max(500, v * 1.5) : v); // si lo persiguen, corre siempre
   }
   function refresh(enter, hello) {
     if (enter) { held = bump = flee = null; bots.stop(); }
