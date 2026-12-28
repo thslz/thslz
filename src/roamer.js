@@ -1,4 +1,5 @@
 import { FRAME, GRIP, PUNCH, DAILY } from './character.js';
+import { createBots } from './bots.js';
 
 // Mueve al personaje por la página, en coordenadas del documento: el scroll lo lleva pegado a su piso.
 // Entre pisos no cae: salta si está cerca, si está lejos baja con paraguas, y sube con un globo.
@@ -6,7 +7,7 @@ const TOP = 64, WINDUP = .2, rand = (a, b) => a + Math.random() * (b - a), clamp
 
 export function createRoamer({ character, el, reduced, sound, pace, block, onLedge, onHello }) {
   let ledges = [], H = 0, unit = 0, size = 1, at = null, x = 0, y = 0, dir = 0, aim = 0, wait = 1.5, soon = 0;
-  let move = null, vy = 0, vx = 0, held = null, swing = 0, spin = 0, back = false, seen = scrollY, rolled = 0, rush = 0, bump = null, toured = false; // move: { kind, t, x0, y0 }; held: dónde está el mouse mientras lo levantan de la campera; swing: balanceo, en grados
+  let move = null, vy = 0, vx = 0, held = null, swing = 0, spin = 0, back = false, seen = scrollY, rolled = 0, rush = 0, bump = null, toured = false, flee = null; const bots = createBots(el.parentElement); // move: { kind, t, x0, y0 }; held: dónde está el mouse mientras lo levantan de la campera; swing: balanceo, en grados
 
   function measure() {
     H = 120; unit = H * 1.2 / FRAME.height; // se dibuja al tamaño máximo y se achica
@@ -78,9 +79,10 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
   // Mira siempre hacia el centro de la página, nunca hacia el margen.
   const down = () => at?.dataset.ledge === 'lie', look = px => character.face(!down() && px < innerWidth / 2), RISE = { lie: 'up', rest: 'up', up: 'up', sit: 'stand', read: 'stand', stand: 'stand' }, lying = () => character.mode in RISE && !(character.mode === RISE[character.mode] && character.done);
   const doing = l => l.dataset.ledge === 'read' ? 'sit' : l.dataset.ledge; // para leer primero se sienta
-  let encore = false;
+  const able = l => doing(l) === 'bots' ? character.ready('walk') && !bots.on && !reduced : character.ready(doing(l));
+  let encore = false, chased = null; // chased: el borde por donde corren los bots
   function depart(l) {
-    const s = spot(l), dy = s.floor - y; at = l; bump = null; onLedge(l.dataset.ledge);
+    const s = spot(l), dy = s.floor - y; at = l; bump = null; if (flee) { flee = null; x = clamp(x, H * .4, innerWidth - H * .4); } onLedge(l.dataset.ledge);
     if (reduced) { y = s.floor; x = middle(s); look(x); character.play(down() ? 'rest' : 'idle'); return; }
     const up = dy < 0 && dy < -H * 1.1;
     if (move && move.kind !== 'hop' && (dy < 0) !== (move.kind === 'rise')) { // cambió el sentido del scroll
@@ -93,7 +95,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
     character.play(kind); sound.play(kind === 'glide' || kind === 'rise' ? kind : 'hop');
   }
   const calm = () => rand(18, 36); // casi siempre está quieto
-  function arrive() { if (!down() && at.dataset.ledge !== 'map') toured = false; move = null; back = false; vx = vy = 0; dir = 0; wait = down() ? 0 : calm(); soon = ['laptop', 'read', 'juggle', ...DAILY].includes(at.dataset.ledge) ? .7 : 0; character.play('land'); sound.play('land'); }
+  function arrive() { if (!down() && at.dataset.ledge !== 'map') toured = false; move = null; back = false; vx = vy = 0; dir = 0; wait = down() ? 0 : calm(); soon = ['laptop', 'read', 'juggle', 'bots', ...DAILY].includes(at.dataset.ledge) ? .7 : 0; character.play('land'); sound.play('land'); }
 
   function travel(dt, s) {
     move.t += dt;
@@ -142,7 +144,26 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
     y = s.floor - bump.high * (1 - fall * fall);
     if (fall === 1) { bump = null; character.play('land'); sound.play('land'); }
   }
+  // En Construir con IA lo corren sus propios bots: se asusta, escapa por todo el borde y, cuando pasó el último, vuelve a su lugar por el otro lado.
+  const quick = () => clamp(innerWidth * .4, 250, 620);
+  function scare() { flee = { step: 'wait', t: 0, home: x, v: 0 }; chased = at; bots.start(innerWidth); }
+  function run(dt, s) {
+    y = s.floor; dir = 0; const f = flee; f.t += dt;
+    if (f.step === 'wait') { if (bots.first < Math.min(x + H * 2.1, innerWidth + 8)) { f.step = 'jump'; f.t = 0; character.play('hop'); sound.play('hop'); } return; }
+    if (f.step === 'jump') {
+      const k = Math.min(1, f.t / .34); character.hop(k); y -= H * .26 * 4 * k * (1 - k);
+      if (k === 1) { f.step = 'away'; character.play('walk'); } return;
+    }
+    dir = -1;
+    if (f.step === 'away') {
+      f.v += (quick() * 1.06 - f.v) * (1 - Math.exp(-9 * dt)); x -= f.v * dt;
+      if (x < -H * .6) { x = -H * .6; if (!bots.on) { f.step = 'back'; x = innerWidth + H * .6; } } return;
+    }
+    const left = x - f.home; f.v = Math.min(quick() * .8, Math.max(60, left * 4)); x -= Math.min(left, f.v * dt); // frena de a poco
+    if (x <= f.home + .5) { x = clamp(f.home, s.a, s.b); flee = null; dir = 0; look(x); character.play('idle'); wait = calm(); }
+  }
   function ground(dt, s) {
+    if (flee) return run(dt, s);
     if (bump) return jump(dt, s);
     y = s.floor;
     if (character.done) {
@@ -158,7 +179,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
       return;
     }
     // En Experiencia abre la compu y en Estudios se sienta a leer, apenas llega; en la portada saluda y solo baila si lo tocan.
-    if (soon && character.mode === 'idle' && !reduced && character.ready(doing(at)) && (soon -= dt) <= 0) { soon = 0; character.play(doing(at)); return; }
+    if (soon && character.mode === 'idle' && !reduced && able(at) && (soon -= dt) <= 0) { soon = 0; if (doing(at) === 'bots') scare(); else character.play(doing(at)); return; }
     // En el pie de página se acuesta a descansar.
     if (down() && character.mode === 'idle' && !reduced) { if ((wait -= dt) < 0) character.play('lie'); return; }
     if (character.mode === 'idle' && !reduced && (wait -= dt) < 0) { aim = clamp(x + rand(-H, H), s.a, s.b); wait = calm(); if (Math.abs(aim - x) > H * .3) character.play('walk'); }
@@ -189,14 +210,15 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
     el.dataset.mode = held ? 'held' : move ? move.kind : 'ground';
     size += (wanted() / 1.2 - size) * (1 - Math.exp(-4 * dt));
     // Debajo de la pared, cuanto más rápido pasan las imágenes más rápido corre, siempre derecho.
-    const v = !move && !held && at.dataset.ledge === 'walk' && character.mode === 'walk' ? pace() : 0;
+    const v = !move && !held && at.dataset.ledge === 'walk' && character.mode === 'walk' ? pace() : flee && !move ? flee.v : 0;
+    if (bots.on) bots.step(dt, quick() * (flee?.step === 'wait' ? .75 : flee && x > 0 ? clamp((bots.first - x) / (H * .62) - .45, .08, 1) : 1), chased ? spot(chased).floor : 0); // le pisan los talones, sin alcanzarlo
     const fx = FRAME.w * unit / 2, fy = (FRAME.h - FRAME.floor) * unit;
     el.style.transform = `translate3d(${x - fx * size}px,${y - fy * size}px,0) scale(${size})${swing ? ` translate(${fx}px,${fy - GRIP * unit}px) rotate(${swing}deg) translate(${-fx}px,${GRIP * unit - fy}px)` : ''}`;
     character.step(dt * (v ? clamp(Math.abs(v) / 150, .55, 4.2) : 1), dir, reduced);
   }
   function refresh(enter, hello) {
-    if (enter) held = bump = null;
-    const i = ledges.indexOf(at); survey();
+    if (enter) { held = bump = flee = null; bots.stop(); }
+    const i = ledges.indexOf(at); survey(); if (chased && !free.has(chased)) { chased = flee = null; bots.stop(); } // cambió el idioma o la solapa: ese borde ya no está
     ledges = [...free.keys()];
     ledges.sort((a, b) => spot(a).floor - spot(b).floor);
     if (enter || !at) {
@@ -207,7 +229,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
     } else {
       // Si cambió el lugar libre y quedó tapando algo, salta a donde haya; si no, sigue donde estaba.
       const l = free.has(at) ? at : ledges[clamp(i, 0, ledges.length - 1)], s = spot(l);
-      if (held) at = l; else if (!move && (x < s.a - 2 || x > s.b + 2)) depart(l); else at = l;
+      if (held) at = l; else if (!move && !flee && (x < s.a - 2 || x > s.b + 2)) depart(l); else at = l;
       onLedge(at.dataset.ledge);
     }
   }
@@ -220,7 +242,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
   requestAnimationFrame(function loop(now) { requestAnimationFrame(loop); const dt = clamp((now - last) / 1000, 0, .05); last = now; step(dt); });
   return { refresh, where: () => ({ x, y: y - scrollY, ground: !move && !held, low: character.low }), lift(px, py) {
     if (!at || held) return false;
-    held = { x: px, y: py }; move = bump = null; soon = 0; encore = false; dir = 0; vx = vy = 0; onLedge(at.dataset.ledge, true); character.play('held'); sound.play('hop'); return true;
+    held = { x: px, y: py }; move = bump = flee = null; soon = 0; encore = false; dir = 0; vx = vy = 0; onLedge(at.dataset.ledge, true); character.play('held'); sound.play('hop'); return true;
   }, carry(px, py) { if (held) { held.x = px; held.y = py; } }, release() {
     if (!held) return; held = null; vx = vy = 0; back = true; const s = spot(at), dy = s.floor - y; depart(at); // vuelve con paraguas o con globo
     if (!reduced && dy >= 0 && dy < H * 3 && Math.abs(aim - x) < H * 2) { move = { kind: 'hop', t: .31, x0: x, y0: y, drop: true }; character.play('hop'); } // si está cerca, cae ahí nomás
@@ -231,7 +253,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
       if (bump || held || reduced) return false;
       bump = { t: -WINDUP * .6, hit: false, high: clamp(spot(at).screen - PUNCH.tall * unit * size - block(fist()).bottom, H * .1, H * .8) }; character.play('hop'); character.hop(-.6); return true;
     }
-    if (move || down() || !['idle', 'walk'].includes(character.mode) || !character.ready(doing(at))) return false;
-    soon = 0; character.play(doing(at)); return true;
+    if (move || down() || flee || !['idle', 'walk'].includes(character.mode) || !able(at)) return false;
+    soon = 0; if (doing(at) === 'bots') scare(); else character.play(doing(at)); return true;
   } };
 }

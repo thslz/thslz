@@ -50,7 +50,7 @@ function view(t) {
 </main>
 <main class="col" id="daily" role="tabpanel" aria-labelledby="tab1" ${tab ? '' : 'hidden'}>
   <header class="open" data-ledge="dance" data-edge="bottom" data-end data-intro><h1>${t.daily.title}</h1>${t.daily.intro.map(b => `<p class="say">${b}</p>`).join('')}</header>
-  ${/* se para al final de cada tema y hace algo de ese tema: celular, moneda, robotito, pelota, dados, mapa */ t.daily.parts.map((p, i) => ch(`part${i}`, p.lead, p.body.map(b => `<p class="say">${b}</p>`).join(''), ['phone', 'coin', 'robot', 'juggle', 'dice', 'map'][i], 'bottom')).join('')}
+  ${/* se para al final de cada tema y hace algo de ese tema: celular, moneda, los bots que lo corren, pelota, dados, mapa */ t.daily.parts.map((p, i) => ch(`part${i}`, p.lead, p.body.map(b => `<p class="say">${b}</p>`).join(''), ['phone', 'coin', 'bots', 'juggle', 'dice', 'map'][i], 'bottom')).join('')}
 </main>
 <footer class="col"><span class="name">Tobias</span><div>${social()}</div></footer><div class="hill col" data-ledge="lie"></div>`;
 }
@@ -88,7 +88,7 @@ function render() {
 function zoom(from, t, [id, , url, site], [name, when, about]) {
   const el = document.createElement('div'), out = (label, href) => `<a class="link line" href="${href}" target="_blank" rel="noopener">${label}${ui.out}</a>`; sound.play('tap');
   el.className = 'zoom'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', name);
-  el.innerHTML = `${photo(id)}<div><h3>${name} <span>${when}</span></h3><p>${about}</p><p class="see">${site ? out(t.site, site) : ''}${out(t.see, post(url))}<button class="link line" type="button">${t.close}</button></p></div>`;
+  el.innerHTML = `${photo(id)}<div><h3>${name} <span>${when}</span></h3><p>${about}</p><p class="see">${site ? out(t.site, site) : ''}${url ? out(t.see, post(url)) : ''}<button class="link line" type="button">${t.close}</button></p></div>`;
   const close = () => { el.remove(); $('#app').inert = false; removeEventListener('keydown', key); from.focus({ preventScroll: true }); }, key = e => { if (e.key === 'Escape') close(); };
   el.onclick = e => { if (!e.target.closest('a')) close(); }; addEventListener('keydown', key);
   document.body.append(el); $('#app').inert = true; el.querySelector('button').focus({ preventScroll: true });
