@@ -40,7 +40,8 @@ function view(t) {
 </div>
 <main class="col" id="content" role="tabpanel" aria-labelledby="tab0" ${tab ? 'hidden' : ''}>
   <header class="hello"><div class="stage" data-ledge="dance" data-edge="bottom" data-home></div>
-    <div class="who"><h1>Tobias</h1><span aria-hidden="true">/</span>${social()}<time></time></div>
+    <div class="who"><span class="reach">${t.about.reach}</span><span aria-hidden="true">/</span>${social()}<span class="clock"><span class="pulse" aria-hidden="true">${Array.from({ length: 25 }, (_, i) => Math.hypot(i % 5 - 2, Math.floor(i / 5) - 2)).map(d => `<i${d > 2.5 ? ' class="no"' : ` style="--d:${d.toFixed(2)}"`}></i>`).join('')}</span><time></time></span></div>
+    <h1>${t.about.name}</h1>
     <p>${words(t.about.hello)} <span class="keep">${words(t.about.start)} <span class="swap w" style="--i:${n++}">${t.about.words.map((w, i) => `<i${i ? ' aria-hidden="true"' : ' class="on"'}>${[...w].map((c, k) => `<b style="--k:${k}">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</i>`).join('')}</span></span></p>
     <ul class="points">${t.about.rest.map(p => `<li><span class="w" style="--i:${n}">${ui.point}</span><p>${words(p)}</p></li>`).join('')}</ul><p class="base">${words(t.base)}</p></header>
   ${ch('work', t.work.title, wall('work', t.work.items))}

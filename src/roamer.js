@@ -63,7 +63,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
       return seen(l) ? l : k > 0 && seen(stops[k - 1]) ? stops[k - 1] : stops.find(seen) || at;
     }
     if (ledges.length > 1 && scrollY + innerHeight > document.documentElement.scrollHeight - 48) return ledges[ledges.length - 1]; // al final descansa en el pie
-    if (home && i > 0 && spot(ledges[0]).screen > high + 40) return ledges[0]; // arriba de todo vuelve a la portada
+    if (home && i > 0 && spot(ledges[0]).screen > high + 16) return ledges[0]; // arriba de todo vuelve a la portada
     const wall = ledges.find(wide), w = wall && spot(wall).screen; // con el carrusel a la vista, siempre está ahí
     if (wall && (i || !home) && w > (at === wall ? high : TOP + H * 1.3) && w < innerHeight - 12) return wall;
     if (s < ((home && !i) || at === wall ? high : Math.max(high, innerHeight * .34))) {
