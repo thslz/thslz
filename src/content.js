@@ -8,7 +8,7 @@ export const walls = {
   work: [
     ['hi-lima', .95, '2125660072441442360'],
     ['hi-landing', 1.791, 'https://x.com/lemonapp_ar/status/2123127489270857915'],
-    ['hi-ipo', 1.894, '2123484373777367098'],
+    ['hi-ipo', 1.778, '2123484373777367098'],
     ['hi-chiqui', 2.056, '2117717741947814317', 'https://chiquicalculator.vercel.app'],
     ['hi-agent', 1.5, 'https://www.linkedin.com/feed/update/urn:li:share:7510772610339590144/'],
     ['hi-ad', 1.777, '2116196177641140344'],
