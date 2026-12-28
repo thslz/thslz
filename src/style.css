@@ -142,17 +142,23 @@ footer>div{color:var(--soft)}.keep{white-space:nowrap}
 
 @media(max-width:360px){.who{column-gap:5px}}
 
-/* Tres hitos con las mismas tarjetas que el carrusel, pero quietas. */
+/* Tres hitos: tarjetas blancas con una frase; el resto se ve al tocarlas. */
 #wins{padding-bottom:calc(var(--stand) + 32px)} /* le deja lugar a la copa en alto */
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-top:var(--s2)}
-.cards button{-webkit-tap-highlight-color:transparent;display:grid;gap:var(--s1);padding:0;border:0;background:none;cursor:pointer;color:var(--ink);font:500 14px/24px 'Geist Variable',Arial,sans-serif;text-align:left;white-space:nowrap}
-.cards img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:var(--tile)}
-.cards span{transition:color .2s ease-out}.cards button:hover span{color:var(--red)}
-.cards small{margin-top:4px;font-size:13px;line-height:20px;font-weight:400;color:var(--soft)}.cards em{font-style:normal;color:var(--ink)}
+.cards{--face:light-dark(#fff,#292929);display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-top:var(--s2)}
+.cards button{-webkit-tap-highlight-color:transparent;position:relative;display:flex;flex-direction:column;min-height:228px;padding:0 0 52px;overflow:hidden;border:0;border-radius:20px;background:var(--face);box-shadow:0 2px 10px #0000000d;color:var(--ink);font:500 16px/21px 'Geist Variable',Arial,sans-serif;text-align:left;cursor:pointer;transition:transform .25s ease-out,box-shadow .25s ease-out}
+.cards img{display:block;width:100%;aspect-ratio:1.35;object-fit:cover}
+.cards .icon{padding:20px 18px 0;color:var(--red)}.cards .icon svg{display:block;width:30px;height:30px}
+.cards .line{padding:12px 18px 0;text-wrap:pretty}.cards b{font-weight:500;color:var(--red)}
+.plus{position:absolute;right:14px;bottom:14px;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:light-dark(#ededed,#3d3d3d);color:var(--mid);transition:background .2s ease-out,color .2s ease-out}
+@media(hover:hover){.cards button:hover{transform:translateY(-3px);box-shadow:0 8px 22px #00000014}.cards button:hover .plus,.sheet .plus:hover{background:var(--main);color:#fff}}
+.sheet{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:24px;overflow:auto;background:light-dark(#f6f6f5b3,#111111b3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:veil .25s}@keyframes veil{from{opacity:0}}.sheet.out{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+.sheet>div{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(680px,100%);overflow:hidden;border-radius:24px;background:light-dark(#fff,#292929);box-shadow:0 16px 50px #0000002b;transform-origin:0 0}
+.sheet img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.sheet>div>div{align-self:center;padding:var(--s3) 28px}
+.sheet h3{font-size:20px;line-height:28px;font-weight:500;color:var(--ink)}.sheet p{margin-top:var(--s1);color:var(--mid);text-wrap:pretty}
+.sheet .plus{top:14px;bottom:auto;rotate:45deg;cursor:pointer}
 @media(max-width:600px){
-  .cards{grid-template-columns:1fr;gap:var(--s2)}
-  .cards button{grid-template-columns:104px 1fr;grid-template-rows:1fr 1fr;gap:0 var(--s2);font-size:16px}
-  .cards img{grid-row:1/3;grid-column:1}.cards span{align-self:end;grid-column:2;grid-row:1;white-space:normal}.cards small{grid-column:2;grid-row:2;margin-top:0}
+  .cards{display:flex;overflow-x:auto;margin-inline:-24px;padding:var(--s2) 24px 16px;scroll-snap-type:x mandatory;scroll-padding:24px;scrollbar-width:none}.cards::-webkit-scrollbar{display:none}
+  .cards button{flex:none;width:236px;min-height:200px;scroll-snap-align:start}
+  .sheet>div{grid-template-columns:1fr;max-width:400px}.sheet img{aspect-ratio:1.2}.sheet>div>div{padding:20px 22px 26px}.sheet .plus{background:#fffc;color:#171717}
 }
-@media(hover:hover){.cards img{filter:saturate(.62) contrast(.93);transition:filter .3s ease-out}.cards button:hover img,.cards button:focus-visible img{filter:none}}
 #content:not([hidden])~footer{padding-top:var(--s3)} /* el fondo cambia justo arriba del pie */

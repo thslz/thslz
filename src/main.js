@@ -46,7 +46,7 @@ function view(t) {
     <div class="who">${social()}${hour}</div></div></div>
     <p>${words(t.about.hello)} <span class="keep">${words(t.about.start)} <span class="swap w" style="--i:${n++}">${t.about.words.map((w, i) => `<i${i ? ' aria-hidden="true"' : ' class="on"'}>${[...w].map((c, k) => `<b style="--k:${k}">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</i>`).join('')}</span></span></p>
     <ul class="points">${t.about.rest.map(p => `<li><span class="w" style="--i:${n}">${ui.point}</span><p>${words(p)}</p></li>`).join('')}</ul><div class="place"><p class="base">${words(t.base)}</p>${hour}</div></header>
-  ${ch('wins', t.wins.title, `<div class="cards">${t.wins.items.map(([a, , where, stat], i) => `<button type="button" aria-label="${t.wall.open} ${a}"><span>${a}</span><img src="${media[wins[i]]}" alt="" width="480" height="480" decoding="async"><small>${where} · <em>${stat}</em></small></button>`).join('')}</div>`, 'trophy', 'bottom')}
+  ${ch('wins', t.wins.title, `<div class="cards">${t.wins.items.map(([, , line], i) => `<button type="button" aria-haspopup="dialog"><img src="${media[wins[i]]}" alt="" decoding="async"><span class="icon">${ui.wins[i]}</span><span class="line">${line.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</span><span class="plus">${ui.plus}</span></button>`).join('')}</div>`, 'trophy', 'bottom')}
   ${ch('work', t.work.title, wall('work', t.work.items))}
   ${ch('jobs', t.jobs.title, `<ul>${t.jobs.items.map(job).join('')}</ul>`, '')}
   ${ch('school', t.school.title, `<ul>${t.school.items.map(o => `<li class="job">${head(o)}</li>`).join('')}</ul><h2>${ui.point}${t.school.langs.title}</h2><ul>${t.school.langs.items.map(([id, a, b]) => `<li class="job">${logo(id, a)}<span class="who-where name">${a}</span><span class="when">${b}</span></li>`).join('')}</ul>`, 'laptop')}
@@ -85,7 +85,7 @@ function render() {
     const on = b.getAttribute('aria-expanded') !== 'true', fold = b.nextElementSibling;
     b.setAttribute('aria-expanded', on); fold.inert = !on; sound.play('tap');
   });
-  $$('.cards button').forEach((b, i) => { const [name, about] = t.wins.items[i]; b.onclick = () => zoom(b, t.wall, [wins[i]], [name, '', about]); });
+  $$('.cards button').forEach((b, i) => { b.onclick = () => card(b, t.wall, wins[i], t.wins.items[i]); });
   const w = $('.wall'); row.mount(w); w.onclick = e => { const b = e.target.closest('button'); if (b) zoom(b, t.wall, walls.work[b.dataset.k], t.work.items[b.dataset.k]); };
   clock(); roamer?.refresh(false);
 }
@@ -109,6 +109,20 @@ function zoom(from, t, [id, , url, site], [name, when, about]) {
   el.onclick = e => { if (!e.target.closest('a')) close(); }; addEventListener('keydown', key);
   big.style.visibility = 'hidden'; document.body.append(el); $('#app').inert = true;
   big.decode().catch(() => {}).then(() => { big.style.visibility = ''; if (closed) return; move(false); if (!reduced) thumb.style.visibility = 'hidden'; }); el.querySelector('button').focus({ preventScroll: true });
+}
+// Al tocar un hito, la tarjeta crece desde su lugar con la foto y el texto completo.
+function card(from, t, id, [name, about]) {
+  const el = document.createElement('div'); sound.play('tap'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', name);
+  el.innerHTML = `<div><img src="${media[id]}" alt=""><div><h3>${name}</h3><p>${about}</p></div><button class="plus" type="button" aria-label="${t.close}">${ui.plus}</button></div>`;
+  const box = el.firstChild, move = (back, done) => {
+    if (reduced) { done?.(); return; }
+    const a = from.getBoundingClientRect(), b = box.getBoundingClientRect(), small = { transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`, opacity: 0 }, full = { transform: 'none', opacity: 1 };
+    const go = box.animate(back ? [full, small] : [small, { opacity: 1, offset: .35 }, full], { duration: back ? 240 : 380, easing: 'cubic-bezier(.2,.8,.2,1)', fill: back ? 'forwards' : 'none' }); if (done) go.onfinish = done;
+  };
+  let closed = false;
+  const close = () => { if (closed) return; closed = true; $('#app').inert = false; removeEventListener('keydown', key); from.focus({ preventScroll: true }); el.classList.add('out'); move(true, () => el.remove()); }, key = e => { if (e.key === 'Escape') close(); };
+  el.onclick = e => { if (e.target === el || e.target.closest('button')) close(); }; addEventListener('keydown', key);
+  document.body.append(el); $('#app').inert = true; move(false); el.querySelector('button').focus({ preventScroll: true });
 }
 // Trabajo y personal son las dos caras de la misma hoja: al cambiar, la página gira como una moneda y de canto cambia el contenido.
 let angle = tab * 180, turning = 0, hero = null;
