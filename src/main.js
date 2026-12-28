@@ -51,7 +51,7 @@ function view(t) {
 <main class="col" id="daily" role="tabpanel" aria-labelledby="tab1" ${tab ? '' : 'hidden'}>
   <h1 class="say"><b>${t.daily.intro[0]}</b> ${t.daily.intro[1]}</h1>
   ${ch('side', t.side.title, wall('daily', t.side.items))}
-  ${t.daily.parts.map((p, i) => `<section class="part"><p class="say"><b>${p.lead}</b> ${p.body[0]}</p>${p.body.slice(1).map(b => `<p class="say">${b}</p>`).join('')}
+  ${t.daily.parts.map((p, i) => `<section class="chapter"><h2>${p.lead}</h2><p class="say">${p.body[0]}</p>${p.body.slice(1).map(b => `<p class="say">${b}</p>`).join('')}
   <div class="photos">${p.photos.map(([id, alt], k) => `<div${k ? ` data-ledge="${['dance', 'laptop', 'juggle'][i]}"` : ''}>${photo(id, alt)}</div>`).join('')}</div></section>`).join('')}
 </main>
 <footer class="col"><span class="name">Tobias</span><div>${social()}</div></footer><div class="hill col" data-ledge="lie"></div>`;

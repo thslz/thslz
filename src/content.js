@@ -69,7 +69,7 @@ export const text = {
     daily: {
       intro: ['El mismo Tobias, fuera de la oficina.', 'De dónde vengo y a dónde me llevó la comunidad.'],
       parts: [
-        { lead: 'Cómo llegué hasta acá.', body: ['Estudié Marketing en UADE y en 2019 empecé como analista en TGV, una empresa de software.', 'En paralelo me metí en cripto: redes en Binfinity, un exchange de Tokio, y después marketing en Gate.io, las dos en remoto. En 2022 entré al equipo de comunidad de Lemon y desde 2025 trabajo en la marca.'], photos: [['talk', 'Tobias dando una charla en Tierra del Fuego'], ['van', 'La combi de la comunidad de Lemon camino a Mendoza']] }, ] },
+        { lead: 'Cómo llegué hasta acá', body: ['Estudié Marketing en UADE y en 2019 empecé como analista en TGV, una empresa de software.', 'En paralelo me metí en cripto: redes en Binfinity, un exchange de Tokio, y después marketing en Gate.io, las dos en remoto. En 2022 entré al equipo de comunidad de Lemon y desde 2025 trabajo en la marca.'], photos: [['talk', 'Tobias dando una charla en Tierra del Fuego'], ['van', 'La combi de la comunidad de Lemon camino a Mendoza']] }, ] },
     acts: { dance: 'Hacer que baile', walk: 'Hacer que baile', juggle: 'Hacer que haga jueguitos', laptop: 'Hacer que use la notebook', lie: 'Hacer que se levante y baile' },
   },
   en: {
@@ -111,7 +111,7 @@ export const text = {
     daily: {
       intro: ['Same Tobias, out of the office.', 'Where I come from, and where the community has taken me.'],
       parts: [
-        { lead: 'How I got here.', body: ['I studied Marketing at UADE and started out in 2019 as an analyst at TGV, a software company.', 'Crypto came in parallel: social media at Binfinity, an exchange in Tokyo, then marketing at Gate.io, both remote. In 2022 I joined the community team at Lemon, and since 2025 I work on the brand.'], photos: [['talk', 'Tobias giving a talk in Tierra del Fuego'], ['van', 'The Lemon community van on its way to Mendoza']] }, ] },
+        { lead: 'How I got here', body: ['I studied Marketing at UADE and started out in 2019 as an analyst at TGV, a software company.', 'Crypto came in parallel: social media at Binfinity, an exchange in Tokyo, then marketing at Gate.io, both remote. In 2022 I joined the community team at Lemon, and since 2025 I work on the brand.'], photos: [['talk', 'Tobias giving a talk in Tierra del Fuego'], ['van', 'The Lemon community van on its way to Mendoza']] }, ] },
     acts: { dance: 'Make him dance', walk: 'Make him dance', juggle: 'Make him juggle the ball', laptop: 'Make him use the laptop', lie: 'Make him get up and dance' },
   },
 };
