@@ -5,7 +5,7 @@ import { createBots } from './bots.js';
 // Entre pisos no cae: salta si está cerca, si está lejos baja con paraguas, y sube con un globo.
 const TOP = 64, WINDUP = .2, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-export function createRoamer({ character, el, reduced, sound, pace, block, onLedge, onHello }) {
+export function createRoamer({ character, el, reduced, sound, pace, block, onLedge, onPoint }) {
   let ledges = [], H = 0, unit = 0, size = 1, at = null, x = 0, y = 0, dir = 0, aim = 0, wait = 1.5, soon = 0;
   let move = null, vy = 0, vx = 0, held = null, swing = 0, spin = 0, back = false, seen = scrollY, rolled = 0, rush = 0, bump = null, tour = false, flee = null; const bots = createBots(el.parentElement); // move: { kind, t, x0, y0 }; held: dónde está el mouse mientras lo levantan de la campera; swing: balanceo, en grados
 
@@ -28,7 +28,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
       let from = r.left, best = [0, 0];
       const blocks = solid.filter(q => q.width > 1 && q.bottom > y - tall && q.top < y - 2 && q.right > r.left && q.left < r.right).sort((p, q) => p.left - q.left);
       for (const q of [...blocks, { left: r.right, right: r.right }]) { if (q.left - from > best[1] - best[0]) best = [from, q.left]; from = Math.max(from, q.right); }
-      if ('home' in l.dataset) best[1] = best[0] + pad * 2; // en la portada queda alineado con el nombre
+      if ('home' in l.dataset) best = [r.left, r.left + pad * 2]; // en la portada queda alineado con el nombre
       if ('end' in l.dataset) best[0] = Math.max(best[0], best[1] - pad * 2); // en los títulos, siempre contra el borde derecho y mirando a la izquierda
       if (l.dataset.ledge === 'lie') { const mid = (best[0] + best[1]) / 2; best = [mid - pad, mid + pad]; } // en la cima, entre el nombre y las redes
       if (best[1] - best[0] >= pad * 2 - 1) free.set(l, { a: best[0] + pad - r.left, b: best[1] - pad - r.left });
@@ -78,7 +78,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
   const down = () => at?.dataset.ledge === 'lie', look = px => character.face(!down() && px < innerWidth / 2), RISE = { lie: 'up', rest: 'up', up: 'up', sit: 'stand', read: 'stand', stand: 'stand' }, lying = () => character.mode in RISE && !(character.mode === RISE[character.mode] && character.done);
   const doing = l => l.dataset.ledge === 'read' ? 'sit' : l.dataset.ledge; // para leer primero se sienta
   const top = l => l && ('home' in l.dataset || 'intro' in l.dataset); // el primer lugar de cada solapa: cada vez que vuelve, saluda
-  const perform = l => { if (doing(l) === 'bots') return scare(); character.play(doing(l)); if (doing(l) === 'point') onHello('me'); }; // en Personal señala la foto y lo dice
+  const perform = l => { if (doing(l) === 'bots') return scare(); character.play(doing(l)); if (doing(l) === 'point') onPoint(); }; // en Personal señala la foto y lo dice
   const able = l => doing(l) === 'bots' ? character.ready('walk') && !bots.on && !reduced : character.ready(doing(l));
   let encore = false, chased = null; // chased: el borde por donde corren los bots
   function depart(l) {
@@ -178,7 +178,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
       return;
     }
     // En Experiencia abre la compu y en Estudios se sienta a leer, apenas llega; en la portada saluda y solo baila si lo tocan.
-    if (soon && character.mode === 'idle' && !reduced && able(at) && (soon -= dt) <= 0) { soon = 0; if ('home' in at.dataset) { character.play('wave'); onHello('hi'); } else perform(at); return; }
+    if (soon && character.mode === 'idle' && !reduced && able(at) && (soon -= dt) <= 0) { soon = 0; if ('home' in at.dataset) { character.play('wave'); } else perform(at); return; }
     // En el pie de página se acuesta a descansar.
     if (tour && character.mode === 'idle' && !reduced && character.ready('map')) { tour = false; character.play('map'); return; } // en Personal primero mira el mapa: el último tema es viajar
     if (down() && character.mode === 'idle' && !reduced) { if ((wait -= dt) < 0) character.play('lie'); return; }
@@ -225,7 +225,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
       const l = ledges.find(l => spot(l).screen > TOP + H) || ledges[0], s = spot(l);
       x = middle(s); y = Math.max(scrollY + 40, s.floor - H * 1.9); at = null; move = null; size = wanted() / 1.2; soon = 0;
       // Al abrir el sitio ya está parado en la portada y saluda.
-      if (hello && 'home' in l.dataset) { at = l; y = s.floor; look(x); onLedge(l.dataset.ledge); wait = calm(); if (!reduced) character.play('wave'); onHello('hi'); } else depart(l);
+      if (hello && 'home' in l.dataset) { at = l; y = s.floor; look(x); onLedge(l.dataset.ledge); wait = calm(); if (!reduced) character.play('wave'); } else depart(l);
     } else {
       // Si cambió el lugar libre y quedó tapando algo, salta a donde haya; si no, sigue donde estaba.
       const l = free.has(at) ? at : ledges[clamp(i, 0, ledges.length - 1)], s = spot(l);

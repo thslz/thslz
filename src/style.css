@@ -24,11 +24,11 @@ a{color:inherit}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,p{margin:0;fon
 .tabs button[aria-selected=true]{color:var(--ink)}.tabs button:hover,.link:hover{color:var(--red)}
 .link.line{color:var(--ink);text-decoration:underline;text-decoration-color:var(--tile2);text-decoration-thickness:1px;text-underline-offset:5px}.link.line:hover{text-decoration-color:currentColor}
 
-.hello{position:relative;padding-block:23px var(--s5); /* de la barra a la cabeza hay lo mismo que del último renglón al cambio de fondo */color:var(--mid);text-wrap:pretty}
+.hello{padding-block:23px var(--s5); /* de la barra a la cabeza hay lo mismo que del último renglón al cambio de fondo */color:var(--mid);text-wrap:pretty}
 /* Lugar del personaje: arranca parado arriba del nombre. */
-.stage{height:128px;margin-bottom:var(--s2)}.no-me .stage{display:none}
+.stage{display:flex;align-items:center;padding-left:116px;height:128px;margin-bottom:var(--s2)}.no-me .stage{height:auto;padding-left:0}
 .who{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s1);margin-bottom:var(--s3);color:var(--soft)}
-.reach{color:var(--ink)}.hello h1{margin-bottom:var(--s1);color:var(--ink);font-size:28px;line-height:34px;font-weight:500;letter-spacing:-.025em}.clock{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reach{color:var(--ink)}.hello h1{color:var(--ink);font-size:50px;line-height:1;font-weight:500;letter-spacing:-.04em;white-space:nowrap}.clock{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Los puntitos que laten al lado de la hora: la luz sale del centro y se apaga hacia afuera. */
 .pulse{display:grid;grid-template-columns:repeat(5,2px);gap:1px;color:var(--red)}.pulse i{height:2px;border-radius:50%;background:currentColor;opacity:calc(.6 - var(--d)*.2)}.pulse .no{opacity:0}
 @media (prefers-reduced-motion:no-preference){.pulse i:not(.no){animation:pulse 1.6s ease-in-out infinite;animation-delay:calc(var(--d)*.16s)}}
@@ -95,15 +95,11 @@ footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1)}
 #me{position:absolute;left:0;top:0;z-index:4;pointer-events:none;will-change:transform;transform-origin:0 0}
 #me canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;filter:var(--lift,none)}
 #poke{position:absolute;left:30%;right:30%;top:24%;bottom:3%;border:0;background:none;padding:0;cursor:pointer;pointer-events:auto;touch-action:pan-y}
-/* El globito del saludo: blanco con borde de píxel, justo arriba de la cabeza y de la mano. */
-#bubble{--p:3px;--k:#161616;position:absolute;left:51%;bottom:85.5%;background:#fff;color:var(--k);font:500 27px/1 'Pixelify Sans',monospace;white-space:nowrap;padding:7px 14px 10px;transform-origin:16px 130%;scale:0;opacity:0;transition:scale .22s cubic-bezier(.3,1.5,.6,1),opacity .15s;
+/* El globito de cuando señala su foto: blanco con borde de píxel, sale de la cabeza y crece para el lado de la foto. */
+#bubble{--p:3px;--k:#161616;position:absolute;right:53%;bottom:85.5%;background:#fff;color:var(--k);font:500 27px/1 'Pixelify Sans',monospace;white-space:nowrap;padding:7px 14px 10px;transform-origin:calc(100% - 16px) 130%;scale:0;opacity:0;transition:scale .22s cubic-bezier(.3,1.5,.6,1),opacity .15s;
   box-shadow:0 calc(var(--p)*-1) var(--k),0 var(--p) var(--k),calc(var(--p)*-1) 0 var(--k),var(--p) 0 var(--k)}
-#bubble::after{content:'';position:absolute;left:12px;top:100%;width:var(--p);height:var(--p);background:#fff;
-  box-shadow:3px 0 #fff,6px 0 #fff,-3px 3px var(--k),0 3px #fff,3px 3px #fff,6px 3px var(--k),-3px 6px var(--k),0 6px #fff,3px 6px var(--k),-3px 9px var(--k),0 9px var(--k)}
+#bubble::after{content:'';position:absolute;top:100%;width:var(--p);height:var(--p);background:#fff;right:12px;box-shadow:-3px 0 #fff,-6px 0 #fff,3px 3px var(--k),0 3px #fff,-3px 3px #fff,-6px 3px var(--k),3px 6px var(--k),0 6px #fff,-3px 6px var(--k),3px 9px var(--k),0 9px var(--k)}
 #bubble.on{scale:1;opacity:1;transition-delay:.35s}
-/* Cuando señala la foto, el globito también sale de la cabeza, pero crece para el lado de la foto: es el mismo piquito, espejado. */
-#bubble.me{left:auto;right:36%;transform-origin:calc(100% - 16px) 130%}
-#bubble.me::after{left:auto;right:12px;box-shadow:-3px 0 #fff,-6px 0 #fff,3px 3px var(--k),0 3px #fff,-3px 3px #fff,-6px 3px var(--k),3px 6px var(--k),0 6px #fff,-3px 6px var(--k),3px 9px var(--k),0 9px var(--k)}
 #poke{cursor:grab;-webkit-touch-callout:none}#poke,.lifting,.lifting *{user-select:none;-webkit-user-select:none}.lifting,.lifting *{cursor:grabbing}
 .no-me #me,.no-me #bots{display:none}
 #bots{position:absolute;inset:0;z-index:3;pointer-events:none}#bots[hidden]{display:none}#bots div{position:absolute;left:-19px;top:-37px;width:38px;height:38px;will-change:transform}
@@ -116,8 +112,8 @@ footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1)}
 @media(max-width:600px){
   :root{--s5:56px;--stand:108px}
   .walk{--w:140px;height:calc(var(--w) + 80px + var(--stand));padding-top:8px}.zoom img{max-width:100%}
-  .who{flex-wrap:nowrap;white-space:nowrap}.clock{position:absolute;right:0;top:98px;line-height:26px} /* no entra en el renglón de las redes: va a la altura de los pies */
-  .hello{padding-top:var(--s2)}.stage{height:108px}.open{padding-top:var(--s3)}
+  .who{flex-wrap:nowrap;white-space:nowrap}.clock{display:none}
+  .hello{padding-top:var(--s2)}.stage{height:108px;padding-left:92px}.hello h1{font-size:min(7.8vw,34px)}.open{padding-top:var(--s3)}
   li.job{padding-right:0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
