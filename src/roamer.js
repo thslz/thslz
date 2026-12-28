@@ -65,6 +65,9 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
     if (ledges.length > 1 && scrollY + innerHeight > document.documentElement.scrollHeight - 48) return ledges[ledges.length - 1]; // al final descansa en el pie
     if (home && i > 0 && spot(ledges[0]).screen > high + 16) return ledges[0]; // arriba de todo vuelve a la portada
     const wall = ledges.find(wide), w = wall && spot(wall).screen; // con el carrusel a la vista, siempre está ahí
+    // Los hitos están pegados al carrusel: levanta el trofeo ahí hasta que ese borde pasa la mitad de la pantalla.
+    const cup = ledges.find(l => l.dataset.ledge === 'trophy'), c = cup && spot(cup).screen;
+    if (cup && (i || s < high) && c > high && c > innerHeight * (at === cup ? .42 : .52) && c < innerHeight - 12) return cup;
     if (wall && (i || !home) && w > (at === wall ? high : TOP + H * 1.3) && w < innerHeight - 12) return wall;
     if (s < ((home && !i) || at === wall ? high : Math.max(high, innerHeight * .34))) {
       for (let k = i + 1; k < ledges.length; k++) { const q = spot(ledges[k]).screen; if (q > high) return q < innerHeight - 12 || (!tight(ledges[k]) && s < high && (move?.kind !== 'rise' || feet < high)) ? ledges[k] : at; }
@@ -95,7 +98,7 @@ export function createRoamer({ character, el, reduced, sound, pace, block, onLed
     character.play(kind); sound.play(kind === 'glide' || kind === 'rise' ? kind : 'hop');
   }
   const calm = () => rand(18, 36); // casi siempre está quieto
-  function arrive() { tour = down() && 'intro' in ledges[0].dataset; move = null; back = false; vx = vy = 0; dir = 0; wait = down() ? 0 : calm(); soon = top(at) ? .25 : ['laptop', 'read', 'juggle', 'bots', ...DAILY].includes(at.dataset.ledge) ? .7 : 0; character.play('land'); sound.play('land'); }
+  function arrive() { tour = down() && 'intro' in ledges[0].dataset; move = null; back = false; vx = vy = 0; dir = 0; wait = down() ? 0 : calm(); soon = top(at) ? .25 : ['trophy', 'laptop', 'read', 'juggle', 'bots', ...DAILY].includes(at.dataset.ledge) ? .7 : 0; character.play('land'); sound.play('land'); }
 
   function travel(dt, s) {
     move.t += dt;

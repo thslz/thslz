@@ -8,9 +8,9 @@ export const GRIP = -clips.held.y / PX; // de los pies a la punta de la capucha,
 export const PUNCH = { tall: -clips.punch.y / PX, side: clips.punch.fist / PX }; // el puño en alto: a qué altura y a qué costado queda
 export const FRAME = { w: W / PX, h: H / PX, floor: FLOOR / PX, height: 1.8 };
 
-const ORDER = ['idle', 'hop', 'wave', 'punch', 'glide', 'held', 'walk', 'run', 'dance', 'rise', 'laptop', 'sit', 'read', 'lie', 'rest', 'juggle'];
+const ORDER = ['idle', 'hop', 'wave', 'punch', 'trophy', 'glide', 'held', 'walk', 'run', 'dance', 'rise', 'laptop', 'sit', 'read', 'lie', 'rest', 'juggle'];
 export const DAILY = ['point', 'phone', 'coin', 'dice', 'map']; // solo están en Personal: se bajan recién al abrirla
-const RATE = { walk: 22, lie: 28, up: 46, sit: 15, stand: 40 }, ONCE = ['wave', 'dance', 'juggle', 'laptop', 'land', 'lie', 'up', 'sit', 'stand', ...DAILY];
+const RATE = { walk: 22, lie: 28, up: 46, sit: 15, stand: 40 }, ONCE = ['wave', 'trophy', 'dance', 'juggle', 'laptop', 'land', 'lie', 'up', 'sit', 'stand', ...DAILY];
 const BACK = { up: 'lie', stand: 'sit' }; // se levanta: la misma toma al revés
 const AIR = [11, 37], LAND = 32; // cuadros del salto que van en el aire, y velocidad del aterrizaje
 const length = name => name === 'land' ? (clips.hop.n - AIR[1]) / LAND : BACK[name] ? clips[BACK[name]].n / RATE[name] : clips[name].n / (RATE[name] || clips[name].fps);
