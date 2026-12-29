@@ -13,7 +13,7 @@ const jobs=[
   'Lead go-to-market communications for key product launches.',
   'Define the social media strategy and calendar for the three countries.',
   'Write copy and scripts for brand campaigns and work with creators and influencers.']],
- ['Community','Feb 2022 – May 2025','Built and scaled the world’s most active Spanish-speaking crypto community, with over 40,000 members across Argentina, Peru and Colombia.',[
+ ['Community','Feb 2022 – May 2025','Built and scaled the world’s most active Spanish-speaking crypto community, with over 30,000 members across Argentina and Peru.',[
   'Ran the Telegram and Discord channels and worked with the ambassador program.',
   'Designed and ran tours, meetups and booths, and represented Lemon in talks.']]]],
 ['gate','Gate.io','Remote, Beijing',[['Marketing Analyst','Feb – Nov 2021','Managed the Telegram community for Spain and Latin America, and supported the exchange’s regional growth.']]],
