@@ -41,7 +41,7 @@ ul{list-style:none;margin-top:3pt}li{position:relative;padding-left:10pt}li+li{m
 .line{display:flex;align-items:center;gap:11pt}.line .logo{margin:0;flex:none}.line time{margin-left:auto;color:#6f6f6f;font-size:8.7pt}
 .langs{display:flex;gap:34pt}.langs .line{gap:11pt}
 </style><header><img src="${data(D+'foto.png','image/png')}" alt="Tobias Alvarez"><div><h1><u>T</u>obias Alvarez</h1><p><b>Brand Lead</b> · ${t.base.replace('Based in ','')}</p><p class="c"><a href="https://tobias.ar">https://tobias.ar</a> · <a href="mailto:${mail}">${mail}</a></p><p class="c"><a href="${links.linkedin}">linkedin.com/in/tobias-alvarez</a> · <a href="${links.x}">x.com/toalvarez</a></p></div></header>
-${sec('About','<p>I build brands, communities and products with AI. Now at Lemon, a fintech with <b>over 5 million users</b>.</p>')}
+${sec('About','<p>I build brands, communities and products with AI. Now at Lemon, a fintech with over 5 million users.</p>')}
 ${sec('Experience',jobs.map(job).join(''))}
 ${sec('Highlights',`<div class="highlights">${t.wins.items.map(item=>`<div><b>${item[0]}</b><p>${item[1]}</p></div>`).join('')}</div>`)}
 ${sec('Education',`<div class="line">${logo('uade','UADE')}<span><b>UADE</b>&ensp;${t.school.items[0].role}</span><time>${t.school.items[0].when}</time></div>`)}
