@@ -1,6 +1,6 @@
 // Arma el CV en PDF: node resume/make.mjs (necesita Playwright).
 import {text,links} from '../src/content.js';import {createRequire} from 'module';import fs from 'fs';
-const {chromium}=createRequire(import.meta.url)('playwright');const t=text.en,R=new URL('../',import.meta.url).pathname,D=R+'resume/',mail='alvarez.toba@gmail.com',N=R+'node_modules/';
+const {chromium}=createRequire(import.meta.url)('playwright');const t=text.en,R=new URL('../',import.meta.url).pathname,D=R+'resume/',mail='hello@tobias.ar',N=R+'node_modules/';
 const data=(f,m)=>`data:${m};base64,${fs.readFileSync(f).toString('base64')}`;
 // mismos logos que el sitio
 const src=fs.readFileSync(R+'src/logos.js','utf8').replace(/^import uade.*$/m,`const uade='${data(R+'src/media/seal-uade.webp','image/webp')}';`).replace('export const logo','globalThis.logo');
