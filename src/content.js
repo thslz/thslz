@@ -7,7 +7,7 @@ export const place = { zone: 'America/Argentina/Buenos_Aires' };
 
 // Los dos carruseles: imagen, proporción, posteo de X y, si se puede probar, su sitio. Los títulos están más abajo, en el mismo orden.
 // Las tres tarjetas de hitos, en el mismo orden que sus textos.
-export const wins = ['win-community', 'win-launches', 'win-agents'];
+export const wins = ['win-crowd', 'win-launches', 'win-agents'];
 // Hitos que abren con un video de YouTube en lugar de la foto (la foto queda de portada).
 export const clips = { 'win-launches': 'YV1HcwbjIYk' };
 export const walls = {
