@@ -117,6 +117,7 @@ function zoom(from, t, [id, , url, site], [name, when, about]) {
   }, key = e => { if (e.key === 'Escape') close(); };
   el.onclick = e => { if (!e.target.closest('a')) close(); }; addEventListener('keydown', key);
   big.style.visibility = 'hidden'; document.body.append(el); $('#app').inert = true;
+  new ResizeObserver(() => { el.lastElementChild.style.width = `${Math.max(big.offsetWidth, Math.min(440, innerWidth - 48))}px`; }).observe(big); // el texto arranca en el borde de la foto
   big.decode().catch(() => {}).then(() => { big.style.visibility = ''; if (closed) return; move(false); if (!reduced) thumb.style.visibility = 'hidden'; }); el.querySelector('button').focus({ preventScroll: true });
 }
 // Al tocar un hito, la tarjeta crece desde su lugar con la foto y el texto completo.
