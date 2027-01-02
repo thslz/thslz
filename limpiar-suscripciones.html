@@ -41,12 +41,11 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke
   #homebar{display:block;position:absolute;left:50%;bottom:8px;width:139px;height:5px;margin-left:-69.500px;border-radius:9px;background:var(--ink)}
   #app{padding:62px 0 30px}
 }
-header{display:flex;align-items:center;gap:10px;height:36px;flex:none;margin:0 16px 12px}
+header{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:36px;flex:none;margin:0 16px 12px}
 /* chicos a la vista, pero con 44 px de área de toque */
 header button{position:relative;flex:none;min-width:34px;height:34px;border-radius:99px;background:var(--card);display:flex;align-items:center;justify-content:center;gap:4px;font-size:17px;transition:background .4s,color .4s}
 header button::after{content:"";position:absolute;inset:-5px}
 header button:active,.end #finish{background:var(--ink);color:#fff}
-#restart{margin-right:auto}
 #send{padding:0 9px}
 #sendN{font-size:14px;line-height:1;font-variant-numeric:tabular-nums}
 #warn{margin:0 16px 8px;padding:14px 20px;border-radius:28px;background:var(--card);color:var(--bad);font-size:15px;flex:none}
@@ -104,7 +103,7 @@ main{position:relative;flex:1;min-height:0;margin:0 16px}
 .env .out{filter:drop-shadow(0 12px 14px #12121238)}
 .flap{transform-origin:50% 0;transform-style:preserve-3d}
 .flap svg{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.flap svg:last-child{transform:rotateX(180deg) scaleY(-1)}
+.flap svg:last-child{transform:rotateX(180deg) scaleY(-1);clip-path:inset(0 -20px -20px)}
 .bin{position:absolute;left:0;top:0;width:150px;height:176px;opacity:0;transform-origin:50% 100%;transform-style:preserve-3d;pointer-events:none}
 .bin svg{position:absolute;inset:0;overflow:visible}
 .bin .in{transform:translateZ(-4px)}.bin .front{transform:translateZ(14px);filter:drop-shadow(0 12px 12px #12121238)}
@@ -120,12 +119,11 @@ main{position:relative;flex:1;min-height:0;margin:0 16px}
 #acts [data-a]{color:var(--c)}
 #acts [data-a].go,#acts [data-a]:active{background:var(--c);color:#fff}
 #acts [data-a]:active{transform:scale(.94)}
-.ik{display:block;width:31px;height:31px;overflow:visible}
+.ik{display:block;width:30px;height:30px;overflow:visible}
 .ik .p1{fill:var(--c)}.ik .p2{fill:var(--c2)}
-.ik .h{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round}
-#acts .go .ik path:not(.h),#acts [data-a]:active .ik path:not(.h),.seg [aria-pressed=true] .ik path:not(.h){fill:#fff}
-#acts .go .h,#acts [data-a]:active .h,.seg [aria-pressed=true] .h{stroke:var(--c)}
-.seg .ik{width:21px;height:21px}.seg .h{stroke:var(--bg)}
+:is(#acts .go,#acts [data-a]:active,.seg [aria-pressed=true]) .ik path{fill:#fff}
+:is(#acts .go,#acts [data-a]:active,.seg [aria-pressed=true]) .ik path.d{fill:#ffffffa6}
+.seg .ik{width:22px;height:22px}
 #acts .undo{position:absolute;left:16px;width:44px;height:44px;display:grid;place-items:center;font-size:21px;color:var(--mute);transition:opacity .4s}
 #acts .undo:disabled{opacity:0}
 #count{position:absolute;right:26px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -363,11 +361,11 @@ const PATHS = {
   finish: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
   restart: '<path d="M4.500 4v5.500H10M5 9.500A8.500 8.500 0 1 1 3.500 14"/>',
 };
-// íconos de las acciones: dos tonos planos (p1, p2) y calados (h) que toman el color del botón
+// íconos de las acciones: formas macizas, sin calados; d es el segundo tono
 const ACT = {
   keep: '<path class="p1" d="M12 21.300c-.5 0-1-.2-1.500-.5C6.200 18 1.800 14 1.800 9.100c0-3.300 2.500-5.800 5.600-5.800 1.900 0 3.600.9 4.600 2.400 1-1.500 2.700-2.400 4.600-2.400 3.100 0 5.600 2.500 5.600 5.800 0 4.900-4.400 8.900-8.700 11.700-.5.300-1 .5-1.500.5z"/>',
-  unsub_delete: '<path class="p2" d="M8.600 4.800V4.200A2.200 2.200 0 0 1 10.800 2h2.400a2.200 2.200 0 0 1 2.200 2.200v.6h4.300a1.800 1.800 0 0 1 0 3.600H4.300a1.800 1.800 0 0 1 0-3.600zm2 0h2.800v-.5a.4.400 0 0 0-.4-.4h-2a.4.400 0 0 0-.4.400z"/><path class="p1" d="M4.500 9.800h15l-1 9.700a2.800 2.800 0 0 1-2.800 2.500H8.300a2.800 2.800 0 0 1-2.800-2.500z"/><path class="h" d="M9.700 13v5.600M14.300 13v5.600"/>',
-  unsub: '<g transform="rotate(-45 12 12)"><path class="p2" d="M9.300 7.300h9c3.900 0 6.600 2.600 7.700 5.500.3.900-.2 1.600-1 1.900-3.700 1.200-8.300 1.700-14.700 1.700a1 1 0 0 1-1-1z"/><path class="p1" d="M.6 7.300h7.600v5.800H.6a2.900 2.900 0 0 1 0-5.800z"/><path class="h" d="M1.200 10.200h.01M5 10.200h.01"/></g>',
+  unsub_delete: '<path class="p1" d="M4.300 7h15.400l-1.100 12.100a3.200 3.200 0 0 1-3.200 2.900H8.600a3.200 3.200 0 0 1-3.200-2.900z"/><path class="p2 d" d="M9 4.200C9.200 2.900 10.200 2 11.500 2h1c1.300 0 2.300.9 2.500 2.200h4.600a2 2 0 0 1 0 4H4.400a2 2 0 0 1 0-4z"/>',
+  unsub: '<g transform="rotate(-45 12 12)"><path class="p2" d="M8 7.200h10.200c4 0 6.800 2.700 7.900 5.600.3.900-.2 1.700-1.100 2-3.800 1.200-8.400 1.700-14.800 1.700A2.200 2.200 0 0 1 8 14.300z"/><path class="p1 d" d="M.8 7.200H8.400v6H.8a3 3 0 0 1 0-6z"/></g>',
 };
 const actIcon = k => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">${ACT[k]}</svg>`;
 const icon = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${PATHS[k]}</svg>`;
@@ -452,11 +450,13 @@ const BIN = `<div class="bin" aria-hidden="true">${[
   '<path d="M57 10a18 13 0 0 1 36 0" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/><path d="M4 30c0-12 32-20 71-20s71 8 71 20-32 19-71 19S4 42 4 30z" fill="#6ba6ff" stroke="#fff" stroke-width="12"/><path d="M57 11a18 13 0 0 1 36 0" fill="none" stroke="#2f6fe0" stroke-width="8" stroke-linecap="round"/><path d="M4 30c0-12 32-20 71-20s71 8 71 20-32 19-71 19S4 42 4 30z" fill="#6ba6ff"/><path d="M4 30c0 12 32 19 71 19s71-7 71-19c0 5-32 12-71 12S4 35 4 30z" fill="#2f6fe0"/>',
 ].map((p, i) => `<svg class="${["in", "front", "lid"][i]}" viewBox="0 0 150 176">${p}</svg>`).join("")}</div>`;
 const envSvg = p => `<svg viewBox="0 0 310 200" preserveAspectRatio="none" aria-hidden="true">${p}</svg>`;
+// Todas las piezas nacen de las mismas dos esquinas, (0,0) y (310,0), y el contorno blanco es uno solo:
+// lo dibuja el fondo, y la solapa abierta lo continúa desde la bisagra.
 const ENV = {
-  back: envSvg('<rect width="310" height="200" rx="16" fill="#bdbdbd" stroke="#fff" stroke-width="12"/>'),
-  front: envSvg('<path d="M0 10l155 104L310 10v174a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16z" fill="#e4e4e4" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path d="M0 10l155 104L310 10v174a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16z" fill="#e4e4e4"/><path d="M6 197L139 92a26 26 0 0 1 32 0l133 105-10 3H16z" fill="#cfcfcf"/><path d="M6 197L139 97a26 26 0 0 1 32 0l133 100-10 3H16z" fill="#f4f4f4"/>'),
-  flap: envSvg('<path transform="translate(0 7)" d="M14 0h282c11 0 17 9 9 16L169 113a22 22 0 0 1-28 0L5 16C-3 9 3 0 14 0z" fill="#c4c4c4"/><path d="M14 0h282c11 0 17 9 9 16L169 113a22 22 0 0 1-28 0L5 16C-3 9 3 0 14 0z" fill="#fafafa" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>')
-    + envSvg('<path d="M14 0h282c11 0 17 9 9 16L169 113a22 22 0 0 1-28 0L5 16C-3 9 3 0 14 0z" fill="#d6d6d6" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>'),
+  back: envSvg('<path d="M0 0V184a16 16 0 0 0 16 16H294a16 16 0 0 0 16-16V0z" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M0-1V184a16 16 0 0 0 16 16H294a16 16 0 0 0 16-16V-1z" fill="#b4c3d3"/>'),
+  front: envSvg('<path d="M0 0L155 106L310 0V184a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16z" fill="#e6e9ed"/><path d="M4.700 195.300L140 96a25 25 0 0 1 30 0L305.300 195.300A16 16 0 0 1 294 200H16A16 16 0 0 1 4.700 195.300z" fill="#cbd2da"/><path d="M4.700 195.300L140 103a26 26 0 0 1 30 0L305.300 195.300A16 16 0 0 1 294 200H16A16 16 0 0 1 4.700 195.300z" fill="#f8f9fa"/>'),
+  flap: envSvg('<path d="M0 0H310L170 117a24 24 0 0 1-30 0z" fill="#c3cbd4"/><path d="M0-3H310V0L170 110a24 24 0 0 1-30 0L0 0z" fill="#fff"/>')
+    + envSvg('<path d="M0 0L140 110a24 24 0 0 0 30 0L310 0" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0H310L170 110a24 24 0 0 1-30 0z" fill="#cdd8e4"/>'),
 };
 function showThumb(c) {
   if (!(c.max > 1)) return;
@@ -619,10 +619,11 @@ function makeSheet(c, axis, n, { clip, twoSided = false } = {}) {
   }
   const blank = document.createElement("div");
   blank.className = "pg"; blank.style.cssText = pg.style.cssText;
-  const root = document.createElement("div"), lap = twoSided ? .7 : 2.5;
+  const root = document.createElement("div"), over = i => twoSided && (i + 1) % (n / 3) === 0 ? 0 : 2.5;      // en los dobleces no se solapa
   root.className = "sheet";
   const strips = Array.from({ length: n }, (_, i) => {
     const el = document.createElement("div"), at = axis === "x" ? "left" : "top";
+    const lap = over(i);
     el.className = "strip";
     el.style.width = (axis === "x" ? L + lap : w) + "px"; el.style.height = (axis === "x" ? h : L + lap) + "px";
     const shades = (twoSided ? [blank, pg] : [pg]).map(p => {
@@ -786,17 +787,17 @@ function sealScene(c) {
     });
     light(sh);
     const size = mix(1, k, soft(span(t, .06, .56))), lift = soft(span(t, .16, .62)), drop = soft(span(t, .74, 1.04));
-    const lean = 26 * Math.sin(Math.PI * span(t, 0, .6));
-    sh.root.style.transform = `translate3d(0,${mix(above * lift, ey + 4, drop) + h / 3 * size * lift}px,${mix(0, 3, lift)}px) rotateX(${lean * (1 - drop)}deg) rotateZ(${-3.5 * Math.sin(Math.PI * span(t, .2, 1))}deg) scale3d(${size},${size},${size})`;
-    const rise = back(span(t, .44, .82)), gone = 1 - clamp(rise * 1.2);
+    const lean = 26 * Math.sin(Math.PI * span(t, 0, .5));
+    sh.root.style.transform = `translate3d(0,${mix(above * lift, ey + 4, drop) + h / 3 * size * lift}px,${mix(0, 1, lift)}px) rotateX(${lean * (1 - drop)}deg) rotateZ(${-3.5 * Math.sin(Math.PI * span(t, .2, 1))}deg) scale3d(${size},${size},${size})`;
+    const rise = back(span(t, .44, .82)), gone = 1 - clamp(rise * 1.6);
     const thud = Math.sin(Math.PI * span(t, 1.25, 1.42));                          // el sello empuja el sobre
     const catchIt = Math.sin(Math.PI * span(t, .9, 1.12));                         // el sobre recibe la carta
     env.style.opacity = t < .44 ? 0 : 1;
-    env.style.transform = `translate3d(0,${ey - eh / 2 + (1 - rise) * (h * .75) + 9 * catchIt}px,0) rotateX(${-48 * gone + 5 * catchIt}deg)`;
-    bk.style.transform = "translateZ(-3px)";
-    front.style.transform = "translateZ(12px)";
+    env.style.transform = `translate3d(0,${ey - eh / 2 + (1 - rise) * (h * .75) + 9 * catchIt}px,0) rotateX(${-48 * gone}deg)`;
+    bk.style.transform = "translateZ(0)";
+    front.style.transform = "translateZ(2px)";
     const shut = soft(span(t, .98, 1.24)), fa = mix(180, 0, shut);
-    flap.style.transform = `translateZ(${mix(-2 - 24 * soft(clamp(rise)), 13.5, shut)}px) rotateX(${fa}deg)`;
+    flap.style.transform = `translateZ(${mix(.3, 3, clamp(shut * 5))}px) rotateX(${fa}deg)`;
     const hit = span(t, 1.16, 1.29), sq = 1 + .2 * Math.sin(Math.PI * span(t, 1.28, 1.44));
     seal.style.opacity = clamp(hit * 4);
     seal.style.transform = `translateZ(${mix(260, 15, hit * hit)}px) rotateZ(${mix(-28, 0, hit)}deg) scale(${sq},${2 - sq})`;
