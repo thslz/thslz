@@ -70,7 +70,7 @@ main{position:relative;flex:1;min-height:0;margin:0 16px}
 .pane>div{flex:1;height:42px;font-size:15px;color:var(--mute);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .more{flex:none;width:44px;height:44px;margin-right:-14px;display:grid;place-items:center;font-size:20px;color:var(--mute)}
 .stamp{position:absolute;top:24px;opacity:0;pointer-events:none;background:var(--c);color:#fff;border-radius:99px;padding:10px 22px 11px;font-size:22px;line-height:1.2;letter-spacing:-.03em;white-space:nowrap}
-.keep{--c:var(--love)}.unsub{--c:var(--cut);--c2:#9db3ca}.unsub_delete{--c:var(--bin);--c2:#1f5bcc}
+.keep{--c:var(--love);--t:#ffd3d8}.unsub{--c:var(--cut);--t:#ffdac2}.unsub_delete{--c:var(--bin);--t:#cbdeff}
 .stamp.unsub{left:20px}.stamp.keep{right:20px}
 .stamp.unsub_delete{top:36%;left:50%;width:154px;margin-left:-77px;text-align:center}
 
@@ -117,12 +117,11 @@ main{position:relative;flex:1;min-height:0;margin:0 16px}
 #acts{position:relative;z-index:1;flex:none;height:100px;display:flex;align-items:center;justify-content:center;gap:16px}
 #acts [data-a]{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:var(--card);transition:transform .4s var(--ease),opacity .4s,background .4s,color .4s}
 #acts [data-a]{color:var(--c)}
-#acts [data-a].go,#acts [data-a]:active{background:var(--c);color:#fff}
+#acts [data-a].go,#acts [data-a]:active{background:var(--t)}
 #acts [data-a]:active{transform:scale(.94)}
 .ik{display:block;width:30px;height:30px;overflow:visible}
-.ik .p1{fill:var(--c)}.ik .p2{fill:var(--c2)}
-:is(#acts .go,#acts [data-a]:active,.seg [aria-pressed=true]) .ik path{fill:#fff}
-:is(#acts .go,#acts [data-a]:active,.seg [aria-pressed=true]) .ik path.d{fill:#ffffffa6}
+.ik .p1{fill:var(--c)}
+.ik svg{overflow:visible}
 .seg .ik{width:22px;height:22px}
 #acts .undo{position:absolute;left:16px;width:44px;height:44px;display:grid;place-items:center;font-size:21px;color:var(--mute);transition:opacity .4s}
 #acts .undo:disabled{opacity:0}
@@ -155,7 +154,8 @@ main{position:relative;flex:1;min-height:0;margin:0 16px}
 .seg{display:flex;gap:4px}
 .seg button{width:44px;height:44px;border-radius:99px;background:var(--bg);display:grid;place-items:center;font-size:19px;transition:background .4s,color .4s}
 .seg button{color:var(--c)}
-.seg button[aria-pressed=true]{background:var(--c);color:#fff}
+.seg button[aria-pressed=true]{background:var(--t)}
+.seg button .ik{transition:opacity .4s}.seg button[aria-pressed=false] .ik{opacity:.4}
 
 #ask{position:absolute;inset:0;z-index:40;display:flex;align-items:flex-end;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));background:#12121266;animation:fade .4s}
 #ask>div{width:100%;background:var(--card);border-radius:28px;padding:20px;animation:in .5s var(--ease)}
@@ -361,11 +361,21 @@ const PATHS = {
   finish: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
   restart: '<path d="M4.500 4v5.500H10M5 9.500A8.500 8.500 0 1 1 3.500 14"/>',
 };
-// íconos de las acciones: formas macizas, sin calados; d es el segundo tono
+// Un solo dibujo para el ícono y para la animación.
+const KNIFE_ART = {
+  edge: '<path d="M26 7h74l10-3h104c44 0 68 20 82 47-38 14-88 19-190 18V44l-8 0c-26-2-46 0-68 6C8 49 2 37 4 23 6 12 14 7 26 7z" fill="#fff" stroke="#fff" stroke-width="13" stroke-linejoin="round"/>',
+  body: '<path d="M108 4h106c44 0 68 20 82 47-38 14-88 19-188 18z" fill="#bccbdb"/><path d="M108 50c78 3 134 1 180-9l8 10c-38 14-88 19-188 18z" fill="#d9e4ee"/><path d="M97 4h13v42H97z" fill="#7f93aa"/><path d="M97 7v36c-26-2-48 0-69 6C8 49 2 37 4 23 6 12 14 7 26 7z" fill="#d9692b"/><circle cx="30" cy="27" r="3.500" fill="#a94a17"/><circle cx="55" cy="25" r="3.500" fill="#a94a17"/><circle cx="80" cy="24" r="3.500" fill="#a94a17"/>',
+};
+const BIN_ART = [   // boca, cuerpo y tapa
+  '<ellipse cx="75" cy="30" rx="66" ry="15" fill="#1c3f86" stroke="#fff" stroke-width="12"/>',
+  '<path d="M9 30c0 8 30 15 66 15s66-7 66-15l-11 122c-1 9-26 16-55 16s-54-7-55-16z" fill="#4a8ff8" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path d="M9 30c0 8 30 15 66 15s66-7 66-15l-11 122c-1 9-26 16-55 16s-54-7-55-16z" fill="#4a8ff8"/><path d="M104 43c15-2 37-6 37-13l-11 122c-1 6-14 12-33 14z" fill="#2f6fe0"/><path d="M42 63l6 82M75 66v82M108 63l-6 82" fill="none" stroke="#1f55b8" stroke-width="7" stroke-linecap="round"/>',
+  '<path d="M57 10a18 13 0 0 1 36 0" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/><path d="M4 30c0-12 32-20 71-20s71 8 71 20-32 19-71 19S4 42 4 30z" fill="#6ba6ff" stroke="#fff" stroke-width="12"/><path d="M57 11a18 13 0 0 1 36 0" fill="none" stroke="#2f6fe0" stroke-width="8" stroke-linecap="round"/><path d="M4 30c0-12 32-20 71-20s71 8 71 20-32 19-71 19S4 42 4 30z" fill="#6ba6ff"/><path d="M4 30c0 12 32 19 71 19s71-7 71-19c0 5-32 12-71 12S4 35 4 30z" fill="#2f6fe0"/>',
+];
+const plain = p => p.replace(/<(path|ellipse)[^>]*stroke="#fff"[^>]*>/g, "");   // en los íconos, sin el borde de calcomanía
 const ACT = {
   keep: '<path class="p1" d="M12 21.300c-.5 0-1-.2-1.500-.5C6.200 18 1.800 14 1.800 9.100c0-3.300 2.500-5.800 5.600-5.800 1.900 0 3.600.9 4.600 2.400 1-1.500 2.700-2.400 4.600-2.400 3.100 0 5.600 2.500 5.600 5.800 0 4.900-4.400 8.900-8.700 11.700-.5.300-1 .5-1.500.5z"/>',
-  unsub_delete: '<path class="p1" d="M4.300 7h15.400l-1.100 12.100a3.200 3.200 0 0 1-3.200 2.900H8.600a3.200 3.200 0 0 1-3.200-2.900z"/><path class="p2 d" d="M9 4.200C9.200 2.900 10.200 2 11.500 2h1c1.300 0 2.300.9 2.500 2.200h4.600a2 2 0 0 1 0 4H4.400a2 2 0 0 1 0-4z"/>',
-  unsub: '<g transform="rotate(-45 12 12)"><path class="p2" d="M8 7.200h10.200c4 0 6.800 2.700 7.900 5.600.3.900-.2 1.700-1.100 2-3.800 1.200-8.400 1.700-14.800 1.700A2.200 2.200 0 0 1 8 14.300z"/><path class="p1 d" d="M.8 7.200H8.400v6H.8a3 3 0 0 1 0-6z"/></g>',
+  unsub_delete: `<svg x="2.200" y=".4" width="19.600" height="23" viewBox="0 -2 150 176">${plain(BIN_ART[1] + BIN_ART[2])}</svg>`,
+  unsub: `<g transform="rotate(-45 12 12)"><svg x="-5" y="7.700" width="34" height="8.610" viewBox="0 0 300 76">${KNIFE_ART.body}</svg></g>`,
 };
 const actIcon = k => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">${ACT[k]}</svg>`;
 const icon = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${PATHS[k]}</svg>`;
@@ -443,12 +453,8 @@ function scalePhone() { K = big.matches ? innerHeight * .87 / 844 : 1; $("phone"
 scalePhone();
 addEventListener("resize", scalePhone);
 const calm = matchMedia("(prefers-reduced-motion:reduce)");
-const KNIFE = `<svg class="knife" viewBox="0 0 300 76" aria-hidden="true"><path d="M26 7h74l10-3h104c44 0 68 20 82 47-38 14-88 19-190 18V44l-8 0c-26-2-46 0-68 6C8 49 2 37 4 23 6 12 14 7 26 7z" fill="#fff" stroke="#fff" stroke-width="13" stroke-linejoin="round"/><path d="M108 4h106c44 0 68 20 82 47-38 14-88 19-188 18z" fill="#bccbdb"/><path d="M108 50c78 3 134 1 180-9l8 10c-38 14-88 19-188 18z" fill="#e9f0f7"/><path d="M97 4h13v42H97z" fill="#7f93aa"/><path d="M97 7v36c-26-2-48 0-69 6C8 49 2 37 4 23 6 12 14 7 26 7z" fill="#d9692b"/><circle cx="30" cy="27" r="3.500" fill="#fff"/><circle cx="55" cy="25" r="3.500" fill="#fff"/><circle cx="80" cy="24" r="3.500" fill="#fff"/></svg>`;
-const BIN = `<div class="bin" aria-hidden="true">${[
-  '<ellipse cx="75" cy="30" rx="66" ry="15" fill="#1c3f86" stroke="#fff" stroke-width="12"/>',
-  '<path d="M9 30c0 8 30 15 66 15s66-7 66-15l-11 122c-1 9-26 16-55 16s-54-7-55-16z" fill="#4a8ff8" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path d="M9 30c0 8 30 15 66 15s66-7 66-15l-11 122c-1 9-26 16-55 16s-54-7-55-16z" fill="#4a8ff8"/><path d="M104 43c15-2 37-6 37-13l-11 122c-1 6-14 12-33 14z" fill="#2f6fe0"/><path d="M42 63l6 82M75 66v82M108 63l-6 82" fill="none" stroke="#1f55b8" stroke-width="7" stroke-linecap="round"/>',
-  '<path d="M57 10a18 13 0 0 1 36 0" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/><path d="M4 30c0-12 32-20 71-20s71 8 71 20-32 19-71 19S4 42 4 30z" fill="#6ba6ff" stroke="#fff" stroke-width="12"/><path d="M57 11a18 13 0 0 1 36 0" fill="none" stroke="#2f6fe0" stroke-width="8" stroke-linecap="round"/><path d="M4 30c0-12 32-20 71-20s71 8 71 20-32 19-71 19S4 42 4 30z" fill="#6ba6ff"/><path d="M4 30c0 12 32 19 71 19s71-7 71-19c0 5-32 12-71 12S4 35 4 30z" fill="#2f6fe0"/>',
-].map((p, i) => `<svg class="${["in", "front", "lid"][i]}" viewBox="0 0 150 176">${p}</svg>`).join("")}</div>`;
+const KNIFE = `<svg class="knife" viewBox="0 0 300 76" aria-hidden="true">${KNIFE_ART.edge}${KNIFE_ART.body}</svg>`;
+const BIN = `<div class="bin" aria-hidden="true">${BIN_ART.map((p, i) => `<svg class="${["in", "front", "lid"][i]}" viewBox="0 0 150 176">${p}</svg>`).join("")}</div>`;
 const envSvg = p => `<svg viewBox="0 0 310 200" preserveAspectRatio="none" aria-hidden="true">${p}</svg>`;
 // Esquinas de radio 22. Cada línea nace del medio de su curva, a 6.44 de los bordes, y la solapa gira sobre esa altura:
 // así el contorno blanco es uno solo, abierta o cerrada.
