@@ -82,15 +82,28 @@ main{position:relative;flex:1;min-height:0;margin:0 16px}
 .pg{position:absolute;border-radius:28px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
 .pg .mail img{position:absolute;left:0;max-width:none}
 .rev .pg{background:#f3f3f3}
-.shade{position:absolute;inset:0;background:#121212;opacity:0}
+.shade{position:absolute;opacity:0}
+/* sombra de contacto: solo existe mientras algo se mueve */
+.cast{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translate3d(0,20px,-3px);will-change:transform,opacity}
+.cast div{position:absolute;inset:12px;border-radius:28px;background:#121212;box-shadow:0 0 36px 12px #121212}
+.cast svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.slit{position:absolute;left:0;height:3px;transform-origin:0 50%;background:var(--bg);clip-path:polygon(0 0,100% 50%,0 100%)}
+.dig{display:inline-grid;overflow:hidden;vertical-align:bottom}
+.dig i{grid-area:1/1;font-style:normal;animation:din .5s var(--ease) both}
+.dig i:first-child{animation-name:dout}
+@keyframes din{from{transform:translateY(90%);opacity:0;filter:blur(3px)}}
+@keyframes dout{to{transform:translateY(-90%);opacity:0;filter:blur(3px)}}
 .over{transform:translateZ(64px)}
-.knife{position:absolute;left:0;top:50%;width:300px;margin-top:-46px;opacity:0;transform-origin:60% 60%}
+.knife{position:absolute;left:0;top:50%;width:300px;margin-top:-46px;opacity:0;transform-origin:60% 60%;overflow:visible;filter:drop-shadow(0 10px 12px #12121238)}
 .env{position:absolute;left:7%;right:7%;top:50%;aspect-ratio:1.55;transform-style:preserve-3d}
 .env>*{position:absolute;inset:0}
 .env svg{display:block;width:100%;height:100%;overflow:visible}
-.flap{transform-origin:50% 0}
+.env .out{filter:drop-shadow(0 12px 14px #12121238)}
+.flap{transform-origin:50% 0;transform-style:preserve-3d}
+.flap svg{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flap svg:last-child{transform:rotateX(180deg) scaleY(-1)}
 .seal{display:grid;place-items:center}
-.seal span{width:68px;height:68px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:32px}
+.seal span{width:66px;height:66px;border-radius:50%;background:var(--ink);color:#fff;border:5px solid #fff;display:grid;place-items:center;font-size:29px;box-shadow:0 1px 3px #12121230,0 8px 16px #12121238}
 .seal span svg{fill:currentColor;stroke:none;margin-top:3px;width:1em;height:1em}
 .playing{pointer-events:none!important}
 
@@ -411,12 +424,13 @@ function scalePhone() { K = big.matches ? innerHeight * .87 / 844 : 1; $("phone"
 scalePhone();
 addEventListener("resize", scalePhone);
 const calm = matchMedia("(prefers-reduced-motion:reduce)");
-const KNIFE = `<svg class="knife" viewBox="0 0 300 76" aria-hidden="true"><path d="M108 8h108c42 0 68 18 81 43-36 13-86 17-189 17z" fill="#fff" stroke="#121212" stroke-width="3.500" stroke-linejoin="round"/><path d="M112 56c76 1 124-1 166-9" fill="none" stroke="#757575" stroke-width="2"/><path d="M96 6h14v36H96z" fill="#757575"/><path d="M96 8v30c-26-2-50 0-72 6C7 48 1 36 4 22 6 12 13 8 24 8z" fill="#121212"/><circle cx="28" cy="25" r="3.500" fill="#fff"/><circle cx="54" cy="23" r="3.500" fill="#fff"/><circle cx="80" cy="23" r="3.500" fill="#fff"/></svg>`;
+const KNIFE = `<svg class="knife" viewBox="0 0 300 76" aria-hidden="true"><path d="M26 7h74l10-3h104c44 0 68 20 82 47-38 14-88 19-190 18V44l-8 0c-26-2-46 0-68 6C8 49 2 37 4 23 6 12 14 7 26 7z" fill="#fff" stroke="#fff" stroke-width="13" stroke-linejoin="round"/><path d="M108 4h106c44 0 68 20 82 47-38 14-88 19-188 18z" fill="#cfcfcf"/><path d="M108 50c78 3 134 1 180-9l8 10c-38 14-88 19-188 18z" fill="#f0f0f0"/><path d="M97 4h13v42H97z" fill="#757575"/><path d="M97 7v36c-26-2-48 0-69 6C8 49 2 37 4 23 6 12 14 7 26 7z" fill="#121212"/><circle cx="30" cy="27" r="3.500" fill="#fff"/><circle cx="55" cy="25" r="3.500" fill="#fff"/><circle cx="80" cy="24" r="3.500" fill="#fff"/></svg>`;
 const envSvg = p => `<svg viewBox="0 0 310 200" preserveAspectRatio="none" aria-hidden="true">${p}</svg>`;
 const ENV = {
-  back: envSvg('<rect width="310" height="200" rx="14" fill="#757575"/>'),
-  front: envSvg('<path d="M0 10l155 98L310 10v176a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14z" fill="#121212"/><path d="M5 195L127 92M305 195L183 92" stroke="#757575" stroke-width="1.500"/>'),
-  flap: envSvg('<path d="M14 0h282c11 0 17 10 9 16L167 114a20 20 0 0 1-24 0L5 16C-3 10 3 0 14 0z" fill="#121212" stroke="#757575" stroke-width="1.500"/>'),
+  back: envSvg('<rect width="310" height="200" rx="16" fill="#bdbdbd" stroke="#fff" stroke-width="12"/>'),
+  front: envSvg('<path d="M0 10l155 104L310 10v174a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16z" fill="#e4e4e4" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path d="M0 10l155 104L310 10v174a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16z" fill="#e4e4e4"/><path d="M6 197L139 92a26 26 0 0 1 32 0l133 105-10 3H16z" fill="#cfcfcf"/><path d="M6 197L139 97a26 26 0 0 1 32 0l133 100-10 3H16z" fill="#f4f4f4"/>'),
+  flap: envSvg('<path transform="translate(0 7)" d="M14 0h282c11 0 17 9 9 16L169 113a22 22 0 0 1-28 0L5 16C-3 9 3 0 14 0z" fill="#c4c4c4"/><path d="M14 0h282c11 0 17 9 9 16L169 113a22 22 0 0 1-28 0L5 16C-3 9 3 0 14 0z" fill="#fafafa" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>')
+    + envSvg('<path d="M14 0h282c11 0 17 9 9 16L169 113a22 22 0 0 1-28 0L5 16C-3 9 3 0 14 0z" fill="#d6d6d6" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>'),
 };
 function showThumb(c) {
   if (!(c.max > 1)) return;
@@ -432,12 +446,12 @@ function makeCard(s) {
   const face = `<div class="mail"></div><div class="info">
     <div class="nm"><h2>${esc(s.name)}</h2><span class="big">${age(s)}</span></div>
     <div class="pane"><div>${unread(s)}<br>${esc(lastMail(s))}</div><button class="more" type="button" aria-label="Ver más">${icon("next")}</button></div></div>`;
-  el.innerHTML = `<div class="face">${face}</div><div class="world"></div>
+  el.innerHTML = `<div class="cast"><div></div></div><div class="face">${face}</div><div class="world"></div>
     <div class="over"><div class="stamp keep">Mantener</div><div class="stamp unsub">Desuscribir</div><div class="stamp unsub_delete">Borrar todo</div></div>${KNIFE}`;
   stage.append(el);
   const c = { n: s.n, el, face: el.querySelector(".face"), world: el.querySelector(".world"), sheet: null, off: 0, snap: snaps.get(s.n),
     b: 0, vb: 0, ry: 0, vry: 0, rx: 0, vrx: 0, px: 0, py: 0, x: 0, y: 0, vx: 0, vy: 0, s: .94, vs: 0, tilt: 1, mode: "home", act: null,
-    max: 0, vo: 0, held: false, thumb: document.createElement("i"), scene: null, knife: el.querySelector(".knife"), tags: Object.fromEntries(ACTIONS.map(a => [a, el.querySelector(".stamp." + a)])) };
+    max: 0, vo: 0, held: false, thumb: document.createElement("i"), scene: null, knife: el.querySelector(".knife"), cast: el.querySelector(".cast"), tags: Object.fromEntries(ACTIONS.map(a => [a, el.querySelector(".stamp." + a)])) };
   c.ready = new Promise(ok => { c.snapped = img => { c.snap = img; ok(); }; setTimeout(ok, 900); });
   if (c.snap !== undefined || !LAST_MAILS[s.n]?.html) c.snapped(c.snap ?? null);
   cards.set(s.n, c);
@@ -579,28 +593,44 @@ function makeSheet(c, axis, n, { clip, twoSided = false } = {}) {
   }
   const blank = document.createElement("div");
   blank.className = "pg"; blank.style.cssText = pg.style.cssText;
-  const root = document.createElement("div");
+  const root = document.createElement("div"), lap = twoSided ? .7 : 2.5;
   root.className = "sheet";
   const strips = Array.from({ length: n }, (_, i) => {
     const el = document.createElement("div"), at = axis === "x" ? "left" : "top";
     el.className = "strip";
-    el.style.width = (axis === "x" ? L + 2.5 : w) + "px"; el.style.height = (axis === "x" ? h : L + 2.5) + "px";
+    el.style.width = (axis === "x" ? L + lap : w) + "px"; el.style.height = (axis === "x" ? h : L + lap) + "px";
     const shades = (twoSided ? [blank, pg] : [pg]).map(p => {
-      const win = document.createElement("div"), q = p.cloneNode(true), sh = document.createElement("div");
-      win.className = p === pg ? "win" : "win rev"; q.style[at] = -i * L + "px"; sh.className = "shade";
-      q.append(sh); win.append(q); el.append(win);
-      return sh;
+      const win = document.createElement("div"), q = p.cloneNode(true);
+      win.className = p === pg ? "win" : "win rev"; q.style[at] = -i * L + "px";
+      const pair = [0, 1].map(k => {
+        const sh = document.createElement("div");
+        sh.className = "shade";
+        sh.style.cssText = axis === "x" ? `top:0;bottom:0;left:${i * L}px;width:${L + lap}px` : `left:0;right:0;top:${i * L}px;height:${L + lap}px`;
+        sh.style.background = `linear-gradient(${axis === "x" ? 90 : 180}deg,${k ? "#12121200,#121212" : "#121212,#12121200"})`;
+        q.append(sh);
+        return sh;
+      });
+      win.append(q); el.append(win);
+      return pair;
     });
     root.append(el);
-    return { el, shades, last: -1 };
+    return { el, shades, v: 0, was: [-1, -1] };
   });
   return { root, strips, axis, n, L, w, h };
 }
 // luz de arriba y de frente: lo que se aparta del plano se oscurece
 function put(st, tf, deg) {
   st.el.style.transform = tf;
-  const a = deg * RAD, v = clamp((1 - Math.abs(Math.cos(a))) * .42 + Math.sin(a) * .13, 0, .5);
-  if (Math.abs(v - st.last) > .004) { st.last = v; for (const x of st.shades) x.style.opacity = v; }
+  const a = deg * RAD;
+  st.v = clamp((1 - Math.abs(Math.cos(a))) * .42 + Math.sin(a) * .13, 0, .5);
+}
+// cada borde promedia con su vecina, así la luz corre por el papel sin escalones
+function light(sh) {
+  const S = sh.strips;
+  S.forEach((st, i) => [S[i - 1] || st, S[i + 1] || st].forEach((o, k) => {
+    const v = (st.v + o.v) / 2;
+    if (Math.abs(v - st.was[k]) > .004) { st.was[k] = v; for (const p of st.shades) p[k].style.opacity = v; }
+  }));
 }
 // curva pareja de B grados a lo ancho, con el centro fijo; `lift` deja deformar cada tira
 function bendX(sh, B, lift) {
@@ -612,6 +642,7 @@ function bendX(sh, B, lift) {
     const [dy, dz] = lift ? lift(i * L + L / 2) : [0, 0];
     put(st, `translate3d(${e[i][0] - mid[0] + w / 2}px,${dy}px,${e[i][1] - mid[1] + dz}px) rotateY(${ang(i)}deg)`, ang(i));
   });
+  light(sh);
 }
 function dropSheet(c) { if (c.sheet) { c.sheet.root.remove(); c.sheet = null; c.el.classList.remove("bent"); } }
 function bendCard(c) {
@@ -664,66 +695,77 @@ function stepScene(c, dt) {
   sc.pose(sc.t);
 }
 
-// El cuchillo entra con envión; el papel se abre a su paso y las mitades caen girando y flameando.
+// Sombra con la misma forma que el papel que la proyecta.
+function castOf(clip) {
+  const d = document.createElement("div");
+  d.className = "cast";
+  d.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4.500 2.800"/></filter><polygon points="${clip.replace(/%/g, "")}" fill="#121212" filter="url(#soft)"/></svg>`;
+  return d;
+}
+// Envión, tajo seco, pausa con el cuchillo suspendido mientras el papel se abre, y recién ahí caen las mitades.
 function cutScene(c) {
-  const w = stage.clientWidth, h = stage.clientHeight, g = Math.max(1, PH() / 700), slope = -Math.atan(h * .16 / w) / RAD;
-  const whole = makeSheet(c, "x", 12), top = makeSheet(c, "x", 8, { clip: "0 0,100% 0,100% 42%,0 58%" }), low = makeSheet(c, "x", 8, { clip: "0 57.5%,100% 41.5%,100% 100%,0 100%" });
-  c.world.append(whole.root, top.root, low.root);
-  const b0 = c.b;
-  return { T: 1.15, pose(t) {
-    const u = span(t, .04, .36), e = u * u * (3 - 2 * u);
-    const kx = -150 - 46 * Math.sin(Math.PI * span(t, 0, .13)) + (w + 520) * e;
-    const ky = (w / 2 - (kx + 190)) * Math.tan(-slope * RAD);
-    c.knife.style.opacity = t < .6 ? 1 : 0;
-    c.knife.style.transform = `translate3d(${kx}px,${ky}px,96px) rotateZ(${slope - 10 + 20 * e}deg) rotateY(${mix(-38, 30, e)}deg) rotateX(${mix(24, -12, e)}deg)`;
-    const q = Math.max(0, t - .24), settle = b0 * (1 - span(t, 0, .2)), on = clamp(q * 5);
-    const cutYet = t > .15;
-    whole.root.style.display = cutYet ? "none" : "";
-    top.root.style.display = low.root.style.display = cutYet ? "" : "none";
-    if (!cutYet) { bendX(whole, settle); return; }
-    bendX(top, settle + on * 64 * Math.sin(8.5 * q));
-    bendX(low, settle - on * 58 * Math.sin(7.5 * q + .25));
-    // se abre como bisagra desde donde entró el filo
-    const gap = 5.5 * soft(span(t, .13, .4)), hy = w / 2 * Math.sin(gap * RAD);
-    top.root.style.transform = `translate3d(${-95 * q}px,${-hy + (-330 * q + 1560 * q * q) * g}px,${230 * q + 20 * soft(span(t, .13, .4))}px) rotateZ(${gap + 24 * q + 12 * q * q}deg) rotateX(${62 * q}deg) rotateY(${-46 * q}deg)`;
-    low.root.style.transform = `translate3d(${120 * q}px,${hy + (-40 * q + 1500 * q * q) * g}px,${150 * q - .8}px) rotateZ(${-gap - 30 * q}deg) rotateX(${-52 * q}deg) rotateY(${52 * q}deg)`;
+  const w = stage.clientWidth, h = stage.clientHeight, g = Math.max(1, PH() / 700), rise = h * .16, slope = -Math.atan(rise / w) / RAD;
+  const A = "0 0,100% 0,100% 42%,0 58%", B = "0 57.8%,100% 41.8%,100% 100%,0 100%";
+  const whole = makeSheet(c, "x", 12), top = makeSheet(c, "x", 8, { clip: A }), low = makeSheet(c, "x", 8, { clip: B });
+  const topCast = castOf(A), slit = document.createElement("div");
+  slit.className = "slit";
+  slit.style.cssText = `top:${h * .58 - 1.5}px;width:${Math.hypot(w, rise)}px`;
+  top.root.prepend(topCast);
+  c.world.append(whole.root, top.root, low.root, slit);
+  const b0 = c.b, HIT = .3, x0 = -262, x1 = w - 128;
+  return { T: 1.24, pose(t) {
+    const back0 = soft(span(t, 0, .12)), u = span(t, .11, HIT), e = u * u * (3 - 2 * u), out = span(t, .6, .98);
+    const kx = mix(-150, x0, back0) + (x1 - x0) * e + 16 * soft(span(t, HIT, .62)) + 340 * out * out;
+    const ky = (w / 2 - (kx + 190)) * rise / w - 30 * out * out;
+    c.knife.style.opacity = clamp(t * 20);
+    c.knife.style.transform = `translate3d(${kx}px,${ky}px,96px) rotateZ(${mix(-22, slope - 5 * (1 - e), back0) + 4 * Math.sin(Math.PI * span(t, .26, .5)) - 7 * out}deg) rotateY(${-38 * (1 - back0)}deg) rotateX(${mix(24, 0, back0)}deg)`;
+    const q = Math.max(0, t - HIT), open = q > 0, settle = b0 * (1 - soft(span(t, 0, .2)));
+    const p = clamp((kx + 210) / w);
+    slit.style.opacity = open || u <= 0 ? 0 : 1;
+    slit.style.transform = `translateZ(1px) rotateZ(${slope}deg) scaleX(${p})`;
+    whole.root.style.display = open ? "none" : "";
+    top.root.style.display = low.root.style.display = open ? "" : "none";
+    if (!open) { bendX(whole, settle); return; }
+    // primero se abre como bisagra desde el final del tajo; la gravedad llega después
+    const gap = 6 * soft(span(q, 0, .3)), hy = w / 2 * Math.sin(gap * RAD);
+    const ft = Math.max(0, q - .15), fl = Math.max(0, q - .07), give = soft(span(q, 0, .4));
+    bendX(top, settle + 26 * give * Math.sin(1.6 + 5 * q));
+    bendX(low, settle - 30 * give * Math.cos(5 * q));
+    top.root.style.transform = `translate3d(${-26 * give - 70 * ft}px,${-hy - 12 * give + 1750 * ft * ft * g}px,${26 * give + 60 * ft}px) rotateZ(${gap + 34 * ft * (.4 + ft)}deg) rotateX(${22 * ft}deg)`;
+    low.root.style.transform = `translate3d(${14 * give + 50 * fl}px,${hy + 8 * give + 1650 * fl * fl * g}px,${10 * give}px) rotateZ(${-gap * .8 - 38 * fl * (.4 + fl)}deg) rotateX(${-16 * fl}deg)`;
+    topCast.style.opacity = .22 * give;
   } };
 }
 
-// La carta se pliega en tres, entra al sobre, la solapa baja, el sello golpea y sale en curva.
+// El mail se pliega en tres hacia atrás, entra al sobre, la solapa baja, el sello golpea y sale en curva.
 function sealScene(c) {
   const w = stage.clientWidth, h = stage.clientHeight, N = 15, third = N / 3, eh = w * .86 / 1.55;
   const sh = makeSheet(c, "y", N, { twoSided: true }), L = sh.L, k = Math.min(.74, eh * .84 / (h / 3));
   const env = document.createElement("div");
   env.className = "env";
-  env.innerHTML = `<div>${ENV.back}</div><div>${ENV.front}</div><div class="flap">${ENV.flap}</div><div class="seal"><span>${icon("keep")}</span></div>`;
+  env.innerHTML = `<div class="out">${ENV.back}</div><div>${ENV.front}</div><div class="flap">${ENV.flap}</div><div class="seal"><span>${icon("keep")}</span></div>`;
   const [bk, front, flap, seal] = env.children;
   c.world.append(sh.root, env);
   const letter = h / 3 * k, ey = 56, above = ey - eh / 2 - letter * .5 - 8;
-  // pliega hacia adelante; la curva arranca en la punta y se asienta en el doblez
-  const fold = (p, j) => 179 * soft(clamp(p * 1.35 - (third - 1 - j) * .09));
+  // la punta se curva primero y el resto la sigue
+  const fold = (p, j) => soft(clamp(p * 1.35 - (third - 1 - j) * .09));
   return { T: 1.72, pose(t) {
-    const low = span(t, 0, .44), up = span(t, .17, .62);
-    let y = third * 2 * L, z = .8;
-    for (let j = 0; j < third; j++) {
-      const a = fold(low, j);
-      put(sh.strips[third * 2 + j], `translate3d(0,${y}px,${z}px) rotateX(${a}deg)`, a);
+    const low = span(t, 0, .38), up = span(t, .14, .5);
+    let y = 0, z = 0;
+    sh.strips.forEach((st, i) => {
+      const a = i < third ? 0 : i < third * 2 ? -177 * fold(up, i - third) : -177 * fold(up, third - 1) - 181 * fold(low, i - third * 2);
+      put(st, `translate3d(0,${y}px,${z}px) rotateX(${a}deg)`, a);
+      st.el.style.visibility = up >= 1 && i >= third ? "hidden" : "";      // ya quedó atrás
       y += L * Math.cos(a * RAD); z += L * Math.sin(a * RAD);
-    }
-    y = third * L; z = 2.4 * up;
-    for (let j = 0; j < third; j++) {
-      const a = fold(up, j);
-      y -= L * Math.cos(a * RAD); z += L * Math.sin(a * RAD);
-      put(sh.strips[third - 1 - j], `translate3d(0,${y}px,${z}px) rotateX(${-a}deg)`, -a);
-    }
-    for (let j = third; j < third * 2; j++) put(sh.strips[j], `translate3d(0,${j * L}px,0)`, 0);
-    const size = mix(1, k, soft(span(t, .06, .6))), lift = soft(span(t, .18, .66)), drop = soft(span(t, .68, 1.02));
+    });
+    light(sh);
+    const size = mix(1, k, soft(span(t, .06, .56))), lift = soft(span(t, .16, .62)), drop = soft(span(t, .74, 1.04));
     const lean = 26 * Math.sin(Math.PI * span(t, 0, .6));
-    sh.root.style.transform = `translate3d(0,${mix(above * lift, ey + 4, drop)}px,${mix(0, 3, lift)}px) rotateX(${lean * (1 - drop)}deg) rotateZ(${-3.5 * Math.sin(Math.PI * span(t, .2, 1))}deg) scale3d(${size},${size},${size})`;
-    const rise = back(span(t, .3, .74)), gone = 1 - clamp(rise * 1.2);
+    sh.root.style.transform = `translate3d(0,${mix(above * lift, ey + 4, drop) + h / 3 * size * lift}px,${mix(0, 3, lift)}px) rotateX(${lean * (1 - drop)}deg) rotateZ(${-3.5 * Math.sin(Math.PI * span(t, .2, 1))}deg) scale3d(${size},${size},${size})`;
+    const rise = back(span(t, .44, .82)), gone = 1 - clamp(rise * 1.2);
     const thud = Math.sin(Math.PI * span(t, 1.25, 1.42));                          // el sello empuja el sobre
     const catchIt = Math.sin(Math.PI * span(t, .9, 1.12));                         // el sobre recibe la carta
-    env.style.opacity = t < .3 ? 0 : 1;
+    env.style.opacity = t < .44 ? 0 : 1;
     env.style.transform = `translate3d(0,${ey - eh / 2 + (1 - rise) * (h * .75) + 9 * catchIt}px,0) rotateX(${-48 * gone + 5 * catchIt}deg)`;
     bk.style.transform = "translateZ(-3px)";
     front.style.transform = "translateZ(12px)";
@@ -754,6 +796,7 @@ function gulpScene(c) {
       put(st, `matrix3d(${w0 / w},0,0,0,${(l1 * q - l0) / L},${(y1 * q - y0) / L},0,${(q - 1) / L},0,0,1,0,${l0},${y0},0,1)`, slim(y0) * 40);
       st.el.style.opacity = ty - y0 < 3 ? 0 : 1;
     });
+    light(sh);
     if (p > .62 && !fed && c.scene?.dir > 0) { fed = true; b.classList.remove("gulp"); void b.offsetWidth; b.classList.add("gulp"); }
   } };
 }
@@ -813,6 +856,7 @@ function frame(now) {
 function paint(c, active) {
   c.el.style.transform = `translate3d(${c.x}px,${c.y}px,0) rotateZ(${clamp(c.x * .045 * c.tilt, -24, 24)}deg) rotateY(${c.ry}deg) rotateX(${c.rx}deg) scale(${c.s})`;
   const g = active ? gesture(c.x, c.y) : { a: null, p: 0 };
+  c.cast.style.opacity = c.mode === "scene" ? 0 : Math.min(.2, Math.hypot(c.x, c.y) / 420);
   // el cuchillo asoma mientras arrastrás a la derecha
   if (c.mode !== "scene") {
     const kp = g.a === "unsub" ? g.p : 0;
@@ -842,12 +886,30 @@ function syncDeck() {
   wake();
 }
 
+// Cambia un número haciendo rodar solo los dígitos que cambian.
+function roll(el, text) {
+  text = String(text);
+  const was = el.dataset.v;
+  if (was === text) return;
+  el.dataset.v = text;
+  if (!was || calm.matches || !el.offsetParent) { el.textContent = text; return; }
+  let k = 0;
+  el.innerHTML = [...text].map((ch, i) => {
+    const old = was[was.length - text.length + i] ?? "";
+    if (old === ch) return `<span>${ch === " " ? "&nbsp;" : ch}</span>`;
+    const d = `style="animation-delay:${k++ * 50}ms"`;
+    return `<span class="dig"><i ${d} aria-hidden="true">${old}</i><i ${d}>${ch}</i></span>`;
+  }).join("");
+  clearTimeout(el.rollT);
+  el.rollT = setTimeout(() => { el.textContent = text; }, 520 + k * 50);
+}
+
 function render() {
   const done = SENDERS.length - pending().length, end = state.current === null;
   const tally = a => SENDERS.filter(s => actionOf(s.n) === a);
-  $("count").textContent = `${Math.min(done + 1, SENDERS.length)} de ${SENDERS.length}`;
-  $("sendN").textContent = done;
+  roll($("count"), `${Math.min(done + 1, SENDERS.length)} de ${SENDERS.length}`);
   $("sendN").hidden = !done;
+  roll($("sendN"), done);
   $("title").textContent = end ? "Listo" : "Chau mails";
   closeDetail();
   $("acts").hidden = end;
@@ -871,6 +933,8 @@ function renderSummary(tally, fresh) {
     <div class="list">${SENDERS.map((s, i) => `<div class="box row"><div><p>${esc(s.name)}</p><p class="det">${SHORT[actionOf(s.n)]}</p></div>
       <div class="seg" role="group" aria-label="Decisión para ${esc(s.name)}">${["keep", "unsub_delete", "unsub"].map((a, k) => `<button type="button" class="${a}" id="r${i}-${k}" data-n="${esc(s.n)}" data-set="${a}" aria-pressed="${actionOf(s.n) === a}" aria-label="${LABEL[a]}" title="${LABEL[a]}">${icon(a)}</button>`).join("")}</div></div>`).join("")}</div>`
     : '<p class="lead">No hay suscripciones para revisar.</p>';
+  const tot = box.querySelector(".big"), v = tot?.textContent;
+  if (tot) { tot.dataset.v = fresh ? v.replace(/\d/g, "0") : box.dataset.big; roll(tot, v); box.dataset.big = v; }
   if (fresh) box.scrollTop = 0;
   else { box.scrollTop = y; if (focus) $(focus)?.focus({ preventScroll: true }); }
 }
