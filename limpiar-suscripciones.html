@@ -101,9 +101,9 @@ main{position:relative;flex:1;min-height:0;margin:0 16px}
 .env>*{position:absolute;inset:0}
 .env svg{display:block;width:100%;height:100%;overflow:visible}
 .env .out{filter:drop-shadow(0 12px 14px #12121238)}
-.flap{transform-origin:50% 0;transform-style:preserve-3d}
+.flap{transform-origin:50% 3.220%;transform-style:preserve-3d}
 .flap svg{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.flap svg:last-child{transform:rotateX(180deg) scaleY(-1);clip-path:inset(0 -20px -20px)}
+.flap svg:last-child{transform:rotateX(180deg) scaleY(-1);clip-path:inset(3.220% -20px -20px)}
 .bin{position:absolute;left:0;top:0;width:150px;height:176px;opacity:0;transform-origin:50% 100%;transform-style:preserve-3d;pointer-events:none}
 .bin svg{position:absolute;inset:0;overflow:visible}
 .bin .in{transform:translateZ(-4px)}.bin .front{transform:translateZ(14px);filter:drop-shadow(0 12px 12px #12121238)}
@@ -450,13 +450,13 @@ const BIN = `<div class="bin" aria-hidden="true">${[
   '<path d="M57 10a18 13 0 0 1 36 0" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/><path d="M4 30c0-12 32-20 71-20s71 8 71 20-32 19-71 19S4 42 4 30z" fill="#6ba6ff" stroke="#fff" stroke-width="12"/><path d="M57 11a18 13 0 0 1 36 0" fill="none" stroke="#2f6fe0" stroke-width="8" stroke-linecap="round"/><path d="M4 30c0-12 32-20 71-20s71 8 71 20-32 19-71 19S4 42 4 30z" fill="#6ba6ff"/><path d="M4 30c0 12 32 19 71 19s71-7 71-19c0 5-32 12-71 12S4 35 4 30z" fill="#2f6fe0"/>',
 ].map((p, i) => `<svg class="${["in", "front", "lid"][i]}" viewBox="0 0 150 176">${p}</svg>`).join("")}</div>`;
 const envSvg = p => `<svg viewBox="0 0 310 200" preserveAspectRatio="none" aria-hidden="true">${p}</svg>`;
-// Todas las piezas nacen de las mismas dos esquinas, (0,0) y (310,0), y el contorno blanco es uno solo:
-// lo dibuja el fondo, y la solapa abierta lo continúa desde la bisagra.
+// Esquinas de radio 22. Cada línea nace del medio de su curva, a 6.44 de los bordes, y la solapa gira sobre esa altura:
+// así el contorno blanco es uno solo, abierta o cerrada.
 const ENV = {
-  back: envSvg('<path d="M0 0V184a16 16 0 0 0 16 16H294a16 16 0 0 0 16-16V0z" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M0-1V184a16 16 0 0 0 16 16H294a16 16 0 0 0 16-16V-1z" fill="#b4c3d3"/>'),
-  front: envSvg('<path d="M0 0L155 106L310 0V184a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16z" fill="#e6e9ed"/><path d="M4.700 195.300L140 96a25 25 0 0 1 30 0L305.300 195.300A16 16 0 0 1 294 200H16A16 16 0 0 1 4.700 195.300z" fill="#cbd2da"/><path d="M4.700 195.300L140 103a26 26 0 0 1 30 0L305.300 195.300A16 16 0 0 1 294 200H16A16 16 0 0 1 4.700 195.300z" fill="#f8f9fa"/>'),
-  flap: envSvg('<path d="M0 0H310L170 117a24 24 0 0 1-30 0z" fill="#c3cbd4"/><path d="M0-3H310V0L170 110a24 24 0 0 1-30 0L0 0z" fill="#fff"/>')
-    + envSvg('<path d="M0 0L140 110a24 24 0 0 0 30 0L310 0" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0H310L170 110a24 24 0 0 1-30 0z" fill="#cdd8e4"/>'),
+  back: envSvg('<rect width="310" height="200" rx="22" fill="#b4c3d3" stroke="#fff" stroke-width="12" paint-order="stroke"/><path d="M6.440 6.440A22 22 0 0 1 22 0H288A22 22 0 0 1 303.560 6.440z" fill="#fff"/>'),
+  front: envSvg('<path d="M6.440 6.440L155 108L303.560 6.440A22 22 0 0 1 310 22V178A22 22 0 0 1 288 200H22A22 22 0 0 1 0 178V22A22 22 0 0 1 6.440 6.440z" fill="#e6e9ed"/><path d="M6.440 193.560L140 98a25 25 0 0 1 30 0L303.560 193.560A22 22 0 0 1 288 200H22A22 22 0 0 1 6.440 193.560z" fill="#cbd2da"/><path d="M6.440 193.560L140 105a26 26 0 0 1 30 0L303.560 193.560A22 22 0 0 1 288 200H22A22 22 0 0 1 6.440 193.560z" fill="#f8f9fa"/>'),
+  flap: envSvg('<path d="M6.440 6.440A22 22 0 0 1 22 0H288A22 22 0 0 1 303.560 6.440L170 119a24 24 0 0 1-30 0z" fill="#c3cbd4"/><path d="M6.440 6.440A22 22 0 0 1 22 0H288A22 22 0 0 1 303.560 6.440L170 112a24 24 0 0 1-30 0z" fill="#fff"/>')
+    + envSvg('<path d="M6.440 6.440L140 112a24 24 0 0 0 30 0L303.560 6.440" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.440 6.440H303.560L170 112a24 24 0 0 1-30 0z" fill="#cdd8e4"/>'),
 };
 function showThumb(c) {
   if (!(c.max > 1)) return;
